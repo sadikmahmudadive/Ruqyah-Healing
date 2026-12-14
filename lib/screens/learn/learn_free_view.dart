@@ -132,7 +132,7 @@ class _LearnFreeViewState extends State<LearnFreeView> {
       builder: (context, _) {
         final resume = _resumeLesson(shown);
         return ListView.separated(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 120),
           itemCount: shown.length + (resume == null ? 0 : 1),
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, i) {
@@ -251,7 +251,7 @@ class _LoadingList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.separated(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 120),
       itemCount: 4,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (_, _) => const ShimmerBox(height: 96, radius: 18),

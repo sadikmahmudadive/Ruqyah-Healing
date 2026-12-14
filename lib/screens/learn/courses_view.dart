@@ -154,7 +154,7 @@ class _CoursesViewState extends State<CoursesView> {
     final hasStrip = owned.isNotEmpty;
 
     return ListView.separated(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 120),
       itemCount: shown.length + (hasStrip ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: 14),
       itemBuilder: (context, i) {
@@ -323,7 +323,7 @@ class _LoadingList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.separated(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 120),
       itemCount: 3,
       separatorBuilder: (_, _) => const SizedBox(height: 14),
       itemBuilder: (_, _) => const ShimmerBox(height: 260, radius: 20),
