@@ -235,17 +235,16 @@ void main() {
   testWidgets('Preview opens the course detail with autoPreview', (
     tester,
   ) async {
-    // Wide, because the current detail screen (restyled in a later task)
-    // does not fit a phone width with the square test font.
-    await _pumpView(tester, access, categoryId: 'quran', width: 1000);
+    await _pumpView(tester, access, categoryId: 'quran');
 
     await tester.tap(find.text('Preview 10s'));
     await _settle(tester);
 
+    expect(tester.takeException(), isNull);
     final detail = tester.widget<CourseDetailScreen>(
       find.byType(CourseDetailScreen),
     );
-    expect(detail.course?.courseId, 'c1');
+    expect(detail.course.courseId, 'c1');
     expect(detail.autoPreview, isTrue);
 
     await _dispose(tester);
@@ -254,17 +253,16 @@ void main() {
   testWidgets('tapping a card opens the course detail without autoPreview', (
     tester,
   ) async {
-    // Wide, because the current detail screen (restyled in a later task)
-    // does not fit a phone width with the square test font.
-    await _pumpView(tester, access, categoryId: 'quran', width: 1000);
+    await _pumpView(tester, access, categoryId: 'quran');
 
     await tester.tap(find.text('Tajweed from the start'));
     await _settle(tester);
 
+    expect(tester.takeException(), isNull);
     final detail = tester.widget<CourseDetailScreen>(
       find.byType(CourseDetailScreen),
     );
-    expect(detail.course?.courseId, 'c1');
+    expect(detail.course.courseId, 'c1');
     expect(detail.autoPreview, isFalse);
 
     await _dispose(tester);

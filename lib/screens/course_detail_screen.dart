@@ -1,1287 +1,871 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../localization/app_localizations.dart';
 import '../models/course_model.dart';
 import '../models/learn_category.dart';
-
+import '../services/course_access_service.dart';
 import '../theme/app_gradients.dart';
-import '../widgets/app_toast.dart';
-import 'quiz_certificate_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/animations/animations.dart';
+import '../widgets/learn/course_card.dart';
+import '../widgets/learn/course_video_player.dart';
+import '../widgets/learn/learn_thumbnail.dart';
+import '../widgets/learn/purchase_sheet.dart';
+import '../widgets/modern_card.dart';
+import 'learn/course_player_screen.dart';
 
+enum _DetailTab { curriculum, overview, instructor }
+
+/// One paid course: a preview card on top, then Curriculum / Overview /
+/// Instructor tabs, and a sticky bottom bar with **Unlock for Tk X** (not
+/// owned) or **Continue** (owned).
+///
+/// Not owned: the preview card is a locked [CourseVideoPlayer] (10 seconds,
+/// then the Unlock card) and every lesson shows a lock and cannot be opened.
+/// Owned: lessons open [CoursePlayerScreen]. Free Learn lessons never come
+/// here; this screen is for paid courses only.
+///
+/// [autoPreview] loads the preview player straight away instead of waiting
+/// for a tap on the preview card. [access] defaults to
+/// [CourseAccessService.instance] and exists so tests can inject a fake store.
 class CourseDetailScreen extends StatefulWidget {
-  final String courseTitle;
-  final String instructorName;
-  final String level;
-  final double price;
-  final String module;
-
-  /// The course to show. When set, its title, instructor, level, price and
-  /// category replace the fields above.
-  final CourseModel? course;
-
-  /// Start the 10-second preview as soon as the screen opens.
-  final bool autoPreview;
-
   const CourseDetailScreen({
     super.key,
-    this.course,
+    required this.course,
     this.autoPreview = false,
-    this.courseTitle = 'Hijama Practitioner Foundation',
-    this.instructorName = 'Dr. Salma Rahman',
-    this.level = 'Intermediate',
-    this.price = 49.99,
-    this.module = 'Hijama',
+    this.access,
   });
+
+  final CourseModel course;
+  final bool autoPreview;
+  final CourseAccessService? access;
 
   @override
   State<CourseDetailScreen> createState() => _CourseDetailScreenState();
 }
 
 class _CourseDetailScreenState extends State<CourseDetailScreen> {
-  String _selectedTab = 'Curriculum'; // 'Curriculum', 'Overview', 'Instructor'
-  bool _isBookmarked = false;
-  bool _isPlayingVideo = false;
+  late final CourseAccessService _access =
+      widget.access ?? CourseAccessService.instance;
 
-  // Values from [CourseDetailScreen.course] when given, else the old fields.
-  String get _courseTitle => widget.course?.title ?? widget.courseTitle;
-  String get _instructorName {
-    final name = widget.course?.instructorName ?? '';
-    return name.isNotEmpty ? name : widget.instructorName;
+  StreamSubscription<CourseEnrollment?>? _sub;
+  CourseEnrollment? _enrollment;
+
+  /// Set when the purchase sheet reports success, so the bar flips to
+  /// Continue even if the enrollment stream is slow to catch up.
+  bool _purchased = false;
+
+  late bool _previewStarted = widget.autoPreview;
+  _DetailTab _tab = _DetailTab.curriculum;
+
+  bool get _owned => _purchased || CourseAccessService.isUnlocked(_enrollment);
+
+  @override
+  void initState() {
+    super.initState();
+    _watchEnrollment();
   }
 
-  String get _level {
-    final level = widget.course?.level ?? '';
-    return level.isNotEmpty ? level : widget.level;
+  @override
+  void dispose() {
+    _sub?.cancel();
+    _sub = null;
+    super.dispose();
   }
 
-  double get _price => widget.course?.priceBdt ?? widget.price;
-  String get _module {
-    final id = widget.course?.categoryId;
-    return (id == null ? null : learnCategoryById(id)?.title) ?? widget.module;
+  void _watchEnrollment() {
+    try {
+      _sub = _access.enrollment(widget.course.courseId).listen(
+        (e) {
+          if (!mounted) return;
+          setState(() => _enrollment = e);
+        },
+        onError: (Object e) =>
+            debugPrint('CourseDetailScreen enrollment failed: $e'),
+      );
+    } catch (e) {
+      // Treated as not owned: the course can still be browsed.
+      debugPrint('CourseDetailScreen enrollment failed: $e');
+    }
   }
 
-  void _handleEnroll() {
+  Future<void> _unlock() async {
     HapticFeedback.lightImpact();
-    AppToast.show(
+    final paid = await showPurchaseSheet(
       context,
-      title: 'Enrolled Successfully',
-      message: 'You have enrolled in $_courseTitle.',
-      type: ToastType.success,
+      widget.course,
+      access: _access,
     );
+    if (paid && mounted) setState(() => _purchased = true);
+  }
+
+  void _openLesson(Lesson lesson) {
+    if (!_owned) return;
+    HapticFeedback.selectionClick();
+    Navigator.of(context).push(
+      AppPageRoute.sharedAxis(
+        CoursePlayerScreen(
+          course: widget.course,
+          lesson: lesson,
+          access: _access,
+        ),
+      ),
+    );
+  }
+
+  /// The first lesson not yet completed, else the last lesson (where the quiz
+  /// is offered), else null for a course without lessons.
+  Lesson? get _resumeLesson {
+    final lessons = widget.course.allLessons;
+    if (lessons.isEmpty) return null;
+    final done = _enrollment?.completedLessons ?? const <String>[];
+    for (final l in lessons) {
+      if (!done.contains(l.lessonId)) return l;
+    }
+    return lessons.last;
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+    final course = widget.course;
+    final owned = _owned;
+    final resume = _resumeLesson;
+
+    return Scaffold(
+      backgroundColor: context.pageBg,
+      appBar: AppBar(
+        backgroundColor: context.pageBg,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        title: Text(
+          learnCategoryById(course.categoryId)?.title ?? '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppType.title.copyWith(color: context.textPrimary),
+        ),
       ),
-      child: Scaffold(
-        backgroundColor: AppColors.lightBackground,
-        appBar: AppBar(
-          backgroundColor: AppColors.lightBackground,
-          elevation: 0,
-          leading: Padding(
-            padding: const EdgeInsets.only(left: 16.0, top: 8.0, bottom: 8.0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.lightCardBg,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.lightCardBorder,
-                  width: 1.0,
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 24),
+              children: [
+                _buildPreview(owned, resume),
+                const SizedBox(height: 16),
+                FadeSlideIn(child: _Header(course: course)),
+                const SizedBox(height: 16),
+                _Tabs(
+                  selected: _tab,
+                  onSelect: (t) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _tab = t);
+                  },
                 ),
-              ),
-              child: IconButton(
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: AppColors.lightTextPrimary,
-                  size: 20,
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-                padding: EdgeInsets.zero,
-              ),
+                const SizedBox(height: 14),
+                switch (_tab) {
+                  _DetailTab.curriculum => _Curriculum(
+                    course: course,
+                    owned: owned,
+                    completed:
+                        _enrollment?.completedLessons ?? const <String>[],
+                    onOpen: _openLesson,
+                  ),
+                  _DetailTab.overview => _Overview(course: course),
+                  _DetailTab.instructor => _Instructor(course: course),
+                },
+              ],
             ),
           ),
-          actions: [
-            // Bookmark Button
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0, bottom: 8.0, right: 8.0),
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.lightCardBg,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.lightCardBorder,
-                    width: 1.0,
-                  ),
-                ),
-                child: IconButton(
-                  icon: Icon(
-                    _isBookmarked
-                        ? Icons.bookmark_rounded
-                        : Icons.bookmark_outline_rounded,
-                    color: AppColors.lightTextPrimary,
-                    size: 18,
-                  ),
-                  onPressed: () {
-                    HapticFeedback.selectionClick();
-                    setState(() => _isBookmarked = !_isBookmarked);
-                  },
-                  padding: EdgeInsets.zero,
-                ),
-              ),
-            ),
+          _BottomBar(
+            owned: owned,
+            priceLabel: CourseCard.priceLabel(course.priceBdt),
+            onUnlock: _unlock,
+            onContinue: resume == null ? null : () => _openLesson(resume),
+          ),
+        ],
+      ),
+    );
+  }
 
-            // Share Button
-            Padding(
-              padding: const EdgeInsets.only(
-                right: 16.0,
-                top: 8.0,
-                bottom: 8.0,
-              ),
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.lightCardBg,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.lightCardBorder,
-                    width: 1.0,
-                  ),
-                ),
-                child: IconButton(
-                  icon: const Icon(
-                    Icons.share_outlined,
-                    color: AppColors.lightTextPrimary,
-                    size: 18,
-                  ),
-                  onPressed: () {
-                    HapticFeedback.selectionClick();
-                  },
-                  padding: EdgeInsets.zero,
-                ),
-              ),
-            ),
-          ],
-        ),
-        body: Column(
+  Widget _buildPreview(bool owned, Lesson? resume) {
+    final course = widget.course;
+    if (!owned && _previewStarted) {
+      return CourseVideoPlayer(
+        key: ValueKey('preview_${course.courseId}'),
+        url: course.previewUrl,
+        locked: true,
+        priceLabel: CourseCard.priceLabel(course.priceBdt),
+        onUnlock: _unlock,
+        title: course.title,
+      );
+    }
+    final label = owned
+        ? context.tr('continue')
+        : context
+              .tr('preview_seconds')
+              .replaceAll('{n}', '${kPreviewLimit.inSeconds}');
+    return _PosterCard(
+      course: course,
+      label: label,
+      // Owned: the bottom bar already says Continue, so the play button
+      // carries the label for screen readers only.
+      showLabel: !owned,
+      onTap: owned
+          ? (resume == null ? null : () => _openLesson(resume))
+          : () => setState(() => _previewStarted = true),
+    );
+  }
+}
+
+/// The course thumbnail with a play button, shown before the preview loads
+/// and, for an owned course, as a shortcut back into the lessons.
+class _PosterCard extends StatelessWidget {
+  const _PosterCard({
+    required this.course,
+    required this.label,
+    required this.showLabel,
+    required this.onTap,
+  });
+
+  final CourseModel course;
+  final String label;
+  final bool showLabel;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20.0,
-                  vertical: 12.0,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 1. Level Badge
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.tintSand,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        _level,
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.warning,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    // 2. Course Title
-                    Text(
-                      _courseTitle,
-                      style: const TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.lightTextPrimary,
-                        height: 1.25,
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    // 3. Instructor Profile Row
-                    Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: Container(
-                            width: 42,
-                            height: 42,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF1E3A2F),
-                              image: DecorationImage(
-                                image: AssetImage('assets/logo/logo_app.png'),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+            LearnThumbnail(
+              categoryId: course.categoryId,
+              thumbnailUrl: course.thumbnailUrl,
+              radius: 14,
+            ),
+            const ColoredBox(color: Color(0x59000000)),
+            if (onTap != null)
+              Center(
+                child: PressScale(
+                  onTap: onTap,
+                  child: Semantics(
+                    button: true,
+                    label: label,
+                    excludeSemantics: true,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.3,
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minHeight: 48,
+                            minWidth: 48,
                           ),
-                        ),
-
-                        const SizedBox(width: 12),
-
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          padding: showLabel
+                              ? const EdgeInsetsDirectional.fromSTEB(
+                                  12,
+                                  8,
+                                  16,
+                                  8,
+                                )
+                              : const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(100),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      _instructorName,
-                                      style: const TextStyle(
-                                        fontFamily: 'PlusJakartaSans',
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.lightTextPrimary,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  const Icon(
-                                    Icons.check_circle_rounded,
-                                    color: Color(0xFF0B4632),
-                                    size: 15,
-                                  ),
-                                ],
+                              const Icon(
+                                Icons.play_arrow_rounded,
+                                color: Colors.white,
+                                size: 26,
                               ),
-                              const SizedBox(height: 2),
-                              const Text(
-                                'Lead Instructor',
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 12,
-                                  color: AppColors.lightTextMuted,
+                              if (showLabel) ...[
+                                const SizedBox(width: 6),
+                                Text(
+                                  label,
+                                  style: AppType.body.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
                           ),
                         ),
-
-                        const Icon(
-                          Icons.star_rounded,
-                          color: Color(0xFFD49E35),
-                          size: 18,
-                        ),
-                        const SizedBox(width: 4),
-                        const Text(
-                          '4.9 ',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.lightTextPrimary,
-                          ),
-                        ),
-                        const Text(
-                          '(216)',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 12,
-                            color: AppColors.lightTextMuted,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-
-                    const SizedBox(height: 18),
-
-                    // 4. Video Player Preview Card
-                    _buildVideoPlayerCard(),
-
-                    const SizedBox(height: 18),
-
-                    // 5. Quick Action Bento Cards Row (4 Columns)
-                    _buildQuickActionBentoRow(),
-
-                    const SizedBox(height: 20),
-
-                    // 6. Tab Segment Bar
-                    _buildTabSegmentBar(),
-
-                    const SizedBox(height: 16),
-
-                    if (_selectedTab == 'Curriculum') ...[
-                      // 7. Curriculum Modules List
-                      _buildCurriculumSection(),
-                    ] else if (_selectedTab == 'Overview') ...[
-                      _buildOverviewSection(),
-                    ] else ...[
-                      _buildInstructorSection(),
-                    ],
-
-                    const SizedBox(height: 24),
-                  ],
-                ),
-              ),
-            ),
-
-            // 8. Sticky Bottom Enrollment Card
-            _buildBottomEnrollmentCard(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // 4. Video Player Preview Card
-  Widget _buildVideoPlayerCard() {
-    return Container(
-      height: 220,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: const Color(0xFF12241F),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // Background Video Thumbnail Image
-            Image.asset(
-              'assets/logo/logo_app.png',
-              width: double.infinity,
-              height: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) =>
-                  Container(color: const Color(0xFF12241F)),
-            ),
-
-            // Dark Overlay Layer
-            Container(color: Colors.black.withValues(alpha: 0.45)),
-
-            // Top Left Tag: Lesson 3: Principles
-            Positioned(
-              top: 14,
-              left: 14,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.60),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Text(
-                  'Lesson 3: Principles',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
                   ),
                 ),
               ),
-            ),
-
-            // Center Big Play Button
-            GestureDetector(
-              onTap: () {
-                HapticFeedback.lightImpact();
-                setState(() => _isPlayingVideo = !_isPlayingVideo);
-              },
-              child: Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.90),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.20),
-                      blurRadius: 16,
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  _isPlayingVideo
-                      ? Icons.pause_rounded
-                      : Icons.play_arrow_rounded,
-                  color: const Color(0xFF0B4632),
-                  size: 32,
-                ),
-              ),
-            ),
-
-            // Bottom Control Overlay Bar
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                color: const Color(0xFF082F21).withValues(alpha: 0.92),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _getCurriculumData().activeLessonTitle,
-                            style: const TextStyle(
-                              fontFamily: 'PlusJakartaSans',
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          '04:15 / 12:35',
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 11.5,
-                            color: Color(0xFF81C784),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(2),
-                      child: const LinearProgressIndicator(
-                        value: 0.35,
-                        backgroundColor: Color(0xFF133F2E),
-                        color: Color(0xFF2ECC71),
-                        minHeight: 4,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ],
         ),
       ),
     );
   }
+}
 
-  // 5. Quick Action Bento Cards Row (4 Columns)
-  Widget _buildQuickActionBentoRow() {
-    return Row(
-      children: [
-        _buildBentoItem(
-          icon: Icons.description_outlined,
-          title: 'Resources',
-          subtitle: 'PDFs & Gui...',
-        ),
-        const SizedBox(width: 8),
-        _buildBentoItem(
-          icon: Icons.help_outline_rounded,
-          title: 'Quiz',
-          subtitle: 'Test Knowl...',
-          onTap: () {
-            HapticFeedback.selectionClick();
-            Navigator.of(context).push(
-              PageRouteBuilder(
-                pageBuilder: (_, _, _) => const QuizCertificateScreen(),
-              ),
-            );
-          },
-        ),
-        const SizedBox(width: 8),
-        _buildBentoItem(
-          icon: Icons.edit_outlined,
-          title: 'Notes',
-          subtitle: 'Your Notes',
-          onTap: () {
-            HapticFeedback.selectionClick();
-          },
-        ),
-        const SizedBox(width: 8),
-        _buildBentoItem(
-          icon: Icons.card_membership_rounded,
-          title: 'Certificate',
-          subtitle: 'Eligibility',
-          onTap: () {
-            HapticFeedback.selectionClick();
-            Navigator.of(context).push(
-              PageRouteBuilder(
-                pageBuilder: (_, _, _) => const QuizCertificateScreen(),
-              ),
-            );
-          },
-        ),
-      ],
+class _Header extends StatelessWidget {
+  const _Header({required this.course});
+
+  final CourseModel course;
+
+  @override
+  Widget build(BuildContext context) {
+    final lessons = course.allLessons.length;
+    final meta = AppType.caption.copyWith(
+      fontWeight: FontWeight.w600,
+      color: context.textSecondary,
     );
-  }
-
-  Widget _buildBentoItem({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    VoidCallback? onTap,
-  }) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-          decoration: BoxDecoration(
-            color: AppColors.lightCardBg,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Column(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: const BoxDecoration(
-                  color: AppColors.tintMint,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: const Color(0xFF0B4632), size: 18),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.lightTextPrimary,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 10,
-                  color: AppColors.lightTextMuted,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // 6. Tab Segment Bar
-  Widget _buildTabSegmentBar() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            _buildTabPill('Curriculum'),
-            const SizedBox(width: 20),
-            _buildTabPill('Overview'),
-            const SizedBox(width: 20),
-            _buildTabPill('Instructor'),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Container(height: 1, color: AppColors.lightCardBorder),
-      ],
-    );
-  }
-
-  Widget _buildTabPill(String label) {
-    final isSelected = label == _selectedTab;
-
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        setState(() => _selectedTab = label);
-      },
-      child: Column(
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'PlusJakartaSans',
-              fontSize: 15,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-              color: isSelected
-                  ? const Color(0xFF0B4632)
-                  : AppColors.lightTextMuted,
-            ),
+        Text(
+          course.title,
+          style: AppType.title.copyWith(
+            fontSize: 22,
+            height: 1.25,
+            color: context.textPrimary,
           ),
+        ),
+        if (course.instructorName.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Container(
-            height: 2.5,
-            width: isSelected ? 48 : 0,
-            decoration: BoxDecoration(
-              color: const Color(0xFF0B4632),
-              borderRadius: BorderRadius.circular(2),
-            ),
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  course.instructorName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppType.body.copyWith(color: context.textSecondary),
+                ),
+              ),
+              if (course.isInstructorVerified) ...[
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.verified_rounded,
+                  size: 16,
+                  color: AppColors.info,
+                ),
+              ],
+            ],
           ),
         ],
-      ),
-    );
-  }
-
-  // 7. Curriculum Modules Section
-  Widget _buildCurriculumSection() {
-    final curriculum = _getCurriculumData();
-
-    return Column(
-      children: [
-        // Module 1 Header
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.tintMint,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF0B4632),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  curriculum.module1Title,
-                  style: const TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.lightTextPrimary,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0B4632),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  curriculum.module1Status,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 12),
-
-        // Module 2: Active Lessons Container
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.lightCardBg,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            children: [
-              // Header Row
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 14,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (course.rating > 0 || course.reviewCount > 0)
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: AppColors.warning,
-                      shape: BoxShape.circle,
-                    ),
+                  const Icon(
+                    Icons.star_rounded,
+                    size: 16,
+                    color: AppColors.accentGold,
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      curriculum.module2Title,
-                      style: const TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.lightTextPrimary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                  const SizedBox(width: 2),
+                  Text(
+                    course.rating.toStringAsFixed(1),
+                    style: meta.copyWith(color: context.textPrimary),
                   ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.tintSand,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      curriculum.module2Status,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.warning,
-                      ),
-                    ),
+                  const SizedBox(width: 3),
+                  Text(
+                    '(${course.reviewCount})',
+                    style: meta.copyWith(color: context.textMuted),
                   ),
                 ],
               ),
+            if (course.level.isNotEmpty) Text(course.level, style: meta),
+            if (lessons > 0)
+              Text(
+                context.tr('lessons_count').replaceAll('{n}', '$lessons'),
+                style: meta,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
 
-              const SizedBox(height: 14),
-              Container(height: 1, color: AppColors.lightCardBorder),
-              const SizedBox(height: 10),
+class _Tabs extends StatelessWidget {
+  const _Tabs({required this.selected, required this.onSelect});
 
-              // Render Lessons
-              for (int i = 0; i < curriculum.module2Lessons.length; i++) ...[
-                if (i > 0) const SizedBox(height: 8),
-                if (curriculum.module2Lessons[i].isActive)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.tintMint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
+  final _DetailTab selected;
+  final ValueChanged<_DetailTab> onSelect;
+
+  static String _key(_DetailTab t) => switch (t) {
+    _DetailTab.curriculum => 'course_tab_curriculum',
+    _DetailTab.overview => 'course_tab_overview',
+    _DetailTab.instructor => 'course_tab_instructor',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final accent = context.isDarkMode
+        ? AppColors.lightMint
+        : AppColors.primaryGreen;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.cardBorder)),
+      ),
+      child: Row(
+        children: [
+          for (final t in _DetailTab.values)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: t == selected,
+                child: InkWell(
+                  onTap: () => onSelect(t),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        const Icon(
-                          Icons.volume_up_rounded,
-                          color: Color(0xFF0B4632),
-                          size: 18,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            curriculum.module2Lessons[i].title,
-                            style: const TextStyle(
-                              fontFamily: 'PlusJakartaSans',
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF0B4632),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 8,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              context.tr(_key(t)),
+                              maxLines: 1,
+                              style: AppType.body.copyWith(
+                                fontWeight: t == selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
+                                color: t == selected
+                                    ? accent
+                                    : context.textMuted,
+                              ),
                             ),
                           ),
                         ),
-                        Text(
-                          curriculum.module2Lessons[i].duration,
-                          style: const TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF0B4632),
+                        AnimatedOpacity(
+                          opacity: t == selected ? 1 : 0,
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : AppMotion.fast,
+                          child: Container(
+                            height: 2.5,
+                            margin: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: accent,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  )
-                else
-                  _buildLessonItem(
-                    icon: curriculum.module2Lessons[i].isCompleted
-                        ? Icons.check_circle_outline_rounded
-                        : Icons.play_circle_outline_rounded,
-                    iconColor: curriculum.module2Lessons[i].isCompleted
-                        ? const Color(0xFF0B4632)
-                        : AppColors.lightTextMuted,
-                    title: curriculum.module2Lessons[i].title,
-                    duration: curriculum.module2Lessons[i].duration,
-                    isCompleted: curriculum.module2Lessons[i].isCompleted,
                   ),
-              ],
-            ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Curriculum extends StatelessWidget {
+  const _Curriculum({
+    required this.course,
+    required this.owned,
+    required this.completed,
+    required this.onOpen,
+  });
+
+  final CourseModel course;
+  final bool owned;
+  final List<String> completed;
+  final ValueChanged<Lesson> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final lessons = course.allLessons;
+    if (lessons.isEmpty) {
+      return _Note(
+        icon: Icons.video_library_outlined,
+        text: context.tr('course_no_lessons'),
+      );
+    }
+    final done = lessons.where((l) => completed.contains(l.lessonId)).length;
+    var number = 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (owned) ...[
+          _Progress(done: done, total: lessons.length),
+          const SizedBox(height: 12),
+        ],
+        for (final module in course.syllabus)
+          if (module.lessons.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: ModernCard(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                radius: 16,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (module.moduleTitle.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          14,
+                          6,
+                          14,
+                          6,
+                        ),
+                        child: Text(
+                          module.moduleTitle,
+                          style: AppType.body.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: context.textPrimary,
+                          ),
+                        ),
+                      ),
+                    for (final lesson in module.lessons)
+                      CourseLessonRow(
+                        number: ++number,
+                        lesson: lesson,
+                        locked: !owned,
+                        done: completed.contains(lesson.lessonId),
+                        onTap: owned ? () => onOpen(lesson) : null,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+class _Progress extends StatelessWidget {
+  const _Progress({required this.done, required this.total});
+
+  final int done;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.isDarkMode
+        ? AppColors.lightMint
+        : AppColors.primaryGreen;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          context
+              .tr('course_lessons_done')
+              .replaceAll('{done}', '$done')
+              .replaceAll('{total}', '$total'),
+          style: AppType.caption.copyWith(
+            fontWeight: FontWeight.w600,
+            color: context.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: total == 0 ? 0 : done / total,
+            minHeight: 6,
+            color: accent,
+            backgroundColor: context.cardBorder,
           ),
         ),
       ],
     );
   }
+}
 
-  Widget _buildLessonItem({
-    required IconData icon,
-    required Color iconColor,
-    required String title,
-    required String duration,
-    bool isCompleted = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 4.0),
+/// One lesson in a curriculum list. A locked lesson shows a lock and cannot
+/// be tapped ([onTap] null); a done lesson shows a tick.
+class CourseLessonRow extends StatelessWidget {
+  const CourseLessonRow({
+    super.key,
+    required this.number,
+    required this.lesson,
+    required this.locked,
+    required this.done,
+    this.current = false,
+    this.onTap,
+  });
+
+  final int number;
+  final Lesson lesson;
+  final bool locked;
+  final bool done;
+  final bool current;
+  final VoidCallback? onTap;
+
+  static String duration(int seconds) {
+    final m = seconds ~/ 60;
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.isDarkMode
+        ? AppColors.lightMint
+        : AppColors.primaryGreen;
+    final IconData icon;
+    final Color iconColor;
+    if (locked) {
+      icon = Icons.lock_outline_rounded;
+      iconColor = context.textMuted;
+    } else if (done) {
+      icon = Icons.check_circle_rounded;
+      iconColor = AppColors.success;
+    } else {
+      icon = Icons.play_circle_outline_rounded;
+      iconColor = current ? accent : context.textSecondary;
+    }
+    final row = Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 10),
       child: Row(
         children: [
-          Icon(icon, color: iconColor, size: 18),
+          Icon(icon, size: 20, color: iconColor),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              lesson.title,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: AppType.body.copyWith(
+                fontWeight: current ? FontWeight.w700 : FontWeight.w500,
+                color: locked
+                    ? context.textSecondary
+                    : (current ? accent : context.textPrimary),
+              ),
+            ),
+          ),
+          if (lesson.durationSeconds > 0) ...[
+            const SizedBox(width: 8),
+            Text(
+              duration(lesson.durationSeconds),
+              style: AppType.caption.copyWith(color: context.textMuted),
+            ),
+          ],
+        ],
+      ),
+    );
+    final label = [
+      '$number. ${lesson.title}',
+      if (locked) context.tr('course_lesson_locked'),
+      if (done) context.tr('lesson_done'),
+    ].join(', ');
+    return Semantics(
+      key: const ValueKey('course_lesson_row'),
+      button: onTap != null,
+      selected: current,
+      label: label,
+      excludeSemantics: true,
+      child: onTap == null
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: row,
+            )
+          : InkWell(
+              onTap: onTap,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: row,
+              ),
+            ),
+    );
+  }
+}
+
+class _Overview extends StatelessWidget {
+  const _Overview({required this.course});
+
+  final CourseModel course;
+
+  @override
+  Widget build(BuildContext context) {
+    final description = course.description.trim();
+    final lessons = course.allLessons.length;
+    final body = AppType.body.copyWith(height: 1.6, color: context.textPrimary);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (description.isNotEmpty)
+          Text(description, style: body)
+        else
+          _Note(
+            icon: Icons.notes_rounded,
+            text: context.tr('course_no_overview'),
+          ),
+        const SizedBox(height: 16),
+        Text(
+          context.tr('course_whats_included'),
+          style: AppType.title.copyWith(
+            fontSize: 16,
+            color: context.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (lessons > 0)
+          _Bullet(
+            icon: Icons.play_circle_outline_rounded,
+            text: context.tr('lessons_count').replaceAll('{n}', '$lessons'),
+          ),
+        _Bullet(
+          icon: Icons.workspace_premium_rounded,
+          text: context.tr('certificate_on_completion'),
+        ),
+      ],
+    );
+  }
+}
+
+class _Bullet extends StatelessWidget {
+  const _Bullet({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: context.textSecondary),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              title,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 13,
-                fontWeight: isCompleted ? FontWeight.w600 : FontWeight.w400,
-                color: AppColors.lightTextSecondary,
-              ),
-            ),
-          ),
-          Text(
-            duration,
-            style: const TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 12,
-              color: AppColors.lightTextMuted,
+              text,
+              style: AppType.body.copyWith(color: context.textSecondary),
             ),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildOverviewSection() {
-    final curriculum = _getCurriculumData();
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.lightCardBg,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        curriculum.overview,
-        style: const TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 13,
-          color: AppColors.lightTextSecondary,
-          height: 1.45,
-        ),
-      ),
-    );
-  }
+class _Instructor extends StatelessWidget {
+  const _Instructor({required this.course});
 
-  Widget _buildInstructorSection() {
-    final curriculum = _getCurriculumData();
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.lightCardBg,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        curriculum.instructorBio,
-        style: const TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 13,
-          color: AppColors.lightTextSecondary,
-          height: 1.45,
-        ),
-      ),
-    );
-  }
+  final CourseModel course;
 
-  _CurriculumData _getCurriculumData() {
-    switch (_module) {
-      case 'Quran Sikkha':
-        return _CurriculumData(
-          activeLessonTitle: 'Rules of Noon Sakin & Tanween',
-          module1Title: 'Module 1: Makharij & Letter Articulation',
-          module1Status: '3/3 Complete',
-          module2Title: 'Module 2: Tilawat & Fluency',
-          module2Status: '1/3 In Progress',
-          module2Lessons: const [
-            _LessonItemData(
-              title: 'Surah Al-Fatihah with Precise Tajweed',
-              duration: '12 min',
-              isCompleted: true,
-            ),
-            _LessonItemData(
-              title: 'Rules of Noon Sakin & Tanween',
-              duration: '15 min',
-              isActive: true,
-            ),
-            _LessonItemData(
-              title: 'Stopping (Waqf) Signs & Rhythmic Recitation',
-              duration: '14 min',
-            ),
-          ],
-          overview: 'Comprehensive Quran learning curriculum focusing on accurate letter articulation (Makharij), core Tajweed recitation rules, and fluent practice from beginner to advanced.',
-          instructorBio:
-              '$_instructorName is an experienced Qari with authentic Ijazah in Hafs an Asim and extensive teaching experience in Quranic phonetics.',
-        );
-
-      case 'Hadis Sikkha':
-        return _CurriculumData(
-          activeLessonTitle: 'Selected Hadiths on Tibb al-Nabawi',
-          module1Title: 'Module 1: Hadith Sciences (Mustalah)',
-          module1Status: '3/3 Complete',
-          module2Title: 'Module 2: Prophetic Medicine & Guidance',
-          module2Status: '1/3 In Progress',
-          module2Lessons: const [
-            _LessonItemData(
-              title: 'Introduction to Sahih al-Bukhari & Muslim',
-              duration: '11 min',
-              isCompleted: true,
-            ),
-            _LessonItemData(
-              title: 'Selected Hadiths on Tibb al-Nabawi',
-              duration: '18 min',
-              isActive: true,
-            ),
-            _LessonItemData(
-              title: 'Daily Adhkar & Sunnah Etiquette',
-              duration: '15 min',
-            ),
-          ],
-          overview: 'In-depth study of prophetic traditions, principles of Hadith classification (Mustalah al-Hadith), authentic narration chains, and their medical and ethical wisdom.',
-          instructorBio:
-              '$_instructorName holds advanced credentials in Hadith sciences and Islamic jurisprudence with scholarly contributions in prophetic wellness.',
-        );
-
-      case 'Sirat Sikkha':
-        return _CurriculumData(
-          activeLessonTitle: "The Prophet's Way of Healing & Empathy",
-          module1Title: 'Module 1: The Makkan Era & Character',
-          module1Status: '3/3 Complete',
-          module2Title: 'Module 2: The Madinan Era & Sunnah Living',
-          module2Status: '1/3 In Progress',
-          module2Lessons: const [
-            _LessonItemData(
-              title: 'The Hijrah & Founding the Community',
-              duration: '12 min',
-              isCompleted: true,
-            ),
-            _LessonItemData(
-              title: "The Prophet's Way of Healing & Empathy",
-              duration: '20 min',
-              isActive: true,
-            ),
-            _LessonItemData(
-              title: 'The Farewell Pilgrimage & Enduring Legacy',
-              duration: '15 min',
-            ),
-          ],
-          overview: 'Explore the noble life, sublime character (Akhlaq), and profound wisdom of the Prophet Muhammad (PBUH) from early Makkan struggles to the radiant Madinan society.',
-          instructorBio:
-              '$_instructorName is a researcher and educator specializing in Islamic history, Seerah Nabawiyyah, and classical Prophetic biography.',
-        );
-
-      case 'Ruqyah':
-        return _CurriculumData(
-          activeLessonTitle: 'Comprehensive Ruqyah Recitation Protocols',
-          module1Title: 'Module 1: Foundations of Shariah Ruqyah',
-          module1Status: '3/3 Complete',
-          module2Title: 'Module 2: Diagnosis & Treatment Protocols',
-          module2Status: '1/3 In Progress',
-          module2Lessons: const [
-            _LessonItemData(
-              title: 'Identifying Evil Eye (Ayn) & Afflictions',
-              duration: '13 min',
-              isCompleted: true,
-            ),
-            _LessonItemData(
-              title: 'Comprehensive Ruqyah Recitation Protocols',
-              duration: '22 min',
-              isActive: true,
-            ),
-            _LessonItemData(
-              title: 'Water & Olive Oil Preparation & Patient Care',
-              duration: '16 min',
-            ),
-          ],
-          overview: 'Authentic, Shariah-compliant course on Ruqyah Ash-Shar\'iyyah for spiritual affliction, evil eye, black magic, and holistic spiritual well-being.',
-          instructorBio:
-              '$_instructorName is a veteran Ruqyah practitioner and counselor specializing in Sunnah healing and spiritual psychotherapy.',
-        );
-
-      case 'Acupuncture':
-        return _CurriculumData(
-          activeLessonTitle: 'Pain Relief Protocols for Migraine & Sciatica',
-          module1Title: 'Module 1: Meridians & Energy Flow',
-          module1Status: '3/3 Complete',
-          module2Title: 'Module 2: Clinical Point Selection',
-          module2Status: '1/3 In Progress',
-          module2Lessons: const [
-            _LessonItemData(
-              title: 'Top 20 Common Clinical Acupoints',
-              duration: '12 min',
-              isCompleted: true,
-            ),
-            _LessonItemData(
-              title: 'Pain Relief Protocols for Migraine & Sciatica',
-              duration: '20 min',
-              isActive: true,
-            ),
-            _LessonItemData(
-              title: 'Needle Retention, Stimulation & Removal',
-              duration: '15 min',
-            ),
-          ],
-          overview: 'Evidence-based acupuncture certification exploring meridian mapping, vital energy balance, painless needling techniques, and pain management protocols.',
-          instructorBio:
-              '$_instructorName is a licensed acupuncturist and pain specialist registered with international integrative medicine boards.',
-        );
-
-      case 'Acupressure':
-        return _CurriculumData(
-          activeLessonTitle: 'Acupressure for Sleep & Stress Release',
-          module1Title: 'Module 1: Pressure Points & Reflexology',
-          module1Status: '3/3 Complete',
-          module2Title: 'Module 2: Therapeutic Protocols',
-          module2Status: '1/3 In Progress',
-          module2Lessons: const [
-            _LessonItemData(
-              title: 'Hegu (LI4) & Nei Guan (PC6) for Relief',
-              duration: '10 min',
-              isCompleted: true,
-            ),
-            _LessonItemData(
-              title: 'Acupressure for Sleep & Stress Release',
-              duration: '16 min',
-              isActive: true,
-            ),
-            _LessonItemData(
-              title: 'Self-Care Routine for Chronic Tension',
-              duration: '14 min',
-            ),
-          ],
-          overview: 'Non-invasive pressure point therapy to stimulate vital bodily reflexes, relieve tension headaches, manage chronic stress, and restore bodily homeostasis.',
-          instructorBio:
-              '$_instructorName is an acupressure master trainer and holistic therapist focusing on non-invasive somatic restoration.',
-        );
-
-      case 'Homeopathy':
-        return _CurriculumData(
-          activeLessonTitle: 'Homeopathic Case Taking & Symptom Repertory',
-          module1Title: 'Module 1: Core Principles of Homeopathy',
-          module1Status: '3/3 Complete',
-          module2Title: 'Module 2: Materia Medica & Case Taking',
-          module2Status: '1/3 In Progress',
-          module2Lessons: const [
-            _LessonItemData(
-              title: 'Key Remedies in Materia Medica',
-              duration: '14 min',
-              isCompleted: true,
-            ),
-            _LessonItemData(
-              title: 'Homeopathic Case Taking & Symptom Repertory',
-              duration: '22 min',
-              isActive: true,
-            ),
-            _LessonItemData(
-              title: 'First Aid Protocols & Follow-up Assessment',
-              duration: '16 min',
-            ),
-          ],
-          overview: 'Comprehensive study of classical homeopathy, constitutional remedies, Materia Medica therapeutics, and gentle non-toxic healing for chronic conditions.',
-          instructorBio:
-              '$_instructorName is a seasoned Classical Homeopath (BHMS) with decades of clinical diagnosis and repertorization expertise.',
-        );
-
-      case 'Naturopathy':
-        return _CurriculumData(
-          activeLessonTitle: 'Lifestyle Regimen: Circadian Rhythm & Sleep',
-          module1Title: 'Module 1: Natural Healing & Five Elements',
-          module1Status: '3/3 Complete',
-          module2Title: 'Module 2: Herbal Medicine & Lifestyle',
-          module2Status: '1/3 In Progress',
-          module2Lessons: const [
-            _LessonItemData(
-              title: 'Therapeutic Medicinal Herbs & Infusions',
-              duration: '12 min',
-              isCompleted: true,
-            ),
-            _LessonItemData(
-              title: 'Lifestyle Regimen: Circadian Rhythm & Sleep',
-              duration: '18 min',
-              isActive: true,
-            ),
-            _LessonItemData(
-              title: 'Designing a Preventive Wellness Routine',
-              duration: '15 min',
-            ),
-          ],
-          overview: 'Harness the restorative power of nature through nutritional biochemistry, herbal remedies, botanical infusions, fasting therapies, and circadian rhythm alignment.',
-          instructorBio:
-              '$_instructorName is a licensed Naturopathic Doctor (ND) passionate about lifestyle medicine, clinical herbs, and whole-body vitality.',
-        );
-
-      case 'Pathology':
-        return _CurriculumData(
-          activeLessonTitle: 'Correlating Lab Values with Holistic Therapies',
-          module1Title: 'Module 1: Diagnostic Fundamentals & Panels',
-          module1Status: '3/3 Complete',
-          module2Title: 'Module 2: Clinical Pathology & Lab Reports',
-          module2Status: '1/3 In Progress',
-          module2Lessons: const [
-            _LessonItemData(
-              title: 'Lipid Profiles & Cardiovascular Risk Markers',
-              duration: '12 min',
-              isCompleted: true,
-            ),
-            _LessonItemData(
-              title: 'Correlating Lab Values with Holistic Therapies',
-              duration: '20 min',
-              isActive: true,
-            ),
-            _LessonItemData(
-              title: 'Red Flags & Urgent Clinical Referral Protocols',
-              duration: '15 min',
-            ),
-          ],
-          overview: 'Master clinical lab report interpretation, biochemical biomarkers, pathology panels, and how to safely correlate medical diagnostic reports with complementary therapies.',
-          instructorBio:
-              '$_instructorName is a consultant clinical pathologist and medical educator bridging conventional laboratory diagnostics and integrative medicine.',
-        );
-
-      case 'Hijama':
-      default:
-        return _CurriculumData(
-          activeLessonTitle: 'Principles of Cupping',
-          module1Title: 'Module 1: Foundations & Anatomy',
-          module1Status: '3/3 Complete',
-          module2Title: 'Module 2: Cupping Principles',
-          module2Status: '1/3 In Progress',
-          module2Lessons: const [
-            _LessonItemData(
-              title: 'Introduction to Hijama',
-              duration: '8 min',
-              isCompleted: true,
-            ),
-            _LessonItemData(
-              title: 'Principles of Cupping',
-              duration: '12 min',
-              isActive: true,
-            ),
-            _LessonItemData(
-              title: 'Safety & Contraindications',
-              duration: '10 min',
-            ),
-          ],
-          overview: 'Comprehensive foundation course covering essential principles, hygienic sterilization techniques, and clinical application of Hijama cupping therapy.',
-          instructorBio:
-              '$_instructorName is a licensed Hijama specialist & Ruqyah consultant with over 12 years of clinical instruction experience.',
-        );
+  @override
+  Widget build(BuildContext context) {
+    final name = course.instructorName.trim();
+    if (name.isEmpty) {
+      return _Note(
+        icon: Icons.person_outline_rounded,
+        text: context.tr('course_instructor_unknown'),
+      );
     }
-  }
-
-  // 8. Sticky Bottom Enrollment Card
-  Widget _buildBottomEnrollmentCard() {
-    return Container(
-      padding: EdgeInsets.only(
-        top: 14,
-        bottom: MediaQuery.of(context).padding.bottom + 14,
-        left: 20,
-        right: 20,
-      ),
-      decoration: const BoxDecoration(
-        color: AppColors.lightCardBg,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x0F000000),
-            blurRadius: 16,
-            offset: Offset(0, -4),
-          ),
-        ],
-      ),
+    return ModernCard(
+      padding: const EdgeInsets.all(14),
+      radius: 16,
       child: Row(
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Full Lifetime Access',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 11.5,
-                  color: AppColors.lightTextMuted,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Tk $_price',
-                style: const TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.lightTextPrimary,
-                ),
-              ),
-            ],
-          ),
-
-          const Spacer(),
-
-          // Enroll & Continue Primary Button
           Container(
-            height: 50,
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              gradient: AppGradients.greenButtonGradient,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF082F21).withValues(alpha: 0.30),
-                  offset: const Offset(0, 4),
-                  blurRadius: 14,
+              gradient: AppGradients.headerGradient(context),
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              name.characters.first.toUpperCase(),
+              textScaler: TextScaler.noScaling,
+              style: AppType.title.copyWith(color: Colors.white),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name,
+                        style: AppType.body.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: context.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (course.isInstructorVerified) ...[
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.verified_rounded,
+                        size: 16,
+                        color: AppColors.info,
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  context.tr('course_instructor_role'),
+                  style: AppType.caption.copyWith(color: context.textSecondary),
                 ),
               ],
             ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: _handleEnroll,
-                borderRadius: BorderRadius.circular(16),
-                splashColor: Colors.white.withValues(alpha: 0.15),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    children: [
-                      Text(
-                        'Enroll & Continue',
-                        style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
-                      SizedBox(width: 8),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        color: Colors.white,
-                        size: 18,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: context.cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: context.cardBorder),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: context.textMuted),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: AppType.body.copyWith(color: context.textSecondary),
             ),
           ),
         ],
@@ -1290,38 +874,72 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   }
 }
 
-class _CurriculumData {
-  final String activeLessonTitle;
-  final String module1Title;
-  final String module1Status;
-  final String module2Title;
-  final String module2Status;
-  final List<_LessonItemData> module2Lessons;
-  final String overview;
-  final String instructorBio;
-
-  const _CurriculumData({
-    required this.activeLessonTitle,
-    required this.module1Title,
-    required this.module1Status,
-    required this.module2Title,
-    required this.module2Status,
-    required this.module2Lessons,
-    required this.overview,
-    required this.instructorBio,
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({
+    required this.owned,
+    required this.priceLabel,
+    required this.onUnlock,
+    required this.onContinue,
   });
-}
 
-class _LessonItemData {
-  final String title;
-  final String duration;
-  final bool isCompleted;
-  final bool isActive;
+  final bool owned;
+  final String priceLabel;
+  final VoidCallback onUnlock;
+  final VoidCallback? onContinue;
 
-  const _LessonItemData({
-    required this.title,
-    required this.duration,
-    this.isCompleted = false,
-    this.isActive = false,
-  });
+  @override
+  Widget build(BuildContext context) {
+    final label = owned
+        ? context.tr('continue')
+        : context.tr('unlock_for').replaceAll('{price}', priceLabel);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.cardBg,
+        border: Border(top: BorderSide(color: context.cardBorder)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 10),
+          child: FilledButton(
+            onPressed: owned ? onContinue : onUnlock,
+            style: FilledButton.styleFrom(
+              backgroundColor: owned
+                  ? AppColors.primaryGreen
+                  : AppColors.accentGold,
+              foregroundColor: owned
+                  ? Colors.white
+                  : AppColors.primaryDarkGreen,
+              minimumSize: const Size.fromHeight(52),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  owned ? Icons.play_arrow_rounded : Icons.lock_open_rounded,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
