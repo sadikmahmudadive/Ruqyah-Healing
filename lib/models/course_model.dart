@@ -52,6 +52,18 @@ class CourseModel {
     return lessons.isEmpty ? '' : lessons.first.videoUrl;
   }
 
+  /// Every answerable question (one with options) of every quiz, in order.
+  List<QuizQuestion> get quizQuestions => [
+    for (final quiz in quizzes)
+      for (final q in quiz.questions)
+        if (q.options.isNotEmpty) q,
+  ];
+
+  /// Whether the course has at least one answerable quiz question. The one
+  /// definition used by the player's quiz card, the quiz screen and
+  /// certificate eligibility.
+  bool get hasQuiz => quizQuestions.isNotEmpty;
+
   Map<String, dynamic> toFirestore() {
     return {
       'course_id': courseId,
@@ -216,7 +228,7 @@ class QuizQuestion {
       qId: map['q_id'] ?? '',
       question: map['question'] ?? '',
       options: List<String>.from(map['options'] ?? []),
-      correctIndex: map['correct_index'] ?? 0,
+      correctIndex: (map['correct_index'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -265,7 +277,7 @@ class CourseEnrollment {
       progressPercentage:
           (map['progress_percentage'] as num?)?.toDouble() ?? 0.0,
       completedLessons: List<String>.from(map['completed_lessons'] ?? []),
-      examScore: map['exam_score'],
+      examScore: (map['exam_score'] as num?)?.toInt(),
       certificateIssued: map['certificate_issued'] ?? false,
       certificatePdfUrl: map['certificate_pdf_url'],
       paid: map['paid'] ?? false,

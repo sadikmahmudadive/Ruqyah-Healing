@@ -29,6 +29,13 @@ class LearnLesson {
     this.order = 0,
   });
 
+  /// Sorts by `order`, then by `id`, so lessons that share an `order` still
+  /// come out in the same sequence every time.
+  static int compareByOrder(LearnLesson a, LearnLesson b) {
+    final byOrder = a.order.compareTo(b.order);
+    return byOrder != 0 ? byOrder : a.id.compareTo(b.id);
+  }
+
   Map<String, dynamic> toMap() {
     return {
       'title': title,

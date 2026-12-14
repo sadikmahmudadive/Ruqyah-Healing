@@ -106,7 +106,7 @@ class CourseAccessService {
     if (e == null || !e.paid) return false;
     final lessons = c.allLessons;
     if (lessons.isEmpty) return false;
-    if (!c.quizzes.any((q) => q.questions.isNotEmpty)) return false;
+    if (!c.hasQuiz) return false;
     final score = e.examScore;
     if (score == null || score < kQuizPassPercent) return false;
     return lessons.every((l) => e.completedLessons.contains(l.lessonId));

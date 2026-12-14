@@ -69,7 +69,7 @@ class _LearnLessonScreenState extends State<LearnLessonScreen> {
         widget.siblings
             .where((l) => l.categoryId == widget.lesson.categoryId)
             .toList()
-          ..sort((a, b) => a.order.compareTo(b.order));
+          ..sort(LearnLesson.compareByOrder);
     final i = same.indexWhere((l) => l.id == widget.lesson.id);
     if (i >= 0) return i + 1 < same.length ? same[i + 1] : null;
     for (final l in same) {

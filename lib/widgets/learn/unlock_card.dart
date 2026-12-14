@@ -20,7 +20,7 @@ class UnlockCard extends StatelessWidget {
     this.onReplay,
   });
 
-  /// Price text for the button, for example `BDT 1,200`. May be empty.
+  /// Price text for the button, for example `Tk 1,200`. May be empty.
   final String priceLabel;
   final VoidCallback onUnlock;
 

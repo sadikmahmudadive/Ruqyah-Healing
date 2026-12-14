@@ -55,11 +55,7 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
       widget.access ?? CourseAccessService.instance;
 
   /// Every answerable question of every quiz in the course, in order.
-  late final List<QuizQuestion> _questions = [
-    for (final quiz in widget.course.quizzes)
-      for (final q in quiz.questions)
-        if (q.options.isNotEmpty) q,
-  ];
+  late final List<QuizQuestion> _questions = widget.course.quizQuestions;
 
   StreamSubscription<CourseEnrollment?>? _sub;
   _Load _load = _Load.loading;

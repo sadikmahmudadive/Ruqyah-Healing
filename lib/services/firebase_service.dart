@@ -14,6 +14,7 @@ import '../models/order_model.dart';
 import '../models/therapist_model.dart';
 import '../models/wallpaper_model.dart';
 import '../models/user_model.dart';
+import 'firestore_parse.dart';
 import 'notification_center.dart';
 import 'push_notification_service.dart';
 
@@ -340,24 +341,28 @@ class FirebaseService {
     });
   }
 
-  // 4. Courses Collection (/courses/{course_id})
+  // 4. Courses Collection (/courses/{course_id}). A malformed doc is logged
+  // and skipped rather than failing the whole snapshot.
   static Stream<List<CourseModel>> getCoursesStream() {
     return _firestore.collection('courses').snapshots().map((snapshot) {
-      return snapshot.docs
-          .map((doc) => CourseModel.fromMap(doc.data(), doc.id))
-          .toList();
+      return parseDocs(
+        snapshot.docs.map((doc) => (id: doc.id, data: doc.data())),
+        CourseModel.fromMap,
+        label: 'courses',
+      );
     });
   }
 
   // Free Learn lessons (/learn_lessons/{id}). Ordered on the device by
-  // `order`, so no Firestore index is needed.
+  // `order` then id, so no Firestore index is needed. A malformed doc is
+  // logged and skipped rather than failing the whole snapshot.
   static Stream<List<LearnLesson>> getLearnLessonsStream() {
     return _firestore.collection('learn_lessons').snapshots().map((snapshot) {
-      final lessons = snapshot.docs
-          .map((doc) => LearnLesson.fromMap(doc.data(), doc.id))
-          .toList();
-      lessons.sort((a, b) => a.order.compareTo(b.order));
-      return lessons;
+      return parseDocs(
+        snapshot.docs.map((doc) => (id: doc.id, data: doc.data())),
+        LearnLesson.fromMap,
+        label: 'learn_lessons',
+      )..sort(LearnLesson.compareByOrder);
     });
   }
 

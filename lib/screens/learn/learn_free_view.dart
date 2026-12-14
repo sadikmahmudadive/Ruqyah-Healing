@@ -113,7 +113,7 @@ class _LearnFreeViewState extends State<LearnFreeView> {
                   l.categoryId == widget.categoryId,
             )
             .toList()
-          ..sort((a, b) => a.order.compareTo(b.order));
+          ..sort(LearnLesson.compareByOrder);
 
     if (shown.isEmpty) {
       return Center(

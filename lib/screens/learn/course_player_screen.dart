@@ -19,7 +19,7 @@ import '../quiz_certificate_screen.dart';
 /// When a video plays to its end the lesson is marked complete through
 /// [CourseAccessService.markLessonComplete] (once per lesson, even if the end
 /// is reported again). Once every lesson is complete a "Take the quiz" card
-/// appears. Below the player, the course's lessons can be switched between.
+/// appears, if the course has a quiz ([CourseModel.hasQuiz]). Below the player, the course's lessons can be switched between.
 ///
 /// [access] defaults to [CourseAccessService.instance] and exists so tests
 /// can inject a fake store.
@@ -238,7 +238,7 @@ class _CoursePlayerScreenState extends State<CoursePlayerScreen> {
                 ],
               ),
             ],
-            if (allDone) ...[
+            if (allDone && course.hasQuiz) ...[
               const SizedBox(height: 16),
               FadeSlideIn(child: _QuizCard(onPressed: _openQuiz)),
             ] else if (next != null) ...[

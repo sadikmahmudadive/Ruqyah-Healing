@@ -79,7 +79,63 @@ const _course = CourseModel(
       ],
     ),
   ],
-  quizzes: [],
+  quizzes: [
+    Quiz(
+      quizId: 'qz1',
+      title: 'Check',
+      questions: [
+        QuizQuestion(
+          qId: 'q1',
+          question: 'Which letter is heavy?',
+          options: ['ص', 'س'],
+          correctIndex: 0,
+        ),
+      ],
+    ),
+  ],
+);
+
+/// [_course] without any quiz questions.
+const _noQuizCourse = CourseModel(
+  courseId: 'c1',
+  title: 'Tajweed from the start',
+  description: 'Learn to recite with care, one rule at a time.',
+  instructorId: 'i1',
+  priceBdt: 1200,
+  syllabus: [
+    SyllabusModule(
+      moduleId: 'm1',
+      moduleTitle: 'Letters and sounds',
+      lessons: [
+        Lesson(
+          lessonId: 'l1',
+          title: 'Where each letter comes from',
+          videoUrl: 'https://x/l1.mp4',
+          durationSeconds: 480,
+        ),
+        Lesson(
+          lessonId: 'l2',
+          title: 'Heavy and light letters',
+          videoUrl: 'https://x/l2.mp4',
+          durationSeconds: 600,
+        ),
+      ],
+    ),
+  ],
+  quizzes: [
+    Quiz(
+      quizId: 'qz0',
+      title: 'Empty',
+      questions: [
+        QuizQuestion(
+          qId: 'q0',
+          question: 'No options yet',
+          options: [],
+          correctIndex: 0,
+        ),
+      ],
+    ),
+  ],
 );
 
 const _emptyCourse = CourseModel(
@@ -437,6 +493,23 @@ void main() {
       expect(store.data['c1/u1']!.completedLessons, ['l1', 'l2']);
       await tester.ensureVisible(find.text('Take the quiz'));
       expect(find.text('Take the quiz'), findsOneWidget);
+
+      await _dispose(tester);
+    });
+
+    testWidgets('all lessons done but no quiz questions: no quiz card', (
+      tester,
+    ) async {
+      store.data['c1/u1'] = const CourseEnrollment(
+        userId: 'u1',
+        progressPercentage: 100,
+        completedLessons: ['l1', 'l2'],
+        paid: true,
+      );
+      await _pump(tester, playerFor(l2, course: _noQuizCourse));
+      // The enrollment arrived (the lesson reads as done)...
+      expect(find.text('Completed', skipOffstage: false), findsWidgets);
+      expect(find.text('Take the quiz', skipOffstage: false), findsNothing);
 
       await _dispose(tester);
     });
