@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../localization/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../animations/press.dart';
 import 'preview_limiter.dart';
@@ -34,6 +35,8 @@ class CourseVideoPlayer extends StatefulWidget {
   final VoidCallback? onEnded;
   final String? title;
 
+  // English text of the messages below; on screen they come from the
+  // localization keys video_unavailable, video_load_failed and retry.
   static const String noVideoMessage =
       'No video is available for this lesson yet.';
   static const String loadFailedMessage =
@@ -237,9 +240,9 @@ class _CourseVideoPlayerState extends State<CourseVideoPlayer> {
   Widget _buildBody(BuildContext context) {
     if (_failed) {
       return _InlineMessage(
-        message: _emptyUrl
-            ? CourseVideoPlayer.noVideoMessage
-            : CourseVideoPlayer.loadFailedMessage,
+        message: context.tr(
+          _emptyUrl ? 'video_unavailable' : 'video_load_failed',
+        ),
         onRetry: _retry,
       );
     }
@@ -359,7 +362,10 @@ class _Controls extends StatelessWidget {
                   ),
                 ),
                 if (locked)
-                  Text('Preview', style: caption.copyWith(letterSpacing: 0.4)),
+                  Text(
+                    context.tr('preview_badge'),
+                    style: caption.copyWith(letterSpacing: 0.4),
+                  ),
               ],
             ),
           ),
@@ -368,7 +374,7 @@ class _Controls extends StatelessWidget {
             onTap: onToggle,
             child: Semantics(
               button: true,
-              label: value.isPlaying ? 'Pause' : 'Play',
+              label: context.tr(value.isPlaying ? 'pause' : 'play'),
               excludeSemantics: true,
               child: Container(
                 width: 56,
@@ -484,7 +490,7 @@ class _InlineMessage extends StatelessWidget {
           onTap: onRetry,
           child: Semantics(
             button: true,
-            label: CourseVideoPlayer.retryLabel,
+            label: context.tr('retry'),
             excludeSemantics: true,
             child: Container(
               constraints: const BoxConstraints(minHeight: 44, minWidth: 96),
@@ -495,7 +501,7 @@ class _InlineMessage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                CourseVideoPlayer.retryLabel,
+                context.tr('retry'),
                 style: AppType.body.copyWith(
                   fontWeight: FontWeight.w600,
                   color: context.textPrimary,

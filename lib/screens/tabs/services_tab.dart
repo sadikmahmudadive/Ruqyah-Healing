@@ -117,7 +117,7 @@ class _ServicesTabState extends State<ServicesTab> {
         icon: Icons.menu_book_rounded,
         iconBg: AppColors.tintSand,
         iconColor: AppColors.warning,
-        target: const LearnTab(),
+        target: const LearnTab(initialSide: LearnSide.courses),
       ),
       _ServiceEntry(
         title: context.tr('store_title'),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../localization/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../animations/press.dart';
 
@@ -26,8 +27,11 @@ class UnlockCard extends StatelessWidget {
   /// When set, a "Replay preview" button is shown beside Unlock.
   final VoidCallback? onReplay;
 
+  // English text of the labels below; on screen they come from the
+  // localization keys preview_ended, enroll_to_keep_watching and
+  // replay_preview.
   static const String title = 'Preview ended';
-  static const String subtitle = 'Enrol to keep watching.';
+  static const String subtitle = 'Enroll to keep watching.';
   static const String replayLabel = 'Replay preview';
 
   static const double _maxWidth = 320;
@@ -36,8 +40,10 @@ class UnlockCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = priceLabel.trim().isEmpty
-        ? 'Unlock course'
-        : 'Unlock · ${priceLabel.trim()}';
+        ? context.tr('unlock_course')
+        : context
+              .tr('unlock_with_price')
+              .replaceAll('{price}', priceLabel.trim());
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth.isFinite
@@ -79,7 +85,7 @@ class UnlockCard extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  title,
+                  context.tr('preview_ended'),
                   textAlign: TextAlign.center,
                   style: AppType.title.copyWith(
                     fontSize: 16,
@@ -91,7 +97,7 @@ class UnlockCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            subtitle,
+            context.tr('enroll_to_keep_watching'),
             textAlign: TextAlign.center,
             style: AppType.caption.copyWith(color: context.textSecondary),
           ),
@@ -139,7 +145,7 @@ class UnlockCard extends StatelessWidget {
                       onTap: onReplay,
                       child: Semantics(
                         button: true,
-                        label: replayLabel,
+                        label: context.tr('replay_preview'),
                         excludeSemantics: true,
                         child: Container(
                           constraints: const BoxConstraints(minHeight: 44),
@@ -153,7 +159,7 @@ class UnlockCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            replayLabel,
+                            context.tr('replay_preview'),
                             textAlign: TextAlign.center,
                             style: AppType.caption.copyWith(
                               fontWeight: FontWeight.w600,

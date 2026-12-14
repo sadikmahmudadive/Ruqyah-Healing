@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../models/course_model.dart';
+import '../models/learn_category.dart';
+
 import '../theme/app_gradients.dart';
 import '../widgets/app_toast.dart';
 import 'quiz_certificate_screen.dart';
@@ -13,8 +16,17 @@ class CourseDetailScreen extends StatefulWidget {
   final double price;
   final String module;
 
+  /// The course to show. When set, its title, instructor, level, price and
+  /// category replace the fields above.
+  final CourseModel? course;
+
+  /// Start the 10-second preview as soon as the screen opens.
+  final bool autoPreview;
+
   const CourseDetailScreen({
     super.key,
+    this.course,
+    this.autoPreview = false,
     this.courseTitle = 'Hijama Practitioner Foundation',
     this.instructorName = 'Dr. Salma Rahman',
     this.level = 'Intermediate',
@@ -31,12 +43,30 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   bool _isBookmarked = false;
   bool _isPlayingVideo = false;
 
+  // Values from [CourseDetailScreen.course] when given, else the old fields.
+  String get _courseTitle => widget.course?.title ?? widget.courseTitle;
+  String get _instructorName {
+    final name = widget.course?.instructorName ?? '';
+    return name.isNotEmpty ? name : widget.instructorName;
+  }
+
+  String get _level {
+    final level = widget.course?.level ?? '';
+    return level.isNotEmpty ? level : widget.level;
+  }
+
+  double get _price => widget.course?.priceBdt ?? widget.price;
+  String get _module {
+    final id = widget.course?.categoryId;
+    return (id == null ? null : learnCategoryById(id)?.title) ?? widget.module;
+  }
+
   void _handleEnroll() {
     HapticFeedback.lightImpact();
     AppToast.show(
       context,
       title: 'Enrolled Successfully',
-      message: 'You have enrolled in ${widget.courseTitle}.',
+      message: 'You have enrolled in $_courseTitle.',
       type: ToastType.success,
     );
   }
@@ -164,7 +194,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        widget.level,
+                        _level,
                         style: const TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 11,
@@ -178,7 +208,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
                     // 2. Course Title
                     Text(
-                      widget.courseTitle,
+                      _courseTitle,
                       style: const TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 22,
@@ -218,7 +248,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                                 children: [
                                   Flexible(
                                     child: Text(
-                                      widget.instructorName,
+                                      _instructorName,
                                       style: const TextStyle(
                                         fontFamily: 'PlusJakartaSans',
                                         fontSize: 15,
@@ -876,7 +906,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   }
 
   _CurriculumData _getCurriculumData() {
-    switch (widget.module) {
+    switch (_module) {
       case 'Quran Sikkha':
         return _CurriculumData(
           activeLessonTitle: 'Rules of Noon Sakin & Tanween',
@@ -902,7 +932,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ],
           overview: 'Comprehensive Quran learning curriculum focusing on accurate letter articulation (Makharij), core Tajweed recitation rules, and fluent practice from beginner to advanced.',
           instructorBio:
-              '${widget.instructorName} is an experienced Qari with authentic Ijazah in Hafs an Asim and extensive teaching experience in Quranic phonetics.',
+              '$_instructorName is an experienced Qari with authentic Ijazah in Hafs an Asim and extensive teaching experience in Quranic phonetics.',
         );
 
       case 'Hadis Sikkha':
@@ -930,7 +960,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ],
           overview: 'In-depth study of prophetic traditions, principles of Hadith classification (Mustalah al-Hadith), authentic narration chains, and their medical and ethical wisdom.',
           instructorBio:
-              '${widget.instructorName} holds advanced credentials in Hadith sciences and Islamic jurisprudence with scholarly contributions in prophetic wellness.',
+              '$_instructorName holds advanced credentials in Hadith sciences and Islamic jurisprudence with scholarly contributions in prophetic wellness.',
         );
 
       case 'Sirat Sikkha':
@@ -958,7 +988,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ],
           overview: 'Explore the noble life, sublime character (Akhlaq), and profound wisdom of the Prophet Muhammad (PBUH) from early Makkan struggles to the radiant Madinan society.',
           instructorBio:
-              '${widget.instructorName} is a researcher and educator specializing in Islamic history, Seerah Nabawiyyah, and classical Prophetic biography.',
+              '$_instructorName is a researcher and educator specializing in Islamic history, Seerah Nabawiyyah, and classical Prophetic biography.',
         );
 
       case 'Ruqyah':
@@ -986,7 +1016,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ],
           overview: 'Authentic, Shariah-compliant course on Ruqyah Ash-Shar\'iyyah for spiritual affliction, evil eye, black magic, and holistic spiritual well-being.',
           instructorBio:
-              '${widget.instructorName} is a veteran Ruqyah practitioner and counselor specializing in Sunnah healing and spiritual psychotherapy.',
+              '$_instructorName is a veteran Ruqyah practitioner and counselor specializing in Sunnah healing and spiritual psychotherapy.',
         );
 
       case 'Acupuncture':
@@ -1014,7 +1044,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ],
           overview: 'Evidence-based acupuncture certification exploring meridian mapping, vital energy balance, painless needling techniques, and pain management protocols.',
           instructorBio:
-              '${widget.instructorName} is a licensed acupuncturist and pain specialist registered with international integrative medicine boards.',
+              '$_instructorName is a licensed acupuncturist and pain specialist registered with international integrative medicine boards.',
         );
 
       case 'Acupressure':
@@ -1042,7 +1072,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ],
           overview: 'Non-invasive pressure point therapy to stimulate vital bodily reflexes, relieve tension headaches, manage chronic stress, and restore bodily homeostasis.',
           instructorBio:
-              '${widget.instructorName} is an acupressure master trainer and holistic therapist focusing on non-invasive somatic restoration.',
+              '$_instructorName is an acupressure master trainer and holistic therapist focusing on non-invasive somatic restoration.',
         );
 
       case 'Homeopathy':
@@ -1070,7 +1100,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ],
           overview: 'Comprehensive study of classical homeopathy, constitutional remedies, Materia Medica therapeutics, and gentle non-toxic healing for chronic conditions.',
           instructorBio:
-              '${widget.instructorName} is a seasoned Classical Homeopath (BHMS) with decades of clinical diagnosis and repertorization expertise.',
+              '$_instructorName is a seasoned Classical Homeopath (BHMS) with decades of clinical diagnosis and repertorization expertise.',
         );
 
       case 'Naturopathy':
@@ -1098,7 +1128,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ],
           overview: 'Harness the restorative power of nature through nutritional biochemistry, herbal remedies, botanical infusions, fasting therapies, and circadian rhythm alignment.',
           instructorBio:
-              '${widget.instructorName} is a licensed Naturopathic Doctor (ND) passionate about lifestyle medicine, clinical herbs, and whole-body vitality.',
+              '$_instructorName is a licensed Naturopathic Doctor (ND) passionate about lifestyle medicine, clinical herbs, and whole-body vitality.',
         );
 
       case 'Pathology':
@@ -1126,7 +1156,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ],
           overview: 'Master clinical lab report interpretation, biochemical biomarkers, pathology panels, and how to safely correlate medical diagnostic reports with complementary therapies.',
           instructorBio:
-              '${widget.instructorName} is a consultant clinical pathologist and medical educator bridging conventional laboratory diagnostics and integrative medicine.',
+              '$_instructorName is a consultant clinical pathologist and medical educator bridging conventional laboratory diagnostics and integrative medicine.',
         );
 
       case 'Hijama':
@@ -1155,7 +1185,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ],
           overview: 'Comprehensive foundation course covering essential principles, hygienic sterilization techniques, and clinical application of Hijama cupping therapy.',
           instructorBio:
-              '${widget.instructorName} is a licensed Hijama specialist & Ruqyah consultant with over 12 years of clinical instruction experience.',
+              '$_instructorName is a licensed Hijama specialist & Ruqyah consultant with over 12 years of clinical instruction experience.',
         );
     }
   }
@@ -1196,7 +1226,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                'Tk ${widget.price}',
+                'Tk $_price',
                 style: const TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 22,
