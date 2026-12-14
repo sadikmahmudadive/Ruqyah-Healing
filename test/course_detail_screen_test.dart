@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ruqyahhealing/models/course_model.dart';
 import 'package:ruqyahhealing/screens/course_detail_screen.dart';
 import 'package:ruqyahhealing/screens/learn/course_player_screen.dart';
+import 'package:ruqyahhealing/screens/quiz_certificate_screen.dart';
 import 'package:ruqyahhealing/services/course_access_service.dart';
 import 'package:ruqyahhealing/theme/app_theme.dart';
 import 'package:ruqyahhealing/widgets/learn/course_video_player.dart';
@@ -541,6 +542,72 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text(CourseVideoPlayer.noVideoMessage), findsOneWidget);
+      await _dispose(tester);
+    });
+
+    testWidgets('a lesson with no video can be marked complete by hand, '
+        'which opens the way to the quiz', (tester) async {
+      const course = CourseModel(
+        courseId: 'c3',
+        title: 'Missing video',
+        description: '',
+        instructorId: 'i',
+        priceBdt: 100,
+        syllabus: [
+          SyllabusModule(
+            moduleId: 'm',
+            moduleTitle: 'M',
+            lessons: [Lesson(lessonId: 'x', title: 'No video', videoUrl: '')],
+          ),
+        ],
+        quizzes: [
+          Quiz(
+            quizId: 'q',
+            title: 'Q',
+            questions: [
+              QuizQuestion(
+                qId: 'q1',
+                question: 'One?',
+                options: ['a', 'b'],
+                correctIndex: 0,
+              ),
+            ],
+          ),
+        ],
+      );
+      store.data['c3/u1'] = _paid;
+      await _pump(tester, playerFor(course.allLessons.first, course: course));
+
+      final mark = find.text('Mark as complete');
+      expect(mark, findsOneWidget);
+      expect(find.text('Take the quiz'), findsNothing);
+      await tester.tap(mark);
+      await tester.tap(mark, warnIfMissed: false);
+      await _settle(tester, 4);
+
+      expect(store.saveCount, 1);
+      expect(store.data['c3/u1']!.completedLessons, ['x']);
+      expect(find.text('Mark as complete'), findsNothing);
+      final quiz = find.text('Take the quiz');
+      await tester.ensureVisible(quiz);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(quiz);
+      await _settle(tester, 8);
+
+      final opened = tester.widget<QuizCertificateScreen>(
+        find.byType(QuizCertificateScreen),
+      );
+      expect(opened.course.courseId, 'c3');
+      expect(opened.access, same(access));
+      await _dispose(tester);
+    });
+
+    testWidgets('a lesson with a video has no manual complete button', (
+      tester,
+    ) async {
+      store.data['c1/u1'] = _paid;
+      await _pump(tester, playerFor(l1));
+      expect(find.text('Mark as complete'), findsNothing);
       await _dispose(tester);
     });
 

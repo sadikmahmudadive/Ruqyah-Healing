@@ -118,10 +118,20 @@ class _CoursePlayerScreenState extends State<CoursePlayerScreen> {
     setState(() => _current = lesson);
   }
 
+  /// A lesson whose video url is blank or unparsable can never play to its
+  /// end, so it gets a manual "Mark as complete" button instead.
+  static bool _hasNoVideo(Lesson lesson) {
+    final raw = lesson.videoUrl.trim();
+    return raw.isEmpty || Uri.tryParse(raw) == null;
+  }
+
   void _openQuiz() {
     HapticFeedback.lightImpact();
-    Navigator.of(context)
-        .push(AppPageRoute.sharedAxis(const QuizCertificateScreen()));
+    Navigator.of(context).push(
+      AppPageRoute.sharedAxis(
+        QuizCertificateScreen(course: widget.course, access: _access),
+      ),
+    );
   }
 
   @override
@@ -162,6 +172,27 @@ class _CoursePlayerScreenState extends State<CoursePlayerScreen> {
               title: lesson.title,
               onEnded: () => _onEnded(lesson),
             ),
+            if (_hasNoVideo(lesson) && !completed.contains(lesson.lessonId)) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                key: const ValueKey('lesson_mark_complete'),
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  _onEnded(lesson);
+                },
+                icon: const Icon(Icons.check_rounded, size: 20),
+                label: Text(
+                  context.tr('lesson_mark_complete'),
+                  textAlign: TextAlign.center,
+                ),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             if (index >= 0)
               Text(

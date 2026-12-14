@@ -45,6 +45,10 @@ class CourseAccessService {
   // Read lazily so tests that inject a uid never touch Firebase.
   static String? _defaultUid() => FirebaseService.currentUser?.uid;
 
+  /// Whether a user is signed in, so screens can tell "signed out" apart
+  /// from "not enrolled".
+  bool get isSignedIn => _uid() != null;
+
   /// The signed-in user's enrollment in [courseId]; null when signed out or
   /// not enrolled.
   Stream<CourseEnrollment?> enrollment(String courseId) {
@@ -84,9 +88,13 @@ class CourseAccessService {
     );
   }
 
+  /// Records a quiz score. The best score is kept: a retake that does not
+  /// beat the saved score writes nothing.
   Future<void> saveExamResult(CourseModel c, int percent) async {
     final uid = _requireUid();
     final existing = await _current(c.courseId, uid) ?? _blank(uid);
+    final best = existing.examScore;
+    if (best != null && best >= percent) return;
     await _store.save(c.courseId, _copy(existing, examScore: percent));
   }
 

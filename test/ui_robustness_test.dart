@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ruqyahhealing/data/course_samples.dart';
 import 'package:ruqyahhealing/screens/acupressure_hub_screen.dart';
 import 'package:ruqyahhealing/screens/acupuncture_hub_screen.dart';
 import 'package:ruqyahhealing/screens/ai_symptom_guide_screen.dart';
@@ -38,6 +39,7 @@ import 'package:ruqyahhealing/screens/therapist_profile_screen.dart';
 import 'package:ruqyahhealing/screens/toast_showcase_screen.dart';
 import 'package:ruqyahhealing/screens/unani_hub_screen.dart';
 import 'package:ruqyahhealing/screens/video_consultation_screen.dart';
+import 'package:ruqyahhealing/services/course_access_service.dart';
 import 'package:ruqyahhealing/theme/app_theme.dart';
 
 /// One way of making the app uncomfortable.
@@ -82,7 +84,11 @@ final Map<String, Widget Function()> _screens = {
   'OrderTracking': () => const OrderTrackingScreen(),
   'PainStressMonitor': () => const PainStressMonitorScreen(),
   'PathologyHub': () => const PathologyHubScreen(),
-  'QuizCertificate': () => const QuizCertificateScreen(),
+  // Signed out, so the enrollment is never read from Firebase.
+  'QuizCertificate': () => QuizCertificateScreen(
+        course: kSampleCourses.first,
+        access: CourseAccessService(uid: () => null),
+      ),
   'RuqyahHub': () => const RuqyahHubScreen(),
   'RuqyahProgress': () => const RuqyahProgressScreen(),
   'SecureMessages': () => const SecureMessagesScreen(),

@@ -197,6 +197,28 @@ void main() {
       expect(e.completedLessons, ['l1']);
     });
 
+    test('a lower retake never overwrites a better saved score', () async {
+      store.data['c1/u1'] = enrollment(score: 90);
+
+      await service.saveExamResult(course(), 75);
+      expect(store.data['c1/u1']!.examScore, 90);
+
+      await service.saveExamResult(course(), 90);
+      expect(store.data['c1/u1']!.examScore, 90);
+
+      await service.saveExamResult(course(), 95);
+      expect(store.data['c1/u1']!.examScore, 95);
+      expect(store.data['c1/u1']!.paid, isTrue);
+    });
+
+    test('isSignedIn follows the uid', () {
+      expect(service.isSignedIn, isTrue);
+      expect(
+        CourseAccessService(store: store, uid: () => null).isSignedIn,
+        isFalse,
+      );
+    });
+
     test('with no signed-in user throws and writes nothing', () async {
       final signedOut = CourseAccessService(store: store, uid: () => null);
 
