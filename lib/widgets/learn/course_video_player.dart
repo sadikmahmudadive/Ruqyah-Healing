@@ -26,10 +26,15 @@ class CourseVideoPlayer extends StatefulWidget {
     this.onUnlock,
     this.onEnded,
     this.title,
+    this.autoPlay = false,
   });
 
   final String url;
   final bool locked;
+
+  /// Start playing as soon as the video has loaded. A locked player still
+  /// stops at the preview limit and shows the Unlock card.
+  final bool autoPlay;
   final String? priceLabel;
   final VoidCallback? onUnlock;
   final VoidCallback? onEnded;
@@ -135,6 +140,8 @@ class _CourseVideoPlayerState extends State<CourseVideoPlayer> {
     if (id != _loadId || !mounted) return;
     c.addListener(_onTick);
     setState(() => _ready = true);
+    // Same path as the play button, so a locked preview keeps its limit.
+    if (widget.autoPlay) await _togglePlay();
   }
 
   void _retry() => setState(_begin);

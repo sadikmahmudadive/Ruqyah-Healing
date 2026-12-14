@@ -264,6 +264,29 @@ void main() {
     );
     expect(detail.course.courseId, 'c1');
     expect(detail.autoPreview, isFalse);
+    // The injected access service reaches the detail screen.
+    expect(detail.access, same(access));
+
+    await _dispose(tester);
+  });
+
+  testWidgets('an owned course opens a detail screen that knows it is owned', (
+    tester,
+  ) async {
+    store.data['c1/u1'] = const CourseEnrollment(
+      userId: 'u1',
+      progressPercentage: 0,
+      paid: true,
+    );
+    await _pumpView(tester, access, categoryId: 'quran');
+
+    // Owned courses also sit in the My courses strip; open the card.
+    await tester.tap(find.byType(CourseCard));
+    await _settle(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Continue'), findsOneWidget);
+    expect(find.textContaining('Unlock'), findsNothing);
 
     await _dispose(tester);
   });

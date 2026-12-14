@@ -118,7 +118,11 @@ class _CoursesViewState extends State<CoursesView> {
   void _open(CourseModel course, {bool autoPreview = false}) {
     Navigator.of(context).push(
       AppPageRoute.sharedAxis(
-        CourseDetailScreen(course: course, autoPreview: autoPreview),
+        CourseDetailScreen(
+          course: course,
+          autoPreview: autoPreview,
+          access: _access,
+        ),
       ),
     );
   }

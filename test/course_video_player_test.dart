@@ -16,6 +16,7 @@ Future<void> _pumpPlayer(
   bool locked = false,
   VoidCallback? onUnlock,
   VoidCallback? onEnded,
+  bool autoPlay = false,
   double? width,
   double textScale = 1.0,
   bool dark = false,
@@ -27,6 +28,7 @@ Future<void> _pumpPlayer(
     priceLabel: 'BDT 500',
     onUnlock: onUnlock,
     onEnded: onEnded,
+    autoPlay: autoPlay,
     title: 'Lesson one',
   );
   if (width != null) player = SizedBox(width: width, child: player);
@@ -210,6 +212,37 @@ void main() {
     expect(find.byType(UnlockCard), findsNothing);
     expect(fake.playing, isTrue);
     expect(fake.position, const Duration(seconds: 15));
+
+    await _dispose(tester);
+  });
+
+  testWidgets('autoPlay starts playback once loaded; without it nothing '
+      'plays', (tester) async {
+    await _pumpPlayer(tester);
+    expect(fake.playCalls, 0);
+    expect(fake.playing, isFalse);
+    await _dispose(tester);
+
+    await _pumpPlayer(tester, autoPlay: true);
+    expect(fake.playCalls, 1);
+    expect(fake.playing, isTrue);
+    await _dispose(tester);
+  });
+
+  testWidgets('locked autoPlay still stops at the limit with one Unlock '
+      'card', (tester) async {
+    await _pumpPlayer(tester, locked: true, autoPlay: true);
+    expect(fake.playing, isTrue);
+
+    await _playFor(tester, fake, 13);
+    expect(fake.playing, isFalse);
+    expect(fake.position, kPreviewLimit);
+    expect(find.byType(UnlockCard), findsOneWidget);
+
+    // Nothing restarts it on later frames.
+    await _playFor(tester, fake, 3);
+    expect(fake.position, kPreviewLimit);
+    expect(find.byType(UnlockCard), findsOneWidget);
 
     await _dispose(tester);
   });

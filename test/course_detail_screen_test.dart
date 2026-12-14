@@ -8,6 +8,7 @@ import 'package:ruqyahhealing/screens/learn/course_player_screen.dart';
 import 'package:ruqyahhealing/services/course_access_service.dart';
 import 'package:ruqyahhealing/theme/app_theme.dart';
 import 'package:ruqyahhealing/widgets/learn/course_video_player.dart';
+import 'package:ruqyahhealing/widgets/learn/unlock_card.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 import 'support/fake_video_player.dart';
@@ -269,18 +270,36 @@ void main() {
       await _pump(tester, detail(_course, autoPreview: true));
       expect(find.byType(CourseVideoPlayer), findsOneWidget);
       expect(fake.createdUrls, ['https://x/l1.mp4']);
+      expect(fake.playCalls, 1);
+      expect(fake.playing, isTrue);
+
+      // Autoplay keeps the preview limit: it stops at 10s and shows the
+      // Unlock card once.
+      for (var i = 0; i < 13; i++) {
+        fake.advance(const Duration(seconds: 1));
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+      await _settle(tester, 3);
+      expect(fake.playing, isFalse);
+      expect(fake.position, kPreviewLimit);
+      expect(find.byType(UnlockCard), findsOneWidget);
       await _dispose(tester);
 
-      // Without it the preview waits for a tap and loads nothing.
-      fake.createdUrls.clear();
+      // Without it the preview waits for a tap: nothing loads or plays.
+      fake = FakeVideoPlayer();
+      VideoPlayerPlatform.instance = fake;
       await _pump(tester, detail(_course));
       expect(find.byType(CourseVideoPlayer), findsNothing);
       expect(fake.createdUrls, isEmpty);
+      expect(fake.playCalls, 0);
+      expect(fake.playing, isFalse);
 
+      // Tapping the poster asks for the preview, so it loads and plays.
       await tester.tap(find.text('Preview 10s'));
       await _settle(tester, 4);
       expect(find.byType(CourseVideoPlayer), findsOneWidget);
       expect(fake.createdUrls, ['https://x/l1.mp4']);
+      expect(fake.playCalls, 1);
       await _dispose(tester);
     });
 

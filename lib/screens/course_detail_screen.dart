@@ -201,6 +201,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         priceLabel: CourseCard.priceLabel(course.priceBdt),
         onUnlock: _unlock,
         title: course.title,
+        // The player only exists once the preview was asked for (autoPreview
+        // or a tap on the poster), so it starts playing straight away.
+        autoPlay: true,
       );
     }
     final label = owned
