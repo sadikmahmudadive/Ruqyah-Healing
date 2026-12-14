@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruqyahhealing/data/course_samples.dart';
+import 'package:ruqyahhealing/data/learn_samples.dart';
 import 'package:ruqyahhealing/screens/acupressure_hub_screen.dart';
 import 'package:ruqyahhealing/screens/acupuncture_hub_screen.dart';
 import 'package:ruqyahhealing/screens/ai_symptom_guide_screen.dart';
@@ -16,6 +17,8 @@ import 'package:ruqyahhealing/screens/guidance_results_screen.dart';
 import 'package:ruqyahhealing/screens/health_profile_detail_screen.dart';
 import 'package:ruqyahhealing/screens/hijama_hub_screen.dart';
 import 'package:ruqyahhealing/screens/hijama_session_detail_screen.dart';
+import 'package:ruqyahhealing/screens/course_detail_screen.dart';
+import 'package:ruqyahhealing/screens/learn/learn_lesson_screen.dart';
 import 'package:ruqyahhealing/screens/medicine_hub_screen.dart';
 import 'package:ruqyahhealing/screens/notification_screen.dart';
 import 'package:ruqyahhealing/screens/notification_settings_screen.dart';
@@ -41,6 +44,10 @@ import 'package:ruqyahhealing/screens/unani_hub_screen.dart';
 import 'package:ruqyahhealing/screens/video_consultation_screen.dart';
 import 'package:ruqyahhealing/services/course_access_service.dart';
 import 'package:ruqyahhealing/theme/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
+
+import 'support/fake_video_player.dart';
 
 /// One way of making the app uncomfortable.
 class _Scenario {
@@ -86,9 +93,9 @@ final Map<String, Widget Function()> _screens = {
   'PathologyHub': () => const PathologyHubScreen(),
   // Signed out, so the enrollment is never read from Firebase.
   'QuizCertificate': () => QuizCertificateScreen(
-        course: kSampleCourses.first,
-        access: CourseAccessService(uid: () => null),
-      ),
+    course: kSampleCourses.first,
+    access: CourseAccessService(uid: () => null),
+  ),
   'RuqyahHub': () => const RuqyahHubScreen(),
   'RuqyahProgress': () => const RuqyahProgressScreen(),
   'SecureMessages': () => const SecureMessagesScreen(),
@@ -98,6 +105,19 @@ final Map<String, Widget Function()> _screens = {
   'SubscriptionPlans': () => const SubscriptionPlansScreen(),
   'HomeTab': () => const HomeTab(),
   'LearnTab': () => const LearnTab(),
+  'LearnTabCourses': () => LearnTab(
+    initialSide: LearnSide.courses,
+    access: CourseAccessService(uid: () => null),
+  ),
+  'LearnLesson': () => LearnLessonScreen(
+    lesson: kSampleLearnLessons.first,
+    siblings: kSampleLearnLessons,
+  ),
+  // Signed out, so no enrollment is read; the video engine is faked in setUp.
+  'CourseDetail': () => CourseDetailScreen(
+    course: kSampleCourses.first,
+    access: CourseAccessService(uid: () => null),
+  ),
   'ProfileTab': () => const ProfileTab(),
   'ServicesTab': () => const ServicesTab(),
   'TherapistMarketplace': () => const TherapistMarketplaceScreen(),
@@ -140,6 +160,14 @@ String _where(FlutterErrorDetails e) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(_loadAppFonts);
+
+  late VideoPlayerPlatform previousPlatform;
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    previousPlatform = VideoPlayerPlatform.instance;
+    VideoPlayerPlatform.instance = FakeVideoPlayer();
+  });
+  tearDown(() => VideoPlayerPlatform.instance = previousPlatform);
 
   for (final entry in _screens.entries) {
     testWidgets('${entry.key} holds up under stress', (tester) async {
