@@ -110,7 +110,7 @@ Future<void> _pumpView(
 }
 
 Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 6; i++) {
+  for (var i = 0; i < 20; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }

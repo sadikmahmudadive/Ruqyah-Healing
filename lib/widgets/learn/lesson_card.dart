@@ -117,11 +117,15 @@ class _KindBadge extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: context.textSecondary),
         const SizedBox(width: 4),
-        Text(
-          label,
-          style: AppType.caption.copyWith(
-            fontWeight: FontWeight.w600,
-            color: context.textSecondary,
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppType.caption.copyWith(
+              fontWeight: FontWeight.w600,
+              color: context.textSecondary,
+            ),
           ),
         ),
       ],
