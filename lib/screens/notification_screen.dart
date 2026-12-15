@@ -332,7 +332,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Material(
         color: Colors.transparent,

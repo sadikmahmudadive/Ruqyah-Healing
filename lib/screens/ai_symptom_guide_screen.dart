@@ -309,7 +309,6 @@ class _AISymptomGuideScreenState extends State<AISymptomGuideScreen>
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: context.cardBorder.withValues(alpha: 0.75)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

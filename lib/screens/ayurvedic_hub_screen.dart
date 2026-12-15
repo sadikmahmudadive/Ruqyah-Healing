@@ -134,7 +134,6 @@ class _AyurvedicHubScreenState extends State<AyurvedicHubScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Row(
         children: [
@@ -211,7 +210,6 @@ class _AyurvedicHubScreenState extends State<AyurvedicHubScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Row(
         children: [

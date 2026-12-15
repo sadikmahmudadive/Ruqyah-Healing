@@ -139,7 +139,6 @@ class _AcupressureHubScreenState extends State<AcupressureHubScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Row(
         children: [
@@ -221,7 +220,6 @@ class _AcupressureHubScreenState extends State<AcupressureHubScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,7 +262,6 @@ class _AcupressureHubScreenState extends State<AcupressureHubScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Row(
         children: [

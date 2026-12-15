@@ -159,7 +159,6 @@ class _ServicesTabState extends State<ServicesTab> {
                   decoration: BoxDecoration(
                     color: context.cardBg,
                     shape: BoxShape.circle,
-                    border: Border.all(color: context.cardBorder),
                     boxShadow: AppElevation.subtle,
                   ),
                   child: Icon(
@@ -205,6 +204,9 @@ class _ServicesTabState extends State<ServicesTab> {
   Widget _buildAiBanner() {
     return PressScale(
       hapticType: HapticFeedbackType.medium,
+      scale: 0.97,
+      pressOverlay: Colors.white.withValues(alpha: 0.12),
+      overlayRadius: 20,
       onTap: () =>
           Navigator.of(context)
               .push(AppPageRoute.sharedAxis(const AISymptomGuideScreen())),
@@ -365,6 +367,9 @@ class _ServicesTabState extends State<ServicesTab> {
   /// The main service: a wide tile on a slowly drifting emerald gradient.
   Widget _featuredTile(_ServiceEntry s) {
     return PressScale(
+      scale: 0.97,
+      pressOverlay: Colors.white.withValues(alpha: 0.12),
+      overlayRadius: 28,
       onTap: () => _open(s),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
@@ -445,6 +450,8 @@ class _ServicesTabState extends State<ServicesTab> {
     return ModernCard(
       padding: const EdgeInsets.all(18),
       radius: 26,
+      pressedScale: 0.96,
+      pressWash: true,
       onTap: () => _open(s),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 138),
@@ -499,6 +506,8 @@ class _ServicesTabState extends State<ServicesTab> {
     return ModernCard(
       padding: const EdgeInsets.all(18),
       radius: 26,
+      pressedScale: 0.96,
+      pressWash: true,
       onTap: () => _open(s),
       child: Row(
         children: [
@@ -548,6 +557,8 @@ class _ServicesTabState extends State<ServicesTab> {
     return ModernCard(
       padding: const EdgeInsets.all(14),
       radius: 22,
+      pressedScale: 0.96,
+      pressWash: true,
       onTap: () => _open(s),
       child: Row(
         children: [

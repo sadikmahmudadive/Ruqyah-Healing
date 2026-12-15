@@ -1,0 +1,130 @@
+rules_version = '2';
+
+// Ruqyah Healing – Cloud Firestore security rules.
+//
+// Deploy:  firebase deploy --only firestore:rules
+//
+// Content collections (courses, learn_lessons, wallpapers, therapists) are
+// public to read and written only by the admin panel. Admin users carry the
+// custom claim `admin: true`; the Admin SDK bypasses these rules entirely.
+//
+// NOTE: course payment is currently a mock (see CourseAccessService.purchase),
+// so the client is allowed to write `paid` on its own enrollment. Before a real
+// payment gateway is added, move that write to a Cloud Function / Admin SDK and
+// make `paid`, `payment_ref` and `purchased_at` read-only for clients.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------- helpers
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    // True when none of the listed fields differ between the old and new doc.
+    function unchanged(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(fields) == false;
+    }
+
+    // ------------------------------------------------------------------ users
+    // One profile per account. Holds the health profile, so it is private.
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      // Clients may only register as a patient or a therapist, never admin.
+      allow create: if isOwner(userId)
+          && request.resource.data.role in ['patient', 'therapist'];
+
+      // The role can never be changed from the app.
+      allow update: if (isOwner(userId) && unchanged(['role'])) || isAdmin();
+
+      allow delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------ therapists
+    match /therapists/{therapistId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ----------------------------------------------------------- appointments
+    match /appointments/{appointmentId} {
+      allow read: if signedIn()
+          && (resource.data.patient_id == request.auth.uid
+              || resource.data.therapist_id == request.auth.uid
+              || isAdmin());
+
+      allow create: if isOwner(request.resource.data.patient_id);
+
+      // Patient or therapist may update status/session data, but the two
+      // parties of an appointment can never be swapped.
+      allow update: if signedIn()
+          && (resource.data.patient_id == request.auth.uid
+              || resource.data.therapist_id == request.auth.uid
+              || isAdmin())
+          && unchanged(['patient_id', 'therapist_id']);
+
+      allow delete: if isAdmin();
+    }
+
+    // ----------------------------------------------------------------- orders
+    // Placed by the patient; fulfilment and status changes are admin-only.
+    match /orders/{orderId} {
+      allow read: if signedIn()
+          && (resource.data.patient_id == request.auth.uid || isAdmin());
+      allow create: if isOwner(request.resource.data.patient_id);
+      allow update, delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------- wallpapers
+    match /wallpapers/{wallpaperId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ----------------------------------------------------------------- courses
+    // Paid courses. Anyone (including guests) can browse the catalogue.
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      // One enrollment per user, keyed by their uid. The parent course
+      // document does not need to exist (the app also shows built-in sample
+      // courses when the catalogue is empty or offline).
+      match /enrollments/{userId} {
+        allow read: if isOwner(userId) || isAdmin();
+
+        allow create, update: if isOwner(userId)
+            && request.resource.data.user_id == userId
+            && (!('exam_score' in request.resource.data)
+                || (request.resource.data.exam_score is number
+                    && request.resource.data.exam_score >= 0
+                    && request.resource.data.exam_score <= 100));
+
+        allow delete: if isAdmin();
+      }
+    }
+
+    // ----------------------------------------------------------- learn_lessons
+    // Free lessons. Public to read, admin-only to write. Progress is stored on
+    // the device, so nothing user-specific lives here.
+    match /learn_lessons/{lessonId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

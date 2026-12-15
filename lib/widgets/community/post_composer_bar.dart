@@ -33,7 +33,6 @@ class PostComposerBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: context.cardBorder, width: 1.0),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: context.isDarkMode ? 0.25 : 0.04),
@@ -84,7 +83,6 @@ class PostComposerBar extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: context.pageBg,
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: context.cardBorder),
                     ),
                     alignment: Alignment.centerLeft,
                     child: Text(

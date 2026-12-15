@@ -337,7 +337,6 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Row(
         children: [
@@ -525,7 +524,6 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
             decoration: BoxDecoration(
               color: context.cardBg,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: context.cardBorder, width: 1.0),
             ),
             child: Column(
               children: [
@@ -792,7 +790,6 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
         decoration: BoxDecoration(
           color: context.cardBg,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: context.cardBorder, width: 1.0),
         ),
         child: Row(
           children: [

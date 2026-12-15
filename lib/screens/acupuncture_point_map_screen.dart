@@ -871,7 +871,6 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
                     decoration: BoxDecoration(
                       color: context.cardBg.withValues(alpha: 0.94),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: context.cardBorder, width: 1.0),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -945,7 +944,6 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
       decoration: BoxDecoration(
         color: context.cardBg.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Material(
         color: Colors.transparent,
@@ -983,7 +981,6 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
       decoration: BoxDecoration(
         color: context.cardBg.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Row(
         children: [
@@ -1356,7 +1353,6 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(32),
                 ),
-                border: Border.all(color: context.cardBorder, width: 1.0),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

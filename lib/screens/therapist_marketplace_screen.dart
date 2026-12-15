@@ -311,7 +311,6 @@ class _TherapistMarketplaceScreenState
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
@@ -419,7 +418,6 @@ class _TherapistMarketplaceScreenState
             decoration: BoxDecoration(
               color: context.cardBg,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: context.cardBorder, width: 1.0),
             ),
             child: Row(
               children: [
@@ -641,7 +639,6 @@ class _TherapistMarketplaceScreenState
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Material(
         color: Colors.transparent,

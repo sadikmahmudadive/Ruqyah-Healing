@@ -30,9 +30,9 @@ class AppColors {
   static const Color accentLilac = Color(0xFF7D5C93);
 
   // Light Mode Colors
-  static const Color lightBackground = Color(0xFFF4F6F1);
+  static const Color lightBackground = Color(0xFFF1F3EF);
   static const Color lightSurface = Color(0xFFF9FAF6);
-  static const Color lightCardBg = Color(0xFFFCFDFA);
+  static const Color lightCardBg = Color(0xFFFFFFFF);
   static const Color lightCardBorder = Color(0xFFE5EAE3);
   static const Color lightCardBorderStrong = Color(0xFFCFD8D0);
   static const Color lightTextPrimary = Color(0xFF1F2D27);
@@ -202,7 +202,6 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: AppColors.lightCardBorder, width: 1),
         ),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
@@ -257,7 +256,6 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: AppColors.darkCardBorder, width: 1),
         ),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(

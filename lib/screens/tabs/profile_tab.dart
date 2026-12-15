@@ -63,7 +63,6 @@ class _ProfileTabState extends State<ProfileTab> {
                 decoration: BoxDecoration(
                   color: context.cardBg,
                   shape: BoxShape.circle,
-                  border: Border.all(color: context.cardBorder, width: 1.0),
                 ),
                 child: IconButton(
                   icon: Icon(
@@ -338,7 +337,6 @@ class _ProfileTabState extends State<ProfileTab> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -391,7 +389,6 @@ class _ProfileTabState extends State<ProfileTab> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         children: [
@@ -642,7 +639,6 @@ class _ProfileTabState extends State<ProfileTab> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Material(
         color: Colors.transparent,

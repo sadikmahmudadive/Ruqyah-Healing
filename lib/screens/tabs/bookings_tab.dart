@@ -372,7 +372,6 @@ class _BookingsTabState extends State<BookingsTab> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
@@ -679,7 +678,6 @@ class _BookingsTabState extends State<BookingsTab> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         children: [

@@ -233,7 +233,6 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -361,7 +360,6 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -481,7 +479,6 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -606,7 +603,6 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -739,7 +735,6 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF0F1E1A) : const Color(0xFFF7FAF8),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: context.cardBorder, width: 1.0),
             ),
             child: Column(
               children: [

@@ -33,7 +33,6 @@ class LearnSwitch extends StatelessWidget {
             ? Colors.white.withValues(alpha: 0.04)
             : AppColors.lightContainerBg,
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: context.cardBorder, width: 1),
       ),
       child: Stack(
         children: [

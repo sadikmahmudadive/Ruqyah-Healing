@@ -35,7 +35,6 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
               decoration: BoxDecoration(
                 color: context.cardBg,
                 shape: BoxShape.circle,
-                border: Border.all(color: context.cardBorder, width: 1.0),
               ),
               child: IconButton(
                 icon: Icon(
@@ -87,7 +86,6 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
                 decoration: BoxDecoration(
                   color: context.cardBg,
                   shape: BoxShape.circle,
-                  border: Border.all(color: context.cardBorder, width: 1.0),
                 ),
                 child: IconButton(
                   icon: Icon(
@@ -211,7 +209,6 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,7 +281,6 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         children: [
@@ -490,7 +486,6 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         children: [
@@ -673,7 +668,6 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         children: [

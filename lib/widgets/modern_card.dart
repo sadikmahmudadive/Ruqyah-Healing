@@ -23,6 +23,11 @@ class ModernCard extends StatelessWidget {
   final bool enabled;
   final Gradient? gradient;
 
+  /// Press feedback: how far the card shrinks, and whether a soft wash shows
+  /// over it while pressed. Off by default so ordinary cards stay subtle.
+  final double? pressedScale;
+  final bool pressWash;
+
   const ModernCard({
     super.key,
     required this.child,
@@ -35,24 +40,20 @@ class ModernCard extends StatelessWidget {
     this.border,
     this.enabled = true,
     this.gradient,
+    this.pressedScale,
+    this.pressWash = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final bg = gradient == null ? (color ?? context.cardBg) : null;
-    final b = border ??
-        Border.all(
-          color: context.cardBorder,
-          width: 1,
-        );
-
     final content = Container(
       padding: padding,
       decoration: BoxDecoration(
         color: bg,
         gradient: gradient,
         borderRadius: BorderRadius.circular(radius),
-        border: b,
+        border: border,
         boxShadow: shadows,
       ),
       child: child,
@@ -63,6 +64,13 @@ class ModernCard extends StatelessWidget {
     return PressScale(
       onTap: enabled ? onTap : null,
       onLongPress: enabled ? onLongPress : null,
+      scale: pressedScale ?? 0.985,
+      pressOverlay: pressWash
+          ? (context.isDarkMode
+              ? Colors.white.withValues(alpha: 0.08)
+              : AppColors.primaryGreen.withValues(alpha: 0.08))
+          : null,
+      overlayRadius: radius,
       child: content,
     );
   }

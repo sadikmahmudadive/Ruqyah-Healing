@@ -346,7 +346,6 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     decoration: BoxDecoration(
       color: context.cardBg,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: context.cardBorder),
     ),
     child: Column(children: children),
   );

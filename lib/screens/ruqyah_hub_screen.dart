@@ -196,7 +196,6 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Row(
         children: [
@@ -241,7 +240,6 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Row(
         children: [
@@ -390,7 +388,6 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
             decoration: BoxDecoration(
               color: context.cardBg,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: context.cardBorder, width: 1.0),
             ),
             child: Row(
               children: [
@@ -513,7 +510,6 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
           decoration: BoxDecoration(
             color: context.cardBg,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: context.cardBorder, width: 1.0),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -700,7 +696,6 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
             decoration: BoxDecoration(
               color: context.cardBg,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: context.cardBorder, width: 1.0),
             ),
             child: Row(
               children: [
@@ -806,7 +801,6 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
           decoration: BoxDecoration(
             color: context.cardBg,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: context.cardBorder, width: 1.0),
           ),
           child: Row(
             children: [

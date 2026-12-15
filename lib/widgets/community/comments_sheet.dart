@@ -217,7 +217,6 @@ class _CommentsSheetState extends State<CommentsSheet> {
                     decoration: BoxDecoration(
                       color: context.pageBg,
                       borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: context.cardBorder),
                     ),
                     child: TextField(
                       controller: _commentController,
@@ -305,7 +304,6 @@ class _CommentsSheetState extends State<CommentsSheet> {
                 decoration: BoxDecoration(
                   color: context.cardBg,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: context.cardBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

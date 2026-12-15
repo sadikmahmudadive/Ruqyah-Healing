@@ -79,7 +79,6 @@ class StoriesCarouselBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.cardBg,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: context.cardBorder, width: 1.0),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: context.isDarkMode ? 0.25 : 0.04),

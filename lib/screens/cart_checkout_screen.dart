@@ -337,7 +337,6 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Row(
         children: [
@@ -396,7 +395,6 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
                         ? const Color(0xFF182E25)
                         : AppColors.lightBackground,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: context.cardBorder, width: 1.0),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -496,7 +494,6 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         children: [
@@ -631,7 +628,6 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -736,7 +732,6 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

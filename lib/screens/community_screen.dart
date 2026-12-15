@@ -555,7 +555,6 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 decoration: BoxDecoration(
                   color: context.cardBg,
                   shape: BoxShape.circle,
-                  border: Border.all(color: context.cardBorder),
                 ),
                 child: Center(
                   child: Stack(
@@ -592,7 +591,6 @@ class _CommunityScreenState extends State<CommunityScreen> {
               decoration: BoxDecoration(
                 color: context.cardBg,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: context.cardBorder),
               ),
               child: TextField(
                 controller: _searchController,

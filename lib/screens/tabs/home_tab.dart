@@ -200,17 +200,9 @@ class _HomeTabState extends State<HomeTab> {
 
                     const SizedBox(height: 24),
 
-                    // 3. Audio player
+                    // 3. Holistic services
                     FadeSlideIn(
                       delay: const Duration(milliseconds: 160),
-                      child: _buildAudioPlayerCard(),
-                    ),
-
-                    const SizedBox(height: 32),
-
-                    // 4. Section header
-                    FadeSlideIn(
-                      delay: const Duration(milliseconds: 220),
                       child: _buildSectionHeader(
                         context.tr('holistic_services'),
                       ),
@@ -218,27 +210,45 @@ class _HomeTabState extends State<HomeTab> {
 
                     const SizedBox(height: 2),
 
-                    // 5. Services row
                     FadeSlideIn(
-                      delay: const Duration(milliseconds: 260),
+                      delay: const Duration(milliseconds: 200),
                       beginOffset: const Offset(0.05, 0),
                       child: _buildServicesRow(),
                     ),
 
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
 
-                    // 6. Prayer times
+                    // 4. Best doctors
                     FadeSlideIn(
-                      delay: const Duration(milliseconds: 320),
-                      child: _buildPrayerTimesCard(),
+                      delay: const Duration(milliseconds: 240),
+                      child: _buildSectionHeader(context.tr('best_doctors')),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 280),
+                      child: _RotatingPager(
+                        count: _bestDoctors.length,
+                        itemBuilder: (context, i) =>
+                            _buildSpecialistCard(_bestDoctors[i]),
+                      ),
                     ),
 
                     const SizedBox(height: 24),
 
-                    // 7. Specialist card
+                    // 5. Audio player
                     FadeSlideIn(
-                      delay: const Duration(milliseconds: 380),
-                      child: _buildSpecialistCard(),
+                      delay: const Duration(milliseconds: 320),
+                      child: _buildAudioPlayerCard(),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // 6. Today's prayer times
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 360),
+                      child: _buildPrayerTimesCard(),
                     ),
 
                     const SizedBox(height: 120),
@@ -1012,13 +1022,18 @@ class _HomeTabState extends State<HomeTab> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Text(
-                  context.tr('prayer_times'),
-                  style: TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: context.textPrimary,
+                Flexible(
+                  flex: 2,
+                  child: Text(
+                    context.tr('prayer_times'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: context.textPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -1095,9 +1110,6 @@ class _HomeTabState extends State<HomeTab> {
             future: _prayerTimesFuture,
             builder: (context, snapshot) {
               final times = snapshot.data ?? PrayerTimesModel.fallback();
-              final activePrayer = PrayerTimesService.getActivePrayerName(
-                times,
-              );
 
               final prayers = <(String, String)>[
                 ('Fajr', times.fajr),
@@ -1108,11 +1120,15 @@ class _HomeTabState extends State<HomeTab> {
                 ('Jummah', times.jummah),
               ];
 
-              return PrayerTimesKnobCarousel(
-                prayers: prayers,
-                activePrayer: activePrayer,
-                onOpenFullSchedule: () => Navigator.of(context)
-                    .push(AppPageRoute.sharedAxis(const DailySalahScreen())),
+              // Re-evaluated on a timer so the highlighted prayer moves on as
+              // the day goes by, without needing to leave and reopen the tab.
+              return _MinuteTicker(
+                builder: (context) => PrayerTimesKnobCarousel(
+                  prayers: prayers,
+                  activePrayer: PrayerTimesService.getActivePrayerName(times),
+                  onOpenFullSchedule: () => Navigator.of(context)
+                      .push(AppPageRoute.sharedAxis(const DailySalahScreen())),
+                ),
               );
             },
           ),
@@ -1122,7 +1138,32 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   // ───────────────────── Specialist Card ────────────────────────────
-  Widget _buildSpecialistCard() {
+  static const List<_Doctor> _bestDoctors = [
+    _Doctor(
+      name: 'Dr. Salma Rahman',
+      title: 'Licensed Ruqyah Specialist',
+      rating: '4.9',
+      reviews: 120,
+      price: 1200,
+      useLogo: true,
+    ),
+    _Doctor(
+      name: 'Dr. Abdullah Karim',
+      title: 'Hijama & Acupuncture',
+      rating: '4.8',
+      reviews: 96,
+      price: 1000,
+    ),
+    _Doctor(
+      name: 'Dr. Nusrat Jahan',
+      title: 'Homeopathy & Naturopathy',
+      rating: '4.7',
+      reviews: 84,
+      price: 800,
+    ),
+  ];
+
+  Widget _buildSpecialistCard(_Doctor doctor) {
     return ModernCard(
       child: Row(
         children: [
@@ -1131,13 +1172,27 @@ class _HomeTabState extends State<HomeTab> {
             child: Container(
               width: 58,
               height: 58,
-              decoration: const BoxDecoration(
-                color: Color(0xFF1E3A2F),
-                image: DecorationImage(
-                  image: AssetImage('assets/logo/logo_app.png'),
-                  fit: BoxFit.cover,
-                ),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E3A2F),
+                image: doctor.useLogo
+                    ? const DecorationImage(
+                        image: AssetImage('assets/logo/logo_app.png'),
+                        fit: BoxFit.cover,
+                      )
+                    : null,
               ),
+              child: doctor.useLogo
+                  ? null
+                  : Text(
+                      doctor.initials,
+                      style: const TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.accentGold,
+                      ),
+                    ),
             ),
           ),
           const SizedBox(width: 14),
@@ -1146,7 +1201,9 @@ class _HomeTabState extends State<HomeTab> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Dr. Salma Rahman',
+                  doctor.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 15,
@@ -1156,7 +1213,9 @@ class _HomeTabState extends State<HomeTab> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Licensed Ruqyah Specialist',
+                  doctor.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12,
@@ -1164,32 +1223,38 @@ class _HomeTabState extends State<HomeTab> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.star_rounded,
-                      color: Color(0xFFD49E35),
-                      size: 16,
-                    ),
-                    const SizedBox(width: 4),
-                    const Text(
-                      '4.9 ',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                // Scales down instead of overflowing when text is very large.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.star_rounded,
                         color: Color(0xFFD49E35),
+                        size: 16,
                       ),
-                    ),
-                    Text(
-                      '(120 reviews)',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 12,
-                        color: context.textSecondary,
+                      const SizedBox(width: 4),
+                      Text(
+                        '${doctor.rating} ',
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFFD49E35),
+                        ),
                       ),
-                    ),
-                  ],
+                      Text(
+                        '(${doctor.reviews} reviews)',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                          color: context.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -1198,9 +1263,9 @@ class _HomeTabState extends State<HomeTab> {
             label: 'Book',
             onTap: () => Navigator.of(context).push(
               AppPageRoute.sharedAxis(
-                const BookAppointmentScreen(
-                  therapistName: 'Dr. Salma Rahman',
-                  basePrice: 1200,
+                BookAppointmentScreen(
+                  therapistName: doctor.name,
+                  basePrice: doctor.price,
                 ),
               ),
             ),
@@ -1212,6 +1277,178 @@ class _HomeTabState extends State<HomeTab> {
 }
 
 // ───────────────────────── Internal pieces ──────────────────────────
+
+/// A one-card-at-a-time pager that moves to the next page every 5 seconds and
+/// can be swiped by hand. Touching it pauses the auto-advance until the finger
+/// lifts, and it stays still when the system asks for reduced motion.
+class _RotatingPager extends StatefulWidget {
+  final int count;
+  final IndexedWidgetBuilder itemBuilder;
+  const _RotatingPager({required this.count, required this.itemBuilder});
+
+  static const Duration interval = Duration(seconds: 5);
+
+  @override
+  State<_RotatingPager> createState() => _RotatingPagerState();
+}
+
+class _RotatingPagerState extends State<_RotatingPager> {
+  final PageController _controller = PageController();
+  Timer? _timer;
+  int _page = 0;
+  bool _touching = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _restartTimer();
+  }
+
+  void _restartTimer() {
+    _timer?.cancel();
+    if (widget.count < 2) return;
+    _timer = Timer.periodic(_RotatingPager.interval, (_) => _advance());
+  }
+
+  void _advance() {
+    if (!mounted || _touching || !_controller.hasClients) return;
+    if (MediaQuery.of(context).disableAnimations) return;
+    final next = (_page + 1) % widget.count;
+    if (next == 0) {
+      _controller.animateToPage(
+        0,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeInOutCubic,
+      );
+    } else {
+      _controller.nextPage(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOutCubic,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The card is a fixed 58px avatar plus padding; grow with the text size so
+    // larger fonts are not clipped.
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final height = 100.0 + (scale > 1 ? (scale - 1) * 100 : 0);
+    final accent = context.isDarkMode
+        ? AppColors.accentGold
+        : AppColors.primaryGreen;
+
+    return Column(
+      children: [
+        SizedBox(
+          height: height,
+          child: Listener(
+            onPointerDown: (_) => _touching = true,
+            onPointerUp: (_) {
+              _touching = false;
+              _restartTimer(); // a full 5s after the last touch
+            },
+            onPointerCancel: (_) {
+              _touching = false;
+              _restartTimer();
+            },
+            child: PageView.builder(
+              controller: _controller,
+              itemCount: widget.count,
+              onPageChanged: (i) => setState(() => _page = i),
+              itemBuilder: (context, i) => widget.itemBuilder(context, i),
+            ),
+          ),
+        ),
+        if (widget.count > 1) ...[
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < widget.count; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOut,
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: i == _page ? 18 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: i == _page ? accent : accent.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Mock data for the "Best Doctors" list on Home.
+class _Doctor {
+  final String name;
+  final String title;
+  final String rating;
+  final int reviews;
+  final int price;
+  final bool useLogo;
+  const _Doctor({
+    required this.name,
+    required this.title,
+    required this.rating,
+    required this.reviews,
+    required this.price,
+    this.useLogo = false,
+  });
+
+  /// "Dr. Abdullah Karim" -> "AK".
+  String get initials {
+    final parts = name
+        .replaceFirst(RegExp(r'^Dr\.?\s*'), '')
+        .split(' ')
+        .where((p) => p.isNotEmpty)
+        .toList();
+    return parts.take(2).map((p) => p[0].toUpperCase()).join();
+  }
+}
+
+/// Rebuilds its child every 30 seconds so time-of-day state stays current.
+class _MinuteTicker extends StatefulWidget {
+  final WidgetBuilder builder;
+  const _MinuteTicker({required this.builder});
+
+  @override
+  State<_MinuteTicker> createState() => _MinuteTickerState();
+}
+
+class _MinuteTickerState extends State<_MinuteTicker> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context);
+}
 
 class _CircleIconButton extends StatelessWidget {
   final IconData? icon;
@@ -1229,7 +1466,6 @@ class _CircleIconButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.cardBg,
           shape: BoxShape.circle,
-          border: Border.all(color: context.cardBorder, width: 1.0),
           boxShadow: AppElevation.subtle,
         ),
         alignment: Alignment.center,

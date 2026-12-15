@@ -26,6 +26,12 @@ class PressScale extends StatefulWidget {
   final HapticFeedbackType hapticType;
   final HitTestBehavior behavior;
 
+  /// When set, a rounded wash of this colour fades in over the child while it
+  /// is pressed, so the tap is visible and not only a slight shrink. Give it
+  /// the child's corner radius via [overlayRadius].
+  final Color? pressOverlay;
+  final double overlayRadius;
+
   const PressScale({
     super.key,
     required this.child,
@@ -36,6 +42,8 @@ class PressScale extends StatefulWidget {
     this.hapticOnTap = true,
     this.hapticType = HapticFeedbackType.selection,
     this.behavior = HitTestBehavior.opaque,
+    this.pressOverlay,
+    this.overlayRadius = 0,
   });
 
   @override
@@ -99,7 +107,30 @@ class _PressScaleState extends State<PressScale>
       onTapDown: widget.onTap == null ? null : _handleTapDown,
       onTapUp: widget.onTap == null ? null : _handleTapUp,
       onTapCancel: widget.onTap == null ? null : _handleTapCancel,
-      child: ScaleTransition(scale: _scaleAnim, child: widget.child),
+      child: ScaleTransition(
+        scale: _scaleAnim,
+        child: widget.pressOverlay == null
+            ? widget.child
+            : Stack(
+                children: [
+                  widget.child,
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: FadeTransition(
+                        opacity: _ctrl,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: widget.pressOverlay,
+                            borderRadius:
+                                BorderRadius.circular(widget.overlayRadius),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }

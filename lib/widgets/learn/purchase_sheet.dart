@@ -204,7 +204,6 @@ class _Summary extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.cardBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

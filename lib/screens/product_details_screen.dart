@@ -75,7 +75,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               decoration: BoxDecoration(
                 color: context.cardBg,
                 shape: BoxShape.circle,
-                border: Border.all(color: context.cardBorder, width: 1.0),
               ),
               child: IconButton(
                 icon: Icon(
@@ -108,7 +107,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 decoration: BoxDecoration(
                   color: context.cardBg,
                   shape: BoxShape.circle,
-                  border: Border.all(color: context.cardBorder, width: 1.0),
                 ),
                 child: IconButton(
                   icon: Icon(
@@ -137,7 +135,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 decoration: BoxDecoration(
                   color: context.cardBg,
                   shape: BoxShape.circle,
-                  border: Border.all(color: context.cardBorder, width: 1.0),
                 ),
                 child: IconButton(
                   icon: Icon(
@@ -262,7 +259,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: context.cardBorder, width: 1.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,7 +553,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   ? const Color(0xFF182E25)
                   : AppColors.lightBackground,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: context.cardBorder, width: 1.0),
             ),
             child: Row(
               children: [

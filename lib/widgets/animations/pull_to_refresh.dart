@@ -160,7 +160,6 @@ class _RefreshHeaderState extends State<_RefreshHeader>
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: context.cardBg,
-                          border: Border.all(color: context.cardBorder),
                         ),
                       ),
                       CustomPaint(

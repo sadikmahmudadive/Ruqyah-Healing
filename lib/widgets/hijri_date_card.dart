@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../localization/app_localizations.dart';
 import '../services/hijri_date.dart';
 import '../theme/app_theme.dart';
-import 'animations/motion.dart';
 
 /// Slim card for the top of Home showing today's Hijri date, e.g.
 /// "9 Jumada al-Awwal 1448 AH". Follows the app language and rolls over to
@@ -66,41 +65,22 @@ class _HijriDateCardState extends State<HijriDateCard> {
       label: dateText,
       child: ExcludeSemantics(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          // Borderless and shadowless: a soft gold wash is enough to set it
+          // apart from the page without competing with the prayer card below.
           decoration: BoxDecoration(
-            color: context.cardBg,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: AppColors.accentGold.withValues(alpha: 0.35),
-            ),
-            boxShadow: context.isDarkMode
-                ? AppElevation.darkCard
-                : AppElevation.subtle,
+            color: AppColors.accentGold
+                .withValues(alpha: context.isDarkMode ? 0.10 : 0.12),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [AppColors.accentGoldSoft, AppColors.accentGold],
-                  ),
-                  boxShadow: AppElevation.glow(
-                    AppColors.accentGold,
-                    strength: 0.25,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.nightlight_round,
-                  size: 20,
-                  color: Color(0xFF1A1405),
-                ),
+              const Icon(
+                Icons.nightlight_round,
+                size: 18,
+                color: AppColors.accentGold,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   dateText,
@@ -108,7 +88,7 @@ class _HijriDateCardState extends State<HijriDateCard> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: context.textPrimary,
                   ),

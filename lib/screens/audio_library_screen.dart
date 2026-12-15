@@ -576,7 +576,6 @@ class _AudioLibraryScreenState extends State<AudioLibraryScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: context.cardBorder, width: 1.0),
         boxShadow: AppElevation.subtle,
       ),
       child: Row(
@@ -967,7 +966,6 @@ class _AudioLibraryScreenState extends State<AudioLibraryScreen> {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: context.cardBorder),
         boxShadow: AppElevation.card,
       ),
       padding: const EdgeInsets.symmetric(vertical: 6),
