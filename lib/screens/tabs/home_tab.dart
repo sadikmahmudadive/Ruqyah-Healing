@@ -108,7 +108,9 @@ class _HomeTabState extends State<HomeTab> {
     // Pick up a changed phone location first (no permission prompt here).
     await PrayerLocationService.instance.syncAuto();
     final future = PrayerTimesService.fetchPrayerTimes();
-    setState(() => _prayerTimesFuture = future);
+    setState(() {
+      _prayerTimesFuture = future;
+    });
     // Keep the scheduled prayer alerts on the freshly fetched times.
     unawaited(NotificationCenter.resync());
     // Keep the spinner up long enough to read as a deliberate refresh.

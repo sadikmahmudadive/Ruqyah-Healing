@@ -185,116 +185,116 @@ class _PostCardState extends State<PostCard> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        decoration: BoxDecoration(
-          color: context.pageBg,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 38,
-              height: 4,
-              decoration: BoxDecoration(
-                color: context.cardBorderStrong,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              leading: Icon(
-                widget.post.isSaved
-                    ? Icons.bookmark_rounded
-                    : Icons.bookmark_border_rounded,
-                color: AppColors.accentGold,
-              ),
-              title: Text(
-                widget.post.isSaved ? 'Unsave Post' : 'Save Post',
-                style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontWeight: FontWeight.w700,
-                  color: context.textPrimary,
+      builder: (context) => Material(
+        color: context.pageBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 38,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: context.cardBorderStrong,
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              subtitle: Text(
-                'Add this to your saved items',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 12,
-                  color: context.textSecondary,
+              const SizedBox(height: 16),
+              ListTile(
+                leading: Icon(
+                  widget.post.isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  color: AppColors.accentGold,
                 ),
-              ),
-              onTap: () {
-                Navigator.of(context).pop();
-                setState(() => widget.post.isSaved = !widget.post.isSaved);
-                widget.onPostUpdated();
-                AppToast.show(
-                  context,
-                  title: widget.post.isSaved ? 'Saved' : 'Unsaved',
-                  message: widget.post.isSaved
-                      ? 'Post saved to your bookmarks.'
-                      : 'Post removed from saved.',
-                  type: ToastType.info,
-                );
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.copy_rounded, color: Color(0xFF0B4632)),
-              title: Text(
-                'Copy Post Text',
-                style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontWeight: FontWeight.w700,
-                  color: context.textPrimary,
-                ),
-              ),
-              onTap: () {
-                Navigator.of(context).pop();
-                Clipboard.setData(
-                  ClipboardData(
-                    text: '${widget.post.title}\n\n${widget.post.content}',
+                title: Text(
+                  widget.post.isSaved ? 'Unsave Post' : 'Save Post',
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontWeight: FontWeight.w700,
+                    color: context.textPrimary,
                   ),
-                );
-                AppToast.show(
-                  context,
-                  title: 'Text Copied',
-                  message: 'Post content copied to clipboard.',
-                  type: ToastType.success,
-                );
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.flag_outlined, color: AppColors.danger),
-              title: Text(
-                'Report Post',
-                style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.danger,
                 ),
-              ),
-              subtitle: Text(
-                'Help keep the community safe and Islamic',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 12,
-                  color: context.textSecondary,
+                subtitle: Text(
+                  'Add this to your saved items',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12,
+                    color: context.textSecondary,
+                  ),
                 ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  setState(() => widget.post.isSaved = !widget.post.isSaved);
+                  widget.onPostUpdated();
+                  AppToast.show(
+                    context,
+                    title: widget.post.isSaved ? 'Saved' : 'Unsaved',
+                    message: widget.post.isSaved
+                        ? 'Post saved to your bookmarks.'
+                        : 'Post removed from saved.',
+                    type: ToastType.info,
+                  );
+                },
               ),
-              onTap: () {
-                Navigator.of(context).pop();
-                AppToast.show(
-                  context,
-                  title: 'Report Submitted',
-                  message: 'Our moderation team will review this post.',
-                  type: ToastType.info,
-                );
-              },
-            ),
-            const SizedBox(height: 10),
-          ],
+              ListTile(
+                leading: const Icon(Icons.copy_rounded, color: Color(0xFF0B4632)),
+                title: Text(
+                  'Copy Post Text',
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontWeight: FontWeight.w700,
+                    color: context.textPrimary,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Clipboard.setData(
+                    ClipboardData(
+                      text: '${widget.post.title}\n\n${widget.post.content}',
+                    ),
+                  );
+                  AppToast.show(
+                    context,
+                    title: 'Text Copied',
+                    message: 'Post content copied to clipboard.',
+                    type: ToastType.success,
+                  );
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.flag_outlined, color: AppColors.danger),
+                title: Text(
+                  'Report Post',
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.danger,
+                  ),
+                ),
+                subtitle: Text(
+                  'Help keep the community safe and Islamic',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12,
+                    color: context.textSecondary,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  AppToast.show(
+                    context,
+                    title: 'Report Submitted',
+                    message: 'Our moderation team will review this post.',
+                    type: ToastType.info,
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+            ],
+          ),
         ),
       ),
     );

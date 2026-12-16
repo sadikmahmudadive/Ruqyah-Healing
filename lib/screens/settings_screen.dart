@@ -469,42 +469,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.lightCardBorder,
-                  borderRadius: BorderRadius.circular(2),
+      builder: (context) => Material(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.lightCardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Select Theme Mode',
-              style: TextStyle(
-                fontFamily: 'PlusJakartaSans',
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: AppColors.lightTextPrimary,
+              const SizedBox(height: 16),
+              const Text(
+                'Select Theme Mode',
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.lightTextPrimary,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            _buildThemeRadioOption('System Default (Auto)', ThemeMode.system),
-            _buildThemeRadioOption('Light Mode', ThemeMode.light),
-            _buildThemeRadioOption('Dark Mode', ThemeMode.dark),
-            const SizedBox(height: 10),
-          ],
+              const SizedBox(height: 12),
+              _buildThemeRadioOption('System Default (Auto)', ThemeMode.system),
+              _buildThemeRadioOption('Light Mode', ThemeMode.light),
+              _buildThemeRadioOption('Dark Mode', ThemeMode.dark),
+              const SizedBox(height: 10),
+            ],
+          ),
         ),
       ),
     );

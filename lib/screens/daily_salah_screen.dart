@@ -65,7 +65,9 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
 
   void _reload() {
     if (!mounted) return;
-    setState(() => _future = _load());
+    setState(() {
+      _future = _load();
+    });
   }
 
   void _moveDay(int delta) {

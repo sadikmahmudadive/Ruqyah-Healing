@@ -3,8 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_toast.dart';
+import '../widgets/animations/page_transitions.dart';
 import '../widgets/islamic_pattern.dart';
+import 'symptom_journal_screen.dart';
 
 class RuqyahProgressScreen extends StatefulWidget {
   const RuqyahProgressScreen({super.key});
@@ -17,6 +18,13 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
   int _selectedMoodIndex = 4; // 😇 Blessed
 
   final List<String> _moodEmojis = const ['😔', '😐', '🙂', '😀', '😇'];
+  final List<String> _moodNames = const [
+    'Sad',
+    'Okay',
+    'Good',
+    'Happy',
+    'Blessed',
+  ];
 
   final List<Map<String, dynamic>> _weeklyActivity = const [
     {'day': 'M', 'minutes': 14, 'isHighlighted': false},
@@ -460,38 +468,66 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
 
           const SizedBox(height: 16),
 
-          // Emoji Options Row
+          // Emoji options, each with the name of the feeling under it
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: List.generate(_moodEmojis.length, (index) {
               final isSelected = index == _selectedMoodIndex;
               final emoji = _moodEmojis[index];
 
-              return GestureDetector(
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  setState(() => _selectedMoodIndex = index);
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.tintMint
-                        : context.isDarkMode
-                        ? const Color(0xFF182E25)
-                        : AppColors.lightBackground,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected
-                          ? const Color(0xFF0B4632)
-                          : context.cardBorder,
-                      width: isSelected ? 2.0 : 1.0,
-                    ),
-                  ),
-                  child: Center(
-                    child: Text(emoji, style: const TextStyle(fontSize: 22)),
+              return Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _selectedMoodIndex = index);
+                  },
+                  child: Column(
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.tintMint
+                              : context.isDarkMode
+                              ? const Color(0xFF182E25)
+                              : AppColors.lightBackground,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isSelected
+                                ? const Color(0xFF0B4632)
+                                : context.cardBorder,
+                            width: isSelected ? 2.0 : 1.0,
+                          ),
+                        ),
+                        child: Center(
+                          child: Text(
+                            emoji,
+                            style: const TextStyle(fontSize: 22),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      // Shrinks rather than wraps on narrow screens.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          _moodNames[index],
+                          style: TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontSize: 12,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? context.textPrimary
+                                : context.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -557,11 +593,8 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
           InkWell(
             onTap: () {
               HapticFeedback.selectionClick();
-              AppToast.show(
-                context,
-                title: 'Symptom Journal',
-                message: 'Opening your private symptom log...',
-                type: ToastType.info,
+              Navigator.of(context).push(
+                AppPageRoute.sharedAxis(const SymptomJournalScreen()),
               );
             },
             borderRadius: BorderRadius.circular(12),

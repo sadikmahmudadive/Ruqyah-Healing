@@ -8,11 +8,13 @@ import '../../localization/app_localizations.dart';
 import '../../models/user_model.dart';
 import '../../services/firebase_service.dart';
 import '../../services/health_index_service.dart';
+import '../../services/symptom_journal.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/global_bottom_navbar.dart';
 import '../health_profile_detail_screen.dart';
 import '../main_navigation_shell.dart';
 import '../notification_screen.dart';
+import '../patient_journals_screen.dart';
 import '../settings_screen.dart';
 import '../signin_screen.dart';
 import '../subscription_plans_screen.dart';
@@ -150,6 +152,7 @@ class _ProfileTabState extends State<ProfileTab> {
                     healthIndex: healthScore,
                     daysActive: activeDays,
                     isGuest: false,
+                    role: userModel?.role ?? 'patient',
                   );
                 },
               ),
@@ -164,6 +167,7 @@ class _ProfileTabState extends State<ProfileTab> {
     required String healthIndex,
     required String daysActive,
     required bool isGuest,
+    String role = 'patient',
   }) {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -185,7 +189,7 @@ class _ProfileTabState extends State<ProfileTab> {
           const SizedBox(height: 24),
 
           // 3. Settings Options List Card
-          _buildSettingsListCard(),
+          _buildSettingsListCard(role),
 
           const SizedBox(height: 24),
 
@@ -384,7 +388,7 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 
   // 3. Settings Options List Card
-  Widget _buildSettingsListCard() {
+  Widget _buildSettingsListCard(String role) {
     return Container(
       decoration: BoxDecoration(
         color: context.cardBg,
@@ -404,6 +408,19 @@ class _ProfileTabState extends State<ProfileTab> {
               );
             },
           ),
+          // Practitioners see the journals patients have shared with them.
+          if (kPractitionerRoles.contains(role)) ...[
+            _buildDivider(),
+            _buildSettingsTile(
+              icon: Icons.medical_information_outlined,
+              title: 'Patient journals',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PatientJournalsScreen(),
+                ),
+              ),
+            ),
+          ],
           _buildDivider(),
           _buildSettingsTile(
             icon: Icons.calendar_today_outlined,

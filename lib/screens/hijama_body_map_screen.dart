@@ -121,66 +121,66 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.lightCardBorder,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Select Body Area',
-              style: TextStyle(
-                fontFamily: 'PlusJakartaSans',
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: AppColors.lightTextPrimary,
-              ),
-            ),
-            const SizedBox(height: 12),
-            ..._bodyAreas.map((area) {
-              final isSelected = area == _selectedBodyArea;
-              return ListTile(
-                title: Text(
-                  area,
-                  style: TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    fontSize: 15,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected
-                        ? const Color(0xFF0B4632)
-                        : AppColors.lightTextPrimary,
+      builder: (context) => Material(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.lightCardBorder,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                trailing: isSelected
-                    ? const Icon(
-                        Icons.check_circle_rounded,
-                        color: Color(0xFF0B4632),
-                      )
-                    : null,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  setState(() => _selectedBodyArea = area);
-                  Navigator.of(context).pop();
-                },
-              );
-            }),
-            const SizedBox(height: 10),
-          ],
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Select Body Area',
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.lightTextPrimary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ..._bodyAreas.map((area) {
+                final isSelected = area == _selectedBodyArea;
+                return ListTile(
+                  title: Text(
+                    area,
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 15,
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isSelected
+                          ? const Color(0xFF0B4632)
+                          : AppColors.lightTextPrimary,
+                    ),
+                  ),
+                  trailing: isSelected
+                      ? const Icon(
+                          Icons.check_circle_rounded,
+                          color: Color(0xFF0B4632),
+                        )
+                      : null,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _selectedBodyArea = area);
+                    Navigator.of(context).pop();
+                  },
+                );
+              }),
+              const SizedBox(height: 10),
+            ],
+          ),
         ),
       ),
     );
@@ -191,66 +191,66 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.lightCardBorder,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Select Health Concern',
-              style: TextStyle(
-                fontFamily: 'PlusJakartaSans',
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: AppColors.lightTextPrimary,
-              ),
-            ),
-            const SizedBox(height: 12),
-            ..._conditions.map((cond) {
-              final isSelected = cond == _selectedCondition;
-              return ListTile(
-                title: Text(
-                  cond,
-                  style: TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    fontSize: 15,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected
-                        ? const Color(0xFF0B4632)
-                        : AppColors.lightTextPrimary,
+      builder: (context) => Material(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.lightCardBorder,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                trailing: isSelected
-                    ? const Icon(
-                        Icons.check_circle_rounded,
-                        color: Color(0xFF0B4632),
-                      )
-                    : null,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  setState(() => _selectedCondition = cond);
-                  Navigator.of(context).pop();
-                },
-              );
-            }),
-            const SizedBox(height: 10),
-          ],
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Select Health Concern',
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.lightTextPrimary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ..._conditions.map((cond) {
+                final isSelected = cond == _selectedCondition;
+                return ListTile(
+                  title: Text(
+                    cond,
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 15,
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isSelected
+                          ? const Color(0xFF0B4632)
+                          : AppColors.lightTextPrimary,
+                    ),
+                  ),
+                  trailing: isSelected
+                      ? const Icon(
+                          Icons.check_circle_rounded,
+                          color: Color(0xFF0B4632),
+                        )
+                      : null,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _selectedCondition = cond);
+                    Navigator.of(context).pop();
+                  },
+                );
+              }),
+              const SizedBox(height: 10),
+            ],
+          ),
         ),
       ),
     );
