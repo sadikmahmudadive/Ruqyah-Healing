@@ -24,7 +24,8 @@ class SignUpScreen extends StatefulWidget {
 
 class _SignUpScreenState extends State<SignUpScreen> {
   bool _isPhoneSignUp = false; // false = Email Sign Up, true = Phone Sign Up
-  // 'patient' (User), 'raki', 'therapist', 'doctor' or 'hakim'
+  // 'patient' (User), 'raki', 'therapist', 'doctor', 'hakim',
+  // 'physiotherapist' or 'psychiatrist'. Keep firestore.rules in step.
   String _selectedRole = 'patient';
 
   final TextEditingController _fullNameController = TextEditingController();
@@ -478,6 +479,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   Icons.local_hospital_outlined,
                 ),
                 AuthOption('hakim', context.tr('hakim'), Icons.eco_outlined),
+                AuthOption(
+                  'physiotherapist',
+                  context.tr('physiotherapist'),
+                  Icons.accessibility_new_rounded,
+                ),
+                AuthOption(
+                  'psychiatrist',
+                  context.tr('psychiatrist'),
+                  Icons.psychology_outlined,
+                ),
               ],
             ),
             const SizedBox(height: 24),

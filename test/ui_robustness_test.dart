@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruqyahhealing/data/course_samples.dart';
 import 'package:ruqyahhealing/data/learn_samples.dart';
+import 'package:ruqyahhealing/screens/wellness_hub_screen.dart';
 import 'package:ruqyahhealing/screens/acupressure_hub_screen.dart';
 import 'package:ruqyahhealing/screens/acupuncture_hub_screen.dart';
 import 'package:ruqyahhealing/screens/ai_symptom_guide_screen.dart';
@@ -124,6 +125,8 @@ final Map<String, Widget Function()> _screens = {
   'TherapistProfile': () => const TherapistProfileScreen(),
   'ToastShowcase': () => const ToastShowcaseScreen(),
   'UnaniHub': () => const UnaniHubScreen(),
+  'PhysiotherapyHub': () => const WellnessHubScreen.physiotherapy(),
+  'PsychologyHub': () => const WellnessHubScreen.psychology(),
   'VideoConsultation': () => const VideoConsultationScreen(),
 };
 

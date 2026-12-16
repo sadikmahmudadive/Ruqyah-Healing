@@ -53,6 +53,7 @@ class RuqyahHealingApp extends StatelessWidget {
                 Locale('bn'),
                 Locale('ar'),
                 Locale('ur'),
+                Locale('id'),
               ],
               localizationsDelegates: const [
                 GlobalMaterialLocalizations.delegate,

@@ -31,6 +31,7 @@ import '../../widgets/ruqyah_dua_icon.dart';
 import '../../widgets/unani_tibb_icon.dart';
 import '../../widgets/medicine_icon.dart';
 import '../acupuncture_hub_screen.dart';
+import '../wellness_hub_screen.dart';
 import '../acupressure_hub_screen.dart';
 import '../ai_symptom_guide_screen.dart';
 import '../ayurvedic_hub_screen.dart';
@@ -38,7 +39,7 @@ import '../medicine_hub_screen.dart';
 import '../unani_hub_screen.dart';
 import '../book_appointment_screen.dart';
 import '../daily_salah_screen.dart';
-import '../emergency_ruqyah_screen.dart';
+import '../../widgets/emergency_choice_sheet.dart';
 import '../full_audio_player_screen.dart';
 import '../health_profile_detail_screen.dart';
 import '../hijama_hub_screen.dart';
@@ -335,8 +336,7 @@ class _HomeTabState extends State<HomeTab> {
     return PressScale(
       onTap: () {
         HapticFeedback.mediumImpact();
-        Navigator.of(context)
-            .push(AppPageRoute.sharedAxis(const EmergencyRuqyahScreen()));
+        showEmergencyChoice(context);
       },
       child: Tooltip(
         message: context.tr('emergency_support'),
@@ -928,6 +928,20 @@ class _HomeTabState extends State<HomeTab> {
         bgColor: AppColors.tintLilac,
         iconColor: g(AppColors.accentLilac),
         target: const PathologyHubScreen(),
+      ),
+      _ServiceSpec(
+        label: context.tr('physiotherapy'),
+        icon: Icons.accessibility_new_rounded,
+        bgColor: AppColors.tintMist,
+        iconColor: g(AppColors.info),
+        target: const WellnessHubScreen.physiotherapy(),
+      ),
+      _ServiceSpec(
+        label: context.tr('psychology'),
+        icon: Icons.psychology_outlined,
+        bgColor: AppColors.tintLilac,
+        iconColor: g(AppColors.accentLilac),
+        target: const WellnessHubScreen.psychology(),
       ),
     ];
 

@@ -106,5 +106,6 @@ class _HijriDateCardState extends State<HijriDateCard> {
     'ar': 'هـ',
     'bn': 'হিজরি',
     'ur': 'ھ',
+    'id': 'H',
   };
 }

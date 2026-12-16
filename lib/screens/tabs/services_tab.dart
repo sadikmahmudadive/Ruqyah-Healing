@@ -14,6 +14,7 @@ import '../../widgets/ruqyah_dua_icon.dart';
 import '../../widgets/unani_tibb_icon.dart';
 import '../../widgets/medicine_icon.dart';
 import '../acupuncture_hub_screen.dart';
+import '../wellness_hub_screen.dart';
 import '../acupressure_hub_screen.dart';
 import '../ai_symptom_guide_screen.dart';
 import '../ayurvedic_hub_screen.dart';
@@ -110,6 +111,22 @@ class _ServicesTabState extends State<ServicesTab> {
         iconBg: AppColors.tintLilac,
         iconColor: AppColors.accentLilac,
         target: const PathologyHubScreen(),
+      ),
+      _ServiceEntry(
+        title: context.tr('physiotherapy_title'),
+        description: context.tr('physiotherapy_sub'),
+        icon: Icons.accessibility_new_rounded,
+        iconBg: AppColors.tintMist,
+        iconColor: AppColors.info,
+        target: const WellnessHubScreen.physiotherapy(),
+      ),
+      _ServiceEntry(
+        title: context.tr('psychology_title'),
+        description: context.tr('psychology_sub'),
+        icon: Icons.psychology_outlined,
+        iconBg: AppColors.tintLilac,
+        iconColor: AppColors.accentLilac,
+        target: const WellnessHubScreen.psychology(),
       ),
       _ServiceEntry(
         title: context.tr('courses_title'),

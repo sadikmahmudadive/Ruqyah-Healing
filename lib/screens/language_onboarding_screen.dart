@@ -40,6 +40,11 @@ class _LanguageOnboardingScreenState extends State<LanguageOnboardingScreen>
     LanguageOption(code: 'bn', nativeName: 'বাংলা', englishName: 'Bangla'),
     LanguageOption(code: 'ar', nativeName: 'العربية', englishName: 'Arabic'),
     LanguageOption(code: 'ur', nativeName: 'اردو', englishName: 'Urdu'),
+    LanguageOption(
+      code: 'id',
+      nativeName: 'Bahasa Indonesia',
+      englishName: 'Indonesian',
+    ),
   ];
 
   String _selectedLanguageCode = 'en';

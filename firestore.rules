@@ -40,9 +40,11 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
 
-      // Clients may only register as a patient or a therapist, never admin.
+      // Clients may register with any of the roles offered on the sign-up
+      // screen (keep the two lists in step), never admin.
       allow create: if isOwner(userId)
-          && request.resource.data.role in ['patient', 'therapist'];
+          && request.resource.data.role in ['patient', 'raki', 'therapist',
+              'doctor', 'hakim', 'physiotherapist', 'psychiatrist'];
 
       // The role can never be changed from the app.
       allow update: if (isOwner(userId) && unchanged(['role'])) || isAdmin();

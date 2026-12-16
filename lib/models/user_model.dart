@@ -3,7 +3,7 @@ class UserModel {
   final String email;
   final String phone;
   final String name;
-  final String role; // "patient", "raki", "therapist", "doctor", "hakim", "admin", "scholar"
+  final String role; // "patient", "raki", "therapist", "doctor", "hakim", "physiotherapist", "psychiatrist", "admin", "scholar"
   final String fcmToken;
   final DateTime createdAt;
   final DateTime updatedAt;
