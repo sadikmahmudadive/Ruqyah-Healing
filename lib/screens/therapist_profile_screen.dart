@@ -6,6 +6,7 @@ import '../widgets/hijama_cupping_icon.dart';
 import '../widgets/ruqyah_dua_icon.dart';
 import 'book_appointment_screen.dart';
 import 'tabs/bookings_tab.dart';
+import '../localization/phrases.dart';
 import '../theme/app_theme.dart';
 
 class TherapistProfileScreen extends StatefulWidget {
@@ -85,8 +86,8 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
             ),
           ),
           centerTitle: true,
-          title: const Text(
-            'Therapist Profile',
+          title: Text(
+            phrase('Therapist Profile'),
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 18,
@@ -244,7 +245,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                     color: AppColors.tintSand,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
@@ -254,7 +255,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                       ),
                       SizedBox(width: 3),
                       Text(
-                        'Verified',
+                        phrase('Verified'),
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 11,
@@ -273,7 +274,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
 
           // Subtitle / Title
           Text(
-            t.title,
+            phrase(t.title),
             style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 13.5,
@@ -290,8 +291,8 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
               color: AppColors.tintMint,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Text(
-              'Identity Verified',
+            child: Text(
+              phrase('Identity Verified'),
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 12,
@@ -338,7 +339,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${t.reviewsCount} Reviews',
+                        phrase('{n} Reviews', t.reviewsCount),
                         style: const TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 12,
@@ -361,7 +362,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                   child: Column(
                     children: [
                       Text(
-                        t.experience,
+                        phrase('{n}+ Yrs', t.experience.split('+').first),
                         style: const TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 20,
@@ -370,8 +371,8 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      const Text(
-                        'Experience',
+                      Text(
+                        phrase('Experience'),
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 12,
@@ -394,8 +395,8 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Offered Services',
+        Text(
+          phrase('Offered Services'),
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 16,
@@ -453,7 +454,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
           customIcon ?? Icon(icon, color: iconColor, size: 18),
           const SizedBox(width: 8),
           Text(
-            label,
+            phrase(label),
             style: const TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 13.5,
@@ -472,7 +473,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
       children: [
         Flexible(
           child: Text(
-            'Languages:',
+            phrase('Languages:'),
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 14,
@@ -491,7 +492,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
-              lang,
+              phrase(lang),
               style: const TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 12.5,
@@ -510,8 +511,8 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'About Doctor',
+        Text(
+          phrase('About Doctor'),
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 16,
@@ -530,8 +531,10 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
             ),
             children: [
               TextSpan(
-                text:
-                    '${t.name} is a compassionate Ruqyah practitioner and medical consultant specializing in holistic Quranic healing combined with modern psychological wellness counseling.',
+                text: phrase(
+                  '{n} is a compassionate Ruqyah practitioner and medical consultant specializing in holistic Quranic healing combined with modern psychological wellness counseling.',
+                  t.name,
+                ),
               ),
               if (!_isAboutExpanded)
                 WidgetSpan(
@@ -541,8 +544,8 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                         _isAboutExpanded = true;
                       });
                     },
-                    child: const Text(
-                      ' See more',
+                    child: Text(
+                      phrase(' See more'),
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 13.5,
@@ -565,8 +568,8 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
       children: [
         Expanded(
           child: _buildConsultationCard(
-            title: 'Clinic Visit',
-            subtitle: 'Mirpur, Dhaka',
+            title: phrase('Clinic Visit'),
+            subtitle: phrase('Mirpur, Dhaka'),
             icon: Icons.home_outlined,
             isSelected: _selectedConsultationType == 'Clinic Visit',
             onTap: () {
@@ -580,8 +583,8 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
         const SizedBox(width: 14),
         Expanded(
           child: _buildConsultationCard(
-            title: 'Video Call',
-            subtitle: 'Online Session',
+            title: phrase('Video Call'),
+            subtitle: phrase('Online Session'),
             icon: Icons.videocam_outlined,
             isSelected: _selectedConsultationType == 'Video Call',
             onTap: () {
@@ -673,8 +676,8 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Next Available Slots',
+        Text(
+          phrase('Next Available Slots'),
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 16,
@@ -683,8 +686,8 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
           ),
         ),
         const SizedBox(height: 2),
-        const Text(
-          'Today, May 19',
+        Text(
+          '${phrase('Today')}, ${MaterialLocalizations.of(context).formatShortMonthDay(DateTime.now())}',
           style: TextStyle(
             fontFamily: 'Inter',
             fontSize: 12.5,
@@ -733,7 +736,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                     ),
                     child: Center(
                       child: Text(
-                        slot,
+                        localTime(context, slot),
                         style: TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 12.5,
@@ -762,7 +765,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
       children: [
         Flexible(
           child: Text(
-            'Reviews (${t.reviewsCount})',
+            phrase('Reviews ({n})', t.reviewsCount),
             style: const TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 16,
@@ -776,10 +779,10 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
           onTap: () {
             HapticFeedback.selectionClick();
           },
-          child: const Row(
+          child: Row(
             children: [
               Text(
-                'See all',
+                phrase('See all'),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13.5,
@@ -825,6 +828,8 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
               PageRouteBuilder(
                 pageBuilder: (context, animation, secondaryAnimation) =>
                     BookAppointmentScreen(
+                      therapistId: widget.therapist.id,
+                      category: widget.therapist.category,
                       therapistName: widget.therapist.name,
                       basePrice: widget.therapist.price,
                     ),
@@ -844,9 +849,9 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
           },
           borderRadius: BorderRadius.circular(18),
           splashColor: Colors.white.withValues(alpha: 0.15),
-          child: const Center(
+          child: Center(
             child: Text(
-              'Book Appointment',
+              phrase('Book Appointment'),
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 16.5,

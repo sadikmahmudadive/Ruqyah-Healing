@@ -9,6 +9,8 @@ class AppointmentModel {
   final LiveSession? liveSession;
   final SessionLog? sessionLog;
   final DateTime createdAt;
+  final String therapistName;
+  final int? fee;
 
   const AppointmentModel({
     required this.appointmentId,
@@ -21,6 +23,8 @@ class AppointmentModel {
     this.liveSession,
     this.sessionLog,
     required this.createdAt,
+    this.therapistName = '',
+    this.fee,
   });
 
   Map<String, dynamic> toFirestore() {
@@ -35,6 +39,8 @@ class AppointmentModel {
       'live_session': liveSession?.toMap(),
       'session_log': sessionLog?.toMap(),
       'created_at': createdAt.toIso8601String(),
+      'therapist_name': therapistName,
+      if (fee != null) 'fee': fee,
     };
   }
 
@@ -58,6 +64,8 @@ class AppointmentModel {
       createdAt: map['created_at'] != null
           ? DateTime.parse(map['created_at'])
           : DateTime.now(),
+      therapistName: map['therapist_name'] ?? '',
+      fee: (map['fee'] as num?)?.toInt(),
     );
   }
 }

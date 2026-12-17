@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../data/symptom_questions.dart';
 import '../services/symptom_journal.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/page_transitions.dart';
 import '../widgets/modern_card.dart';
 import 'journal_sharing_screen.dart';
+import 'symptom_check_screen.dart';
 
 /// The symptom journal of one patient. Without [patientUid] it is the
 /// signed-in user's own; a practitioner opens it with a patient's uid.
@@ -30,6 +32,8 @@ class _SymptomJournalScreenState extends State<SymptomJournalScreen> {
   late final JournalRepository _repo =
       widget.repository ?? FirestoreJournalRepository();
 
+  /// Ids of assessment entries whose answers are shown.
+  final _expanded = <String>{};
   JournalUser? _me;
   Stream<List<JournalEntry>>? _entries;
   bool _loading = true;
@@ -91,6 +95,17 @@ class _SymptomJournalScreenState extends State<SymptomJournalScreen> {
     }
   }
 
+  Future<void> _startCheck() {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SymptomCheckScreen(
+          onRecord: (record) =>
+              _write(_repo.addEntry(_patientUid, record, _me!)),
+        ),
+      ),
+    );
+  }
+
   Future<void> _confirmDelete(JournalEntry entry) async {
     final yes = await showDialog<bool>(
       context: context,
@@ -149,6 +164,25 @@ class _SymptomJournalScreenState extends State<SymptomJournalScreen> {
     );
   }
 
+  Widget _assessmentButton() {
+    return ModernCard(
+      onTap: _startCheck,
+      child: Row(
+        children: [
+          Icon(Icons.checklist_rounded, color: context.textPrimary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Take a pre-assessment',
+              style: TextStyle(color: context.textPrimary),
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: context.textSecondary),
+        ],
+      ),
+    );
+  }
+
   Widget _buildBody() {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_failed) {
@@ -167,16 +201,26 @@ class _SymptomJournalScreenState extends State<SymptomJournalScreen> {
         if (entries == null) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (entries.isEmpty) return const _Message('No entries yet.');
+        // The button scrolls with the entries; pinned, it cut cards off.
+        final items = <Widget>[
+          if (_own) _assessmentButton(),
+          for (final entry in entries)
+            _EntryCard(
+              entry: entry,
+              expanded: _expanded.contains(entry.id),
+              onToggle: () => setState(() {
+                if (!_expanded.remove(entry.id)) _expanded.add(entry.id);
+              }),
+              onEdit: () => _openEditor(entry),
+              onDelete: () => _confirmDelete(entry),
+            ),
+          if (entries.isEmpty) const _Message('No entries yet.'),
+        ];
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
-          itemCount: entries.length,
+          itemCount: items.length,
           separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (context, i) => _EntryCard(
-            entry: entries[i],
-            onEdit: () => _openEditor(entries[i]),
-            onDelete: () => _confirmDelete(entries[i]),
-          ),
+          itemBuilder: (_, i) => items[i],
         );
       },
     );
@@ -205,11 +249,15 @@ class _Message extends StatelessWidget {
 
 class _EntryCard extends StatelessWidget {
   final JournalEntry entry;
+  final bool expanded;
+  final VoidCallback onToggle;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _EntryCard({
     required this.entry,
+    required this.expanded,
+    required this.onToggle,
     required this.onEdit,
     required this.onDelete,
   });
@@ -224,6 +272,10 @@ class _EntryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = TextStyle(fontSize: 12, color: context.textSecondary);
+    // An assessment record is its scores, a blank line, then every answer.
+    final split = entry.text.contains(kAssessmentMark)
+        ? entry.text.indexOf('\n\n')
+        : -1;
     return ModernCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,7 +304,16 @@ class _EntryCard extends StatelessWidget {
               ),
             ],
           ),
-          Text(entry.text, style: TextStyle(color: context.textPrimary)),
+          Text(
+            split < 0 || expanded ? entry.text : entry.text.substring(0, split),
+            style: TextStyle(color: context.textPrimary),
+          ),
+          if (split >= 0)
+            TextButton(
+              onPressed: onToggle,
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              child: Text(expanded ? 'Hide answers' : 'Show answers'),
+            ),
           const SizedBox(height: 10),
           Text(_when(context, entry.createdAt), style: muted),
           if (entry.edited)

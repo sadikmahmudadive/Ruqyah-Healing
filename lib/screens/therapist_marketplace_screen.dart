@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../theme/app_gradients.dart';
+import '../localization/phrases.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/animations.dart';
 import '../widgets/empty_state.dart';
@@ -241,7 +242,8 @@ class _TherapistMarketplaceScreenState
       final matchesQuery =
           query.isEmpty ||
           therapist.name.toLowerCase().contains(query) ||
-          therapist.title.toLowerCase().contains(query);
+          therapist.title.toLowerCase().contains(query) ||
+          phrase(therapist.title).toLowerCase().contains(query);
       return matchesCategory && matchesVerified && matchesQuery;
     }).toList();
 
@@ -273,10 +275,10 @@ class _TherapistMarketplaceScreenState
                     ),
                     const SizedBox(height: 16),
                     if (filteredTherapists.isEmpty)
-                      const EmptyState(
+                      EmptyState(
                         kind: FlatIllustrationKind.emptySearch,
-                        title: 'No specialists found',
-                        message: 'Try another category or loosen the filters.',
+                        title: phrase('No specialists found'),
+                        message: phrase('Try another category or loosen the filters.'),
                       )
                     else if (_viewMode == 'Map')
                       _buildMapView(filteredTherapists)
@@ -325,7 +327,7 @@ class _TherapistMarketplaceScreenState
               position: LatLng(t.latitude, t.longitude),
               infoWindow: InfoWindow(
                 title: t.name,
-                snippet: '${t.title} • ৳${t.price}',
+                snippet: '${phrase(t.title)} • ৳${t.price}',
               ),
             );
           }).toSet(),
@@ -378,8 +380,8 @@ class _TherapistMarketplaceScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Therapist Marketplace',
+                    Text(
+                      phrase('Therapist Marketplace'),
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 22,
@@ -397,7 +399,7 @@ class _TherapistMarketplaceScreenState
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'Dhaka, Bangladesh',
+                          phrase('Dhaka, Bangladesh'),
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 13,
@@ -436,8 +438,8 @@ class _TherapistMarketplaceScreenState
                       fontSize: 14.5,
                       color: context.textPrimary,
                     ),
-                    decoration: const InputDecoration(
-                      hintText: 'Search specialists, services...',
+                    decoration: InputDecoration(
+                      hintText: phrase('Search specialists, services...'),
                       hintStyle: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 14,
@@ -519,7 +521,7 @@ class _TherapistMarketplaceScreenState
                     : [],
               ),
               child: Text(
-                cat,
+                phrase(cat),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13.5,
@@ -541,7 +543,7 @@ class _TherapistMarketplaceScreenState
         children: [
           Flexible(
             child: Text(
-              'Verified Only',
+              phrase('Verified Only'),
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 14,
@@ -618,7 +620,7 @@ class _TherapistMarketplaceScreenState
           borderRadius: BorderRadius.circular(9),
         ),
         child: Text(
-          mode,
+          phrase(mode),
           style: TextStyle(
             fontFamily: 'Inter',
             fontSize: 12.5,
@@ -632,6 +634,30 @@ class _TherapistMarketplaceScreenState
         ),
       ),
     );
+  }
+
+  // The listings store these as English text, such as "8+ yrs exp".
+  String _experience(Therapist t) =>
+      phrase('{n}+ yrs exp', t.experience.split('+').first);
+
+  String _distance(Therapist t) =>
+      phrase('{n} km away', t.distance.split(' ').first);
+
+  /// "Today, 10:30 AM" with the day and time in the app's language.
+  String _slot(String slot) {
+    final match = RegExp(r'^(.+), (\d+):(\d+) (AM|PM)$').firstMatch(slot);
+    if (match == null) return slot;
+    final formats = MaterialLocalizations.of(context);
+    var day = match[1]!;
+    final date = RegExp(r'^May (\d+)$').firstMatch(day);
+    day = date == null
+        ? phrase(day)
+        : formats.formatShortMonthDay(DateTime(2024, 5, int.parse(date[1]!)));
+    final time = TimeOfDay(
+      hour: int.parse(match[2]!) % 12 + (match[4] == 'PM' ? 12 : 0),
+      minute: int.parse(match[3]!),
+    );
+    return '$day, ${formats.formatTimeOfDay(time)}';
   }
 
   Widget _buildTherapistCard(Therapist therapist) {
@@ -717,7 +743,7 @@ class _TherapistMarketplaceScreenState
                                         : AppColors.tintSand,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
@@ -727,7 +753,7 @@ class _TherapistMarketplaceScreenState
                                       ),
                                       SizedBox(width: 2),
                                       Text(
-                                        'Verified',
+                                        phrase('Verified'),
                                         style: TextStyle(
                                           fontFamily: 'Inter',
                                           fontSize: 10.5,
@@ -743,7 +769,7 @@ class _TherapistMarketplaceScreenState
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            therapist.title,
+                            phrase(therapist.title),
                             style: TextStyle(
                               fontFamily: 'Inter',
                               fontSize: 12.5,
@@ -772,7 +798,7 @@ class _TherapistMarketplaceScreenState
                               ),
                               Flexible(
                                 child: Text(
-                                  '(${therapist.reviewsCount} reviews) • ',
+                                  phrase('({n} reviews) • ', therapist.reviewsCount),
                                   style: TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 12,
@@ -782,7 +808,7 @@ class _TherapistMarketplaceScreenState
                               ),
                               Flexible(
                                 child: Text(
-                                  therapist.experience,
+                                  _experience(therapist),
                                   style: TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 12,
@@ -816,7 +842,7 @@ class _TherapistMarketplaceScreenState
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
-                                  '${therapist.distance} • ${therapist.languages.join(', ')}',
+                                  '${_distance(therapist)} • ${therapist.languages.map(phrase).join(', ')}',
                                   style: TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 11.5,
@@ -835,9 +861,9 @@ class _TherapistMarketplaceScreenState
                                 color: context.textSecondary,
                               ),
                               children: [
-                                const TextSpan(text: 'Next: '),
+                                TextSpan(text: phrase('Next: ')),
                                 TextSpan(
-                                  text: therapist.nextSlot,
+                                  text: _slot(therapist.nextSlot),
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: context.textPrimary,
@@ -862,7 +888,7 @@ class _TherapistMarketplaceScreenState
                           ),
                         ),
                         Text(
-                          'per session',
+                          phrase('per session'),
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 11,

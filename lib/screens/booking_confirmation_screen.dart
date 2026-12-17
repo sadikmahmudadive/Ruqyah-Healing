@@ -4,9 +4,12 @@ import '../widgets/illustrations/ruqyah_illustrations.dart';
 
 import 'package:flutter/services.dart';
 
+import '../models/appointment_model.dart';
+import '../services/booking_service.dart';
 import '../theme/app_gradients.dart';
 import '../widgets/app_toast.dart';
 import 'main_navigation_shell.dart';
+import '../localization/phrases.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/animations.dart';
 
@@ -19,8 +22,19 @@ class BookingConfirmationScreen extends StatefulWidget {
   final int sessionFee;
   final int serviceCharge;
 
+  final String therapistId;
+  final String therapyType;
+
+  /// Tomorrow at 10:30 when not given.
+  final DateTime? scheduledTime;
+  final BookingRepository repository;
+
   const BookingConfirmationScreen({
     super.key,
+    this.therapistId = '',
+    this.therapyType = 'Ruqyah_Physical',
+    this.scheduledTime,
+    this.repository = const FirestoreBookingRepository(),
     this.doctorName = 'Dr. Salma Rahman',
     this.serviceName = 'Ruqyah Healing (In-person)',
     this.date = 'Mon, May 20, 2024',
@@ -41,6 +55,10 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
   bool _agreedToTerms = true;
   bool _isCouponApplied = false;
   int _discount = 0;
+  bool _saving = false;
+
+  /// One id per screen, so trying again cannot book twice.
+  String? _appointmentId;
 
   @override
   void dispose() {
@@ -59,33 +77,80 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         _isCouponApplied = true;
         AppToast.show(
           context,
-          title: 'Coupon Applied',
-          message: '৳120 discount successfully applied.',
+          title: phrase('Coupon Applied'),
+          message: phrase('৳{n} discount successfully applied.', 120),
           type: ToastType.success,
         );
       } else {
         AppToast.show(
           context,
-          title: 'Code not recognised',
-          message: 'Please check the code and try again whenever you like.',
+          title: phrase('Code not recognised'),
+          message: phrase('Please check the code and try again whenever you like.'),
           type: ToastType.info,
         );
       }
     });
   }
 
-  void _handleConfirmAndPay() {
+  Future<void> _handleConfirmAndPay() async {
+    if (_saving) return;
     if (!_agreedToTerms) {
       AppToast.show(
         context,
-        title: 'One more step',
-        message: 'Please agree to the Terms & Privacy Policy to continue.',
+        title: phrase('One more step'),
+        message: phrase(
+          'Please agree to the Terms & Privacy Policy to continue.',
+        ),
+        type: ToastType.info,
+      );
+      return;
+    }
+    final user = widget.repository.user;
+    if (user == null) {
+      AppToast.show(
+        context,
+        title: phrase('Sign in to book'),
+        message: phrase('Sign in so the appointment is saved to your account.'),
         type: ToastType.info,
       );
       return;
     }
 
     HapticFeedback.lightImpact();
+    setState(() => _saving = true);
+    var sent = true;
+    try {
+      final now = DateTime.now();
+      final appointment = AppointmentModel(
+        appointmentId: _appointmentId ??= widget.repository.newId(),
+        patientId: user.uid,
+        therapistId: widget.therapistId,
+        therapistName: widget.doctorName,
+        therapyType: widget.therapyType,
+        scheduledTime:
+            widget.scheduledTime ??
+            DateTime(now.year, now.month, now.day + 1, 10, 30),
+        status: 'pending',
+        paymentId: '',
+        fee: widget.sessionFee + widget.serviceCharge - _discount,
+        createdAt: now,
+      );
+      // Offline, the write is queued and only completes once back online.
+      await widget.repository
+          .save(appointment)
+          .timeout(const Duration(seconds: 10), onTimeout: () => sent = false);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppToast.show(
+        context,
+        title: phrase('Booking failed'),
+        message: phrase('Nothing was saved. Please try again.'),
+        type: ToastType.info,
+      );
+      return;
+    }
+    if (!mounted) return;
 
     // Show Success Dialog
     showDialog(
@@ -103,8 +168,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
               dark: false, // the dialog is always white
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Your session is booked',
+            Text(
+              phrase('Booking request saved'),
               style: TextStyle(
                 fontFamily: 'Cinzel',
                 fontSize: 20,
@@ -114,7 +179,12 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Your appointment with ${widget.doctorName} is all set.',
+              phrase(
+                sent
+                    ? 'Your request for {n} is pending. No payment has been taken.'
+                    : 'You seem to be offline. Your request for {n} will be sent when you reconnect.',
+                widget.doctorName,
+              ),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: 'PlusJakartaSans',
@@ -142,8 +212,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                     (route) => false,
                   );
                 },
-                child: const Text(
-                  'Go to Home',
+                child: Text(
+                  phrase('Go to Home'),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 15,
@@ -197,8 +267,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
             ),
           ),
           centerTitle: true,
-          title: const Text(
-            'Confirm & Pay',
+          title: Text(
+            phrase('Confirm Booking'),
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 18,
@@ -251,8 +321,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
               const SizedBox(height: 20),
 
               // 2. Payment Method Section Header
-              const Text(
-                'Payment Method',
+              Text(
+                phrase('Payment Method'),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 16,
@@ -299,7 +369,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
               const SizedBox(height: 12),
 
               // Encrypted Footer Tag
-              const Center(
+              Center(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -310,7 +380,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                     ),
                     SizedBox(width: 4),
                     Text(
-                      'Secure payment encrypted',
+                      phrase('No payment is taken in the app yet.'),
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12,
@@ -343,24 +413,26 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
           // Header Row: APPOINTMENT SUMMARY + Add to Calendar Button
           Row(
             children: [
-              const Text(
-                'APPOINTMENT SUMMARY',
-                style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: AppColors.lightTextMuted,
+              Expanded(
+                child: Text(
+                  phrase('APPOINTMENT SUMMARY'),
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: AppColors.lightTextMuted,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () {
                   HapticFeedback.selectionClick();
                   AppToast.show(
                     context,
-                    title: 'Calendar Updated',
-                    message: 'Appointment added to your device calendar.',
+                    title: phrase('Calendar Updated'),
+                    message: phrase('Appointment added to your device calendar.'),
                     type: ToastType.success,
                   );
                 },
@@ -374,7 +446,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                     color: AppColors.tintMint,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Icon(
                         Icons.calendar_today_rounded,
@@ -383,7 +455,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                       ),
                       SizedBox(width: 4),
                       Text(
-                        'Add to Calendar',
+                        phrase('Add to Calendar'),
                         style: TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 11.5,
@@ -737,8 +809,9 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                   : null,
             ),
             const SizedBox(width: 14),
-            const Text(
-              'Credit / Debit Card',
+            Expanded(
+              child: Text(
+              phrase('Credit / Debit Card'),
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 15.5,
@@ -746,7 +819,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                 color: AppColors.lightTextPrimary,
               ),
             ),
-            const Spacer(),
+            ),
+            const SizedBox(width: 8),
             // VISA / Mastercard Badges
             Row(
               children: [
@@ -803,8 +877,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Have a coupon code?',
+        Text(
+          phrase('Have a coupon code?'),
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 14.5,
@@ -835,7 +909,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                     color: AppColors.lightTextPrimary,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Enter coupon code',
+                    hintText: phrase('Enter coupon code'),
                     hintStyle: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 13.5,
@@ -860,9 +934,9 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                 child: InkWell(
                   onTap: _handleApplyCoupon,
                   borderRadius: BorderRadius.circular(14),
-                  child: const Center(
+                  child: Center(
                     child: Text(
-                      'Apply',
+                      phrase('Apply'),
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 14,
@@ -892,8 +966,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         children: [
           Row(
             children: [
-              const Text(
-                'Session Fee',
+              Text(
+                phrase('Session Fee'),
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 13.5,
@@ -917,8 +991,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
 
           Row(
             children: [
-              const Text(
-                'Service Charge',
+              Text(
+                phrase('Service Charge'),
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 13.5,
@@ -942,8 +1016,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Text(
-                  'Discount',
+                Text(
+                  phrase('Discount'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 13.5,
@@ -970,8 +1044,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
 
           Row(
             children: [
-              const Text(
-                'Total Amount',
+              Text(
+                phrase('Total Amount'),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 16,
@@ -1040,24 +1114,24 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                   color: AppColors.lightTextSecondary,
                   height: 1.35,
                 ),
-                children: const [
-                  TextSpan(text: 'I agree to the '),
+                children: [
+                  TextSpan(text: phrase('I agree to the ')),
                   TextSpan(
-                    text: 'Terms of Service',
+                    text: phrase('Terms of Service'),
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.lightTextPrimary,
                     ),
                   ),
-                  TextSpan(text: ' and '),
+                  TextSpan(text: phrase(' and ')),
                   TextSpan(
-                    text: 'Privacy Policy',
+                    text: phrase('Privacy Policy'),
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.lightTextPrimary,
                     ),
                   ),
-                  TextSpan(text: '.'),
+                  TextSpan(text: phrase('.')),
                 ],
               ),
             ),
@@ -1094,8 +1168,10 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
             children: [
               const Icon(Icons.lock_rounded, color: Colors.white, size: 18),
               const SizedBox(width: 8),
-              Text(
-                'Confirm & Pay ৳$total',
+              Flexible(
+                child: Text(
+                phrase('Confirm Booking ৳{n}', total),
+                textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 16.5,
@@ -1103,6 +1179,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                   color: Colors.white,
                   letterSpacing: 0.2,
                 ),
+              ),
               ),
             ],
           ),

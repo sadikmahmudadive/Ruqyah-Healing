@@ -325,6 +325,118 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  group('video controls', () {
+    Future<void> tapButton(WidgetTester tester, String tooltip) async {
+      await tester.tap(find.byTooltip(tooltip));
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+
+    double opacity(WidgetTester tester) => tester
+        .widget<AnimatedOpacity>(find.byType(AnimatedOpacity))
+        .opacity;
+
+    testWidgets('hide while playing and return on a tap', (tester) async {
+      await _pumpPlayer(tester);
+      await _tapPlay(tester);
+      expect(opacity(tester), 1);
+      await tester.pump(const Duration(seconds: 4));
+      expect(opacity(tester), 0);
+
+      final surface = tester.getRect(find.byType(CourseVideoPlayer));
+      await tester.tapAt(surface.topLeft + const Offset(20, 60));
+      // A single tap waits to see whether a second one follows.
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(opacity(tester), 1);
+      expect(fake.playing, isTrue);
+
+      // Pausing keeps them up.
+      await tester.tap(find.byIcon(Icons.pause_rounded));
+      await tester.pump(const Duration(seconds: 5));
+      expect(opacity(tester), 1);
+      await _dispose(tester);
+    });
+
+    testWidgets('skip buttons and double tap move 10 seconds', (tester) async {
+      await _pumpPlayer(tester);
+      await tapButton(tester, 'Forward 10 seconds');
+      expect(fake.position, const Duration(seconds: 10));
+      await tapButton(tester, 'Back 10 seconds');
+      expect(fake.position, Duration.zero);
+
+      final player = tester.getRect(find.byType(CourseVideoPlayer));
+      final right = player.centerRight - const Offset(30, 0);
+      await tester.tapAt(right);
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.tapAt(right);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(fake.position, const Duration(seconds: 10));
+      await tester.pump(const Duration(seconds: 1));
+      await _dispose(tester);
+    });
+
+    testWidgets('skipping cannot pass the preview limit', (tester) async {
+      await _pumpPlayer(tester, locked: true);
+      await tapButton(tester, 'Forward 10 seconds');
+      expect(fake.position, kPreviewLimit);
+      expect(find.byType(UnlockCard), findsOneWidget);
+      await _dispose(tester);
+    });
+
+    testWidgets('mute and playback speed', (tester) async {
+      await _pumpPlayer(tester);
+      await _tapPlay(tester);
+      await tapButton(tester, 'Mute');
+      expect(fake.volume, 0);
+      await tapButton(tester, 'Unmute');
+      expect(fake.volume, 1);
+
+      await tapButton(tester, 'Playback speed');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('1.5x'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(fake.speed, 1.5);
+      await _dispose(tester);
+    });
+
+    testWidgets('full screen fills the screen; back returns', (tester) async {
+      await _pumpPlayer(tester, width: 320);
+      await tapButton(tester, 'Full screen');
+      expect(find.byType(VideoPlayer), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const ValueKey('video_surface'))),
+        tester.view.physicalSize / tester.view.devicePixelRatio,
+      );
+      // The speed list opens above the full screen video.
+      await tapButton(tester, 'Playback speed');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('0.5x'));
+      await tester.pump(const Duration(seconds: 1));
+      await _tapPlay(tester);
+      expect(fake.playing, isTrue);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.byTooltip('Exit full screen'), findsNothing);
+      expect(find.byType(VideoPlayer), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const ValueKey('video_surface'))).width,
+        320,
+      );
+      await _dispose(tester);
+    });
+
+    testWidgets('fits a small phone', (tester) async {
+      await _pumpPlayer(tester, width: 288, textScale: 2.0);
+      expect(tester.takeException(), isNull);
+      final play = tester.getRect(find.byIcon(Icons.play_arrow_rounded));
+      expect(
+        play.overlaps(tester.getRect(find.byTooltip('Full screen'))),
+        isFalse,
+      );
+      await _dispose(tester);
+    });
+  });
+
   group('paywall card fits inside the 16:9 player', () {
     Future<void> checkLockedCard(
       WidgetTester tester, {

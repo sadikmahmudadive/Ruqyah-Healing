@@ -327,11 +327,13 @@ class NotificationService {
 
   // ───────────────────────────── tap routing ─────────────────────────
 
-  /// Payload format: `<kind>` or `<kind>:<id>`. Prayer alerts just open the
-  /// app; everything else opens the notification inbox.
+  /// Payload format: `<kind>` or `<kind>:<id>`. Prayer and adhkar alerts just
+  /// open the app; everything else opens the notification inbox.
   static void openFromPayload(String? payload) {
     final kind = payload?.split(':').first;
-    if (kind == null || kind.isEmpty || kind == 'prayer') return;
+    if (kind == null || kind.isEmpty || kind == 'prayer' || kind == 'adhkar') {
+      return;
+    }
     _pushWhenReady(0);
   }
 

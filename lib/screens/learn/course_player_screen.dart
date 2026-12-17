@@ -19,7 +19,9 @@ import '../quiz_certificate_screen.dart';
 /// When a video plays to its end the lesson is marked complete through
 /// [CourseAccessService.markLessonComplete] (once per lesson, even if the end
 /// is reported again). Once every lesson is complete a "Take the quiz" card
-/// appears, if the course has a quiz ([CourseModel.hasQuiz]). Below the player, the course's lessons can be switched between.
+/// appears, if the course has a quiz ([CourseModel.hasQuiz]). After a passing
+/// score the card offers the certificate instead. Below the player, the
+/// course's lessons can be switched between.
 ///
 /// [access] defaults to [CourseAccessService.instance] and exists so tests
 /// can inject a fake store.
@@ -89,6 +91,11 @@ class _CoursePlayerScreenState extends State<CoursePlayerScreen> {
     if (lessons.isEmpty) return false;
     final done = _completed;
     return lessons.every((l) => done.contains(l.lessonId));
+  }
+
+  bool get _passed {
+    final score = _enrollment?.examScore;
+    return score != null && score >= kQuizPassPercent;
   }
 
   Future<void> _onEnded(Lesson lesson) async {
@@ -240,7 +247,9 @@ class _CoursePlayerScreenState extends State<CoursePlayerScreen> {
             ],
             if (allDone && course.hasQuiz) ...[
               const SizedBox(height: 16),
-              FadeSlideIn(child: _QuizCard(onPressed: _openQuiz)),
+              FadeSlideIn(
+                child: _QuizCard(passed: _passed, onPressed: _openQuiz),
+              ),
             ] else if (next != null) ...[
               const SizedBox(height: 16),
               OutlinedButton(
@@ -308,8 +317,10 @@ class _CoursePlayerScreenState extends State<CoursePlayerScreen> {
 }
 
 class _QuizCard extends StatelessWidget {
-  const _QuizCard({required this.onPressed});
+  const _QuizCard({required this.passed, required this.onPressed});
 
+  /// Whether the quiz is passed, so the certificate is ready.
+  final bool passed;
   final VoidCallback onPressed;
 
   @override
@@ -342,7 +353,11 @@ class _QuizCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      context.tr('course_all_done_title'),
+                      context.tr(
+                        passed
+                            ? 'course_certificate_ready_title'
+                            : 'course_all_done_title',
+                      ),
                       style: AppType.body.copyWith(
                         fontWeight: FontWeight.w700,
                         color: context.textPrimary,
@@ -350,7 +365,11 @@ class _QuizCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      context.tr('course_all_done_message'),
+                      context.tr(
+                        passed
+                            ? 'course_certificate_ready_message'
+                            : 'course_all_done_message',
+                      ),
                       style: AppType.caption.copyWith(
                         color: context.textSecondary,
                       ),
@@ -361,8 +380,9 @@ class _QuizCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          FilledButton(
+          FilledButton.icon(
             onPressed: onPressed,
+            icon: passed ? const Icon(Icons.download_rounded, size: 20) : null,
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primaryGreen,
               foregroundColor: Colors.white,
@@ -371,8 +391,8 @@ class _QuizCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
             ),
-            child: Text(
-              context.tr('course_take_quiz'),
+            label: Text(
+              context.tr(passed ? 'certificate_download' : 'course_take_quiz'),
               textAlign: TextAlign.center,
             ),
           ),

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../localization/app_localizations.dart';
+import '../../localization/phrases.dart';
 import '../../models/appointment_model.dart';
+import '../../services/booking_service.dart';
 import '../../services/firebase_service.dart';
 import '../../theme/app_gradients.dart';
 import '../../theme/app_theme.dart';
@@ -54,8 +56,8 @@ class AppointmentSession {
   final String title;
   final String doctorName;
   final String dateTime;
-  final String mode; // 'Online Video' or 'At Clinic'
-  final String status; // 'Confirmed' or 'Pending'
+  final bool online;
+  final String status; // as stored, such as 'pending'
   final Color accentColor;
   final Widget icon;
 
@@ -64,7 +66,7 @@ class AppointmentSession {
     required this.title,
     required this.doctorName,
     required this.dateTime,
-    required this.mode,
+    required this.online,
     required this.status,
     required this.accentColor,
     required this.icon,
@@ -124,26 +126,21 @@ class _BookingsTabState extends State<BookingsTab> {
                             currentUser.uid,
                           ),
                           builder: (context, snapshot) {
-                            final appointments = snapshot.data ?? [];
-                            final filtered = _selectedTab == 'Upcoming'
-                                ? appointments
-                                      .where(
-                                        (a) =>
-                                            a.status != 'completed' &&
-                                            a.status != 'cancelled',
-                                      )
-                                      .toList()
-                                : (_selectedTab == 'Completed'
-                                      ? appointments
-                                            .where(
-                                              (a) => a.status == 'completed',
-                                            )
-                                            .toList()
-                                      : appointments
-                                            .where(
-                                              (a) => a.status == 'cancelled',
-                                            )
-                                            .toList());
+                            final filtered =
+                                (snapshot.data ?? [])
+                                    .where(
+                                      (a) => switch (_selectedTab) {
+                                        'Upcoming' => isOpenAppointment(a),
+                                        'Completed' => a.status == 'completed',
+                                        _ => a.status.startsWith('cancel'),
+                                      },
+                                    )
+                                    .toList()
+                                  ..sort(
+                                    (a, b) => a.scheduledTime.compareTo(
+                                      b.scheduledTime,
+                                    ),
+                                  );
 
                             if (filtered.isEmpty) {
                               return _buildEmptyStateCard(
@@ -180,25 +177,23 @@ class _BookingsTabState extends State<BookingsTab> {
                                       const SizedBox(height: 14),
                                   itemBuilder: (context, index) {
                                     final app = filtered[index];
-                                    final formattedDate =
-                                        '${app.scheduledTime.day}/${app.scheduledTime.month}/${app.scheduledTime.year} · ${app.scheduledTime.hour}:${app.scheduledTime.minute.toString().padLeft(2, '0')}';
+                                    final formats = MaterialLocalizations.of(
+                                      context,
+                                    );
+                                    final time = app.scheduledTime;
                                     final session = AppointmentSession(
                                       id: app.appointmentId,
-                                      title: app.therapyType.replaceAll(
-                                        '_',
-                                        ' ',
+                                      title: app.therapyType.split('_').first,
+                                      doctorName: app.therapistName.isNotEmpty
+                                          ? app.therapistName
+                                          : phrase('Assigned Therapist'),
+                                      dateTime:
+                                          '${formats.formatMediumDate(time)} · '
+                                          '${formats.formatTimeOfDay(TimeOfDay.fromDateTime(time))}',
+                                      online: app.therapyType.contains(
+                                        'Online',
                                       ),
-                                      doctorName: app.therapistId.isNotEmpty
-                                          ? 'Therapist #${app.therapistId.substring(0, app.therapistId.length > 5 ? 5 : app.therapistId.length)}'
-                                          : 'Assigned Therapist',
-                                      dateTime: formattedDate,
-                                      mode: app.therapyType.contains('Online')
-                                          ? 'Online Video'
-                                          : 'At Clinic',
-                                      status: app.status.isNotEmpty
-                                          ? app.status[0].toUpperCase() +
-                                                app.status.substring(1)
-                                          : 'Scheduled',
+                                      status: app.status,
                                       accentColor: const Color(0xFF0B4632),
                                       icon: const RuqyahDuaIcon(
                                         color: Color(0xFF0B4632),
@@ -316,11 +311,11 @@ class _BookingsTabState extends State<BookingsTab> {
           // Filter Segment Tabs Pill Row
           Row(
             children: [
-              _buildFilterPill(context.tr('upcoming')),
+              _buildFilterPill('Upcoming', context.tr('upcoming')),
               const SizedBox(width: 8),
-              _buildFilterPill(context.tr('completed')),
+              _buildFilterPill('Completed', context.tr('completed')),
               const SizedBox(width: 8),
-              _buildFilterPill(context.tr('cancelled')),
+              _buildFilterPill('Cancelled', context.tr('cancelled')),
             ],
           ),
         ],
@@ -328,15 +323,15 @@ class _BookingsTabState extends State<BookingsTab> {
     );
   }
 
-  Widget _buildFilterPill(String label) {
-    final isSelected = _selectedTab == label;
+  Widget _buildFilterPill(String tab, String label) {
+    final isSelected = _selectedTab == tab;
 
     return Expanded(
       child: GestureDetector(
         onTap: () {
           HapticFeedback.selectionClick();
           setState(() {
-            _selectedTab = label;
+            _selectedTab = tab;
           });
         },
         child: AnimatedContainer(
@@ -414,7 +409,7 @@ class _BookingsTabState extends State<BookingsTab> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          session.title,
+                          phrase(session.title),
                           style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 16,
@@ -451,7 +446,7 @@ class _BookingsTabState extends State<BookingsTab> {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
-                              '• ${session.mode}',
+                              '• ${phrase(session.online ? 'Video Call' : 'Clinic Visit')}',
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 12,
@@ -478,7 +473,7 @@ class _BookingsTabState extends State<BookingsTab> {
                     ),
                     onSelected: (value) {
                       HapticFeedback.selectionClick();
-                      if (value == 'join' && session.mode == 'Online Video') {
+                      if (value == 'join') {
                         Navigator.of(context).push(
                           PageRouteBuilder(
                             pageBuilder: (_, __, ___) =>
@@ -487,46 +482,54 @@ class _BookingsTabState extends State<BookingsTab> {
                                 ),
                           ),
                         );
+                      } else if (value == 'cancel') {
+                        _cancel(session);
                       } else {
                         AppToast.show(
                           context,
-                          title: 'Session Action',
-                          message: '$value requested for ${session.title}.',
+                          title: phrase('Reschedule'),
+                          message: phrase(
+                            'Rescheduling is not available yet. Cancel and book a new time.',
+                          ),
                           type: ToastType.info,
                         );
                       }
                     },
                     itemBuilder: (context) => [
-                      if (session.mode == 'Online Video')
-                        const PopupMenuItem(
+                      if (session.online && session.status != 'cancelled')
+                        PopupMenuItem(
                           value: 'join',
                           child: Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.videocam_rounded,
                                 color: Color(0xFF0B4632),
                                 size: 18,
                               ),
-                              SizedBox(width: 8),
-                              Text('Join Video Call'),
+                              const SizedBox(width: 8),
+                              Text(phrase('Join Video Call')),
                             ],
                           ),
                         ),
-                      const PopupMenuItem(
-                        value: 'reschedule',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.edit_calendar_rounded,
-                              color: Color(0xFF15221D),
-                              size: 18,
-                            ),
-                            SizedBox(width: 8),
-                            Text('Reschedule'),
-                          ],
+                      if (session.status != 'cancelled' &&
+                          session.status != 'completed')
+                        PopupMenuItem(
+                          value: 'reschedule',
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.edit_calendar_rounded,
+                                color: Color(0xFF15221D),
+                                size: 18,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(phrase('Reschedule')),
+                            ],
+                          ),
                         ),
-                      ),
-                      PopupMenuItem(
+                      if (session.status != 'cancelled' &&
+                          session.status != 'completed')
+                        PopupMenuItem(
                         value: 'cancel',
                         child: Row(
                           children: [
@@ -536,7 +539,7 @@ class _BookingsTabState extends State<BookingsTab> {
                               size: 18,
                             ),
                             SizedBox(width: 8),
-                            Text('Cancel Appointment'),
+                            Text(phrase('Cancel Appointment')),
                           ],
                         ),
                       ),
@@ -551,8 +554,50 @@ class _BookingsTabState extends State<BookingsTab> {
     );
   }
 
+  Future<void> _cancel(AppointmentSession session) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(phrase('Cancel this appointment?')),
+        content: Text('${session.doctorName}\n${session.dateTime}'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(phrase('Keep it')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(phrase('Cancel Appointment')),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    try {
+      // The list updates from the local cache straight away.
+      await const FirestoreBookingRepository().cancel(session.id);
+    } catch (_) {
+      if (!mounted) return;
+      AppToast.show(
+        context,
+        title: phrase('Could not cancel'),
+        message: phrase('Please try again.'),
+        type: ToastType.info,
+      );
+    }
+  }
+
   Widget _buildStatusBadge(String status) {
-    final isConfirmed = status == 'Confirmed';
+    final isConfirmed = status == 'confirmed';
+    final label = switch (status) {
+      'pending' => 'Pending',
+      'confirmed' => 'Confirmed',
+      'scheduled' => 'Scheduled',
+      'completed' => 'Completed',
+      'cancelled' || 'canceled' => 'Cancelled',
+      'pending_payment' => 'Payment pending',
+      _ => status,
+    };
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -572,7 +617,7 @@ class _BookingsTabState extends State<BookingsTab> {
           ),
           const SizedBox(width: 3),
           Text(
-            status,
+            phrase(label),
             style: TextStyle(
               fontFamily: 'Inter',
               fontSize: 11,

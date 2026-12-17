@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../widgets/app_toast.dart';
 import '../widgets/hijama_cupping_icon.dart';
+import '../localization/phrases.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/animations.dart';
 
@@ -60,9 +61,9 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
           ),
           centerTitle: true,
           title: Column(
-            children: const [
+            children: [
               Text(
-                'Session Detail & Log',
+                phrase('Session Detail & Log'),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 18,
@@ -72,7 +73,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               ),
               SizedBox(height: 2),
               Text(
-                'Wet Cupping • May 20, 2024',
+                '${phrase('Wet Cupping')} • ${MaterialLocalizations.of(context).formatMediumDate(DateTime(2024, 5, 20))}',
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 12,
@@ -234,8 +235,8 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                   ),
                 ),
                 const SizedBox(height: 2),
-                const Text(
-                  'Ruqyah & Hijama Specialist',
+                Text(
+                  phrase('Ruqyah & Hijama Specialist'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12,
@@ -264,7 +265,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                     ),
                     Flexible(
                       child: Text(
-                        '(126 sessions)',
+                        phrase('({n} sessions)', 126),
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 11.5,
@@ -313,11 +314,11 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'DATE',
+                  phrase('DATE'),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 10.5,
@@ -327,7 +328,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'May 20, 2024',
+                  MaterialLocalizations.of(context).formatMediumDate(DateTime(2024, 5, 20)),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 13.5,
@@ -350,11 +351,11 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'TIME',
+                  phrase('TIME'),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 10.5,
@@ -364,7 +365,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  '10:30 AM',
+                  MaterialLocalizations.of(context).formatTimeOfDay(const TimeOfDay(hour: 10, minute: 30)),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 13.5,
@@ -387,11 +388,11 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               color: AppColors.tintMint,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'STATUS',
+                  phrase('STATUS'),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 10.5,
@@ -401,7 +402,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Completed',
+                  phrase('Completed'),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 13.5,
@@ -441,12 +442,12 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
 
           const SizedBox(width: 14),
 
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'PROCEDURE TYPE',
+                  phrase('PROCEDURE TYPE'),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 11,
@@ -457,7 +458,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  'Wet Cupping (Hijama)',
+                  phrase('Wet Cupping (Hijama)'),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 16,
@@ -467,7 +468,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  'Detox & Relief Plan • 6 cups applied',
+                  phrase('Detox & Relief Plan • {n} cups applied', 6),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12.5,
@@ -497,7 +498,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
           Row(
             children: [
               Flexible(child: Text(
-                'Treated Points',
+                phrase('Treated Points'),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 16,
@@ -507,7 +508,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               )),
               Spacer(),
               Flexible(child: Text(
-                '6 Points',
+                phrase('{n} Points', 6),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 12.5,
@@ -520,13 +521,13 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
           const SizedBox(height: 10),
 
           // Legend
-          const Wrap(
+          Wrap(
             spacing: 14,
             runSpacing: 6,
             children: [
-              _DotLegend(color: Color(0xFF0B4632), label: 'Primary'),
-              _DotLegend(color: Color(0xFF2ECC71), label: 'Secondary'),
-              _DotLegend(color: Color(0xFFD49E35), label: 'Previous'),
+              _DotLegend(color: Color(0xFF0B4632), label: phrase('Primary')),
+              _DotLegend(color: Color(0xFF2ECC71), label: phrase('Secondary')),
+              _DotLegend(color: Color(0xFFD49E35), label: phrase('Previous')),
             ],
           ),
 
@@ -604,7 +605,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
 
           // Consent Signed Row
           Row(
-            children: const [
+            children: [
               Icon(
                 Icons.check_circle_rounded,
                 color: Color(0xFF0B4632),
@@ -612,7 +613,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               ),
               SizedBox(width: 8),
               Text(
-                'Consent',
+                phrase('Consent'),
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 13,
@@ -621,7 +622,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               ),
               Spacer(),
               Text(
-                'Signed',
+                phrase('Signed'),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
@@ -647,8 +648,8 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Blood Volume Record',
+          Text(
+            phrase('Blood Volume Record'),
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 16,
@@ -661,11 +662,11 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
 
           Row(
             children: [
-              _buildStatBox(label: 'VOLUME', value: '45 ml'),
+              _buildStatBox(label: phrase('VOLUME'), value: '45 ml'),
               const SizedBox(width: 10),
-              _buildStatBox(label: 'COLOR', value: 'Dark Red'),
+              _buildStatBox(label: phrase('COLOR'), value: phrase('Dark Red')),
               const SizedBox(width: 10),
-              _buildStatBox(label: 'CUPS', value: '6'),
+              _buildStatBox(label: phrase('CUPS'), value: '6'),
             ],
           ),
         ],
@@ -720,8 +721,8 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Supplies (Sterile & Single Use)',
+          Text(
+            phrase('Supplies (Sterile & Single Use)'),
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 16,
@@ -744,7 +745,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                   ),
                   const SizedBox(width: 10),
                   Flexible(child: Text(
-                    item,
+                    phrase(item),
                     style: const TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 13,
@@ -769,9 +770,9 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
+        children: [
           Text(
-            'Session Notes',
+            phrase('Session Notes'),
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 16,
@@ -781,7 +782,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
           ),
           SizedBox(height: 8),
           Text(
-            'Well tolerated. Moderate cups used on upper back and shoulders. Good response noted. Patient reported relief post-session.',
+            phrase('Well tolerated. Moderate cups used on upper back and shoulders. Good response noted. Patient reported relief post-session.'),
             style: TextStyle(
               fontFamily: 'Inter',
               fontSize: 13,
@@ -805,8 +806,8 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Before & After',
+          Text(
+            phrase('Before & After'),
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 16,
@@ -837,8 +838,8 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Before',
+                    Text(
+                      phrase('Before'),
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12,
@@ -869,8 +870,8 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'After',
+                    Text(
+                      phrase('After'),
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12,
@@ -895,7 +896,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  '2 photos attached to this session',
+                  phrase('{n} photos attached to this session', 2),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12,
@@ -924,7 +925,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
             children: [
               Flexible(
                 child: Text(
-                  'Clinical Report',
+                  phrase('Clinical Report'),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 16,
@@ -939,8 +940,8 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                   HapticFeedback.selectionClick();
                   AppToast.show(
                     context,
-                    title: 'Downloading Report',
-                    message: 'Clinical session report PDF is downloading.',
+                    title: phrase('Downloading Report'),
+                    message: phrase('Clinical session report PDF is downloading.'),
                     type: ToastType.info,
                   );
                 },
@@ -954,8 +955,8 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                     color: AppColors.tintMint,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Text(
-                    'Download PDF',
+                  child: Text(
+                    phrase('Download PDF'),
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 11.5,
@@ -974,7 +975,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
             children: [
               Flexible(
                 child: Text(
-                  'Aftercare Provided',
+                  phrase('Aftercare Provided'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12.5,
@@ -985,7 +986,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               Spacer(),
               Flexible(
                 child: Text(
-                  'Yes – Guidance shared',
+                  phrase('Yes – Guidance shared'),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 13,
@@ -1002,7 +1003,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
           Row(
             children: [
               Flexible(child: Text(
-                'Plan Type',
+                phrase('Plan Type'),
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 12.5,
@@ -1011,7 +1012,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               )),
               Spacer(),
               Flexible(child: Text(
-                'Detox & Relief',
+                phrase('Detox & Relief'),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
@@ -1026,9 +1027,9 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
           const SizedBox(height: 12),
 
           Row(
-            children: const [
+            children: [
               Text(
-                'Total Cost',
+                phrase('Total Cost'),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 15.5,
@@ -1064,8 +1065,8 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Amount (Optional)',
+          Text(
+            phrase('Amount (Optional)'),
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 13.5,
@@ -1119,8 +1120,8 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
         Expanded(
           child: _buildBentoCard(
             icon: Icons.description_outlined,
-            title: 'Aftercare Provided',
-            subtitle: 'Guidance shared',
+            title: phrase('Aftercare Provided'),
+            subtitle: phrase('Guidance shared'),
           ),
         ),
         const SizedBox(width: 12),
@@ -1128,8 +1129,8 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
         Expanded(
           child: _buildBentoCard(
             icon: Icons.camera_alt_outlined,
-            title: 'Photos',
-            subtitle: '2 photos',
+            title: phrase('Photos'),
+            subtitle: phrase('{n} photos', 2),
           ),
         ),
       ],
@@ -1213,12 +1214,12 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
 
           const SizedBox(width: 14),
 
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Scheduled Follow–up',
+                  phrase('Scheduled Follow–up'),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 15,
@@ -1228,7 +1229,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  'Check-in on May 22, 2024',
+                  phrase('Check-in on {n}', MaterialLocalizations.of(context).formatMediumDate(DateTime(2024, 5, 22))),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12.5,
@@ -1255,13 +1256,13 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
           width: 1.0,
         ),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(Icons.spa_outlined, color: Color(0xFFB8862B), size: 18),
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'For your safety, this app does not give instructions for invasive procedures.',
+              phrase('For your safety, this app does not give instructions for invasive procedures.'),
               style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 12,

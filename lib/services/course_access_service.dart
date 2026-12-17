@@ -88,6 +88,18 @@ class CourseAccessService {
     );
   }
 
+  /// Counts a quiz attempt as it starts, so leaving midway still uses it.
+  /// Writes nothing once [kQuizMaxAttempts] is reached.
+  Future<void> recordQuizAttempt(CourseModel c) async {
+    final uid = _requireUid();
+    final existing = await _current(c.courseId, uid) ?? _blank(uid);
+    if (existing.quizAttempts >= kQuizMaxAttempts) return;
+    await _store.save(
+      c.courseId,
+      _copy(existing, quizAttempts: existing.quizAttempts + 1),
+    );
+  }
+
   /// Records a quiz score. The best score is kept: a retake that does not
   /// beat the saved score writes nothing.
   Future<void> saveExamResult(CourseModel c, int percent) async {
@@ -129,6 +141,7 @@ class CourseAccessService {
     double? progressPercentage,
     List<String>? completedLessons,
     int? examScore,
+    int? quizAttempts,
     bool? paid,
     DateTime? purchasedAt,
     String? paymentRef,
@@ -138,6 +151,7 @@ class CourseAccessService {
       progressPercentage: progressPercentage ?? e.progressPercentage,
       completedLessons: completedLessons ?? e.completedLessons,
       examScore: examScore ?? e.examScore,
+      quizAttempts: quizAttempts ?? e.quizAttempts,
       certificateIssued: e.certificateIssued,
       certificatePdfUrl: e.certificatePdfUrl,
       paid: paid ?? e.paid,

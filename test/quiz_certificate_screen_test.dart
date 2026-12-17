@@ -201,6 +201,13 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
   await tester.pump(const Duration(milliseconds: 100));
 }
 
+/// Presses "Start quiz" when the quiz has not begun yet.
+Future<void> _start(WidgetTester tester) async {
+  if (find.textContaining('Question 1 of').evaluate().isNotEmpty) return;
+  await _tap(tester, find.text('Start quiz'));
+  await _settle(tester, 3);
+}
+
 /// Answers every question in order, choosing the right option for the
 /// first [correct] and the wrong one for the rest, then submits.
 Future<void> _answerAll(
@@ -209,6 +216,7 @@ Future<void> _answerAll(
   required int correct,
   bool submit = true,
 }) async {
+  await _start(tester);
   for (var i = 1; i <= total; i++) {
     await _reveal(tester, find.text('Question $i of $total'));
     expect(find.text('Question $i of $total'), findsOneWidget);
@@ -423,7 +431,7 @@ void main() {
 
     store.gate!.complete();
     await _settle(tester, 6);
-    expect(store.saveCount, 1);
+    expect(store.saveCount, 2);
     expect(store.data['c1/u1']!.examScore, 100);
     expect(find.text('CERTIFICATE OF COMPLETION'), findsOneWidget);
     await _dispose(tester);
@@ -431,12 +439,14 @@ void main() {
 
   testWidgets('a lower retake keeps the better saved score', (tester) async {
     // Lessons left, so the quiz stays on screen after the earlier pass.
-    store.data['c1/u1'] = _enrolled(completed: const ['l1'], score: 100);
+    store.data['c1/u1'] = _enrolled(completed: const ['l1'], score: 90);
     await _pump(tester, screen(_courseWith(questions: 10)));
 
     await _answerAll(tester, total: 10, correct: 8);
-    expect(store.data['c1/u1']!.examScore, 100);
-    expect(store.saveCount, 0);
+    expect(store.data['c1/u1']!.examScore, 90);
+    // Only the attempt was written.
+    expect(store.saveCount, 1);
+    expect(find.text('Your best score, 90%, is kept.'), findsOneWidget);
     await _dispose(tester);
   });
 
@@ -475,7 +485,7 @@ void main() {
     broken.broken = false;
     await _tap(tester, find.text('Retry'));
     await _settle(tester, 4);
-    expect(find.text('Question 1 of 2'), findsOneWidget);
+    expect(find.text('Start quiz'), findsOneWidget);
     await _dispose(tester);
   });
 
@@ -584,6 +594,128 @@ void main() {
       expect(tester.takeException(), isNull, reason: '$mode certificate');
       await _dispose(tester);
     }
+  });
+
+  group('two attempts', () {
+    testWidgets('a passing score can be improved once, then no more', (
+      tester,
+    ) async {
+      store.data['c1/u1'] = _enrolled();
+      await _pump(tester, screen(_courseWith(questions: 10)));
+      await _answerAll(tester, total: 10, correct: 7);
+      expect(store.data['c1/u1']!.quizAttempts, 1);
+
+      await _tap(tester, find.text('Improve your score'));
+      await _settle(tester, 3);
+      await _answerAll(tester, total: 10, correct: 9);
+
+      expect(store.data['c1/u1']!.examScore, 90);
+      expect(store.data['c1/u1']!.quizAttempts, 2);
+      expect(find.text('Improve your score'), findsNothing);
+      expect(find.text('Start quiz'), findsNothing);
+      await _dispose(tester);
+    });
+
+    testWidgets('leaving midway uses the attempt', (tester) async {
+      store.data['c1/u1'] = _enrolled();
+      for (var i = 0; i < kQuizMaxAttempts; i++) {
+        await _pump(tester, screen(_courseWith(questions: 2)));
+        await _start(tester);
+        await _dispose(tester);
+      }
+      await _pump(tester, screen(_courseWith(questions: 2)));
+      expect(store.data['c1/u1']!.quizAttempts, 2);
+      expect(find.text('Start quiz'), findsNothing);
+      expect(
+        find.text('You have used all your quiz attempts.'),
+        findsOneWidget,
+      );
+      await _dispose(tester);
+    });
+
+    testWidgets('a certificate holder with an attempt left may improve', (
+      tester,
+    ) async {
+      store.data['c1/u1'] = _enrolled(score: 80);
+      await _pump(tester, screen(_courseWith(questions: 2)));
+      expect(find.text('CERTIFICATE OF COMPLETION'), findsOneWidget);
+      await _answerAll(tester, total: 2, correct: 2);
+      expect(store.data['c1/u1']!.examScore, 100);
+      expect(find.text('Quiz score: 100%'), findsOneWidget);
+      await _dispose(tester);
+    });
+  });
+
+  group('question timer', () {
+    Future<void> wait(WidgetTester tester, int seconds) async {
+      await tester.pump(Duration(seconds: seconds));
+      await _settle(tester, 3);
+    }
+
+    testWidgets('no clock runs before Start quiz', (tester) async {
+      store.data['c1/u1'] = _enrolled();
+      await _pump(tester, screen(_courseWith(questions: 2)));
+      await wait(tester, 120);
+      expect(find.text('Start quiz'), findsOneWidget);
+      expect(find.textContaining('Question 1 of'), findsNothing);
+      expect(find.text('Not passed yet'), findsNothing);
+      await _dispose(tester);
+    });
+
+    testWidgets('counts down and moves on when time runs out', (tester) async {
+      store.data['c1/u1'] = _enrolled();
+      await _pump(tester, screen(_courseWith(questions: 2)));
+      await _start(tester);
+
+      await wait(tester, 10);
+      expect(find.text('Question 1 of 2'), findsOneWidget);
+      expect(find.text('20s left'), findsOneWidget);
+      await wait(tester, 20);
+      expect(find.text('Question 2 of 2'), findsOneWidget);
+      // The next question gets its own full time.
+      expect(find.text('30s left'), findsOneWidget);
+      await _dispose(tester);
+    });
+
+    testWidgets('the last question submits; unanswered counts as wrong and '
+        'a retake gets a fresh clock', (tester) async {
+      store.data['c1/u1'] = _enrolled();
+      await _pump(tester, screen(_courseWith(questions: 2)));
+      await _start(tester);
+
+      // A selected option counts even if Next is never pressed.
+      await _tap(tester, find.text('Q1 right'));
+      await wait(tester, 30);
+      await wait(tester, 30);
+      expect(find.text('1 of 2 correct'), findsOneWidget);
+      expect(find.text('Not passed yet'), findsOneWidget);
+      expect(store.data['c1/u1']!.examScore, isNull);
+
+      await wait(tester, 60);
+      await _tap(tester, find.text('Try the quiz again'));
+      await _settle(tester, 3);
+      expect(find.text('Question 1 of 2'), findsOneWidget);
+      expect(find.text('30s left'), findsOneWidget);
+      await _dispose(tester);
+    });
+
+    testWidgets('Next restarts the clock, and reduced motion does not '
+        'shorten it', (tester) async {
+      store.data['c1/u1'] = _enrolled();
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _pump(tester, screen(_courseWith(questions: 2)));
+      await _start(tester);
+      await wait(tester, 10);
+      expect(find.text('Question 1 of 2'), findsOneWidget);
+      await _tap(tester, find.text('Q1 right'));
+      await _tap(tester, find.text('Next question'));
+      expect(find.text('30s left'), findsOneWidget);
+      await _dispose(tester);
+    });
   });
 
   group('Learn side guard', () {

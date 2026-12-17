@@ -1,18 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/booking_service.dart';
 import '../theme/app_gradients.dart';
+import '../widgets/app_toast.dart';
 import 'booking_confirmation_screen.dart';
+import '../localization/phrases.dart';
 import '../theme/app_theme.dart';
 
 class BookAppointmentScreen extends StatefulWidget {
   final String therapistName;
   final int basePrice;
 
+  final String therapistId;
+
+  /// The therapist's specialty, used to preselect the service.
+  final String category;
+
   const BookAppointmentScreen({
     super.key,
     this.therapistName = 'Dr. Salma Rahman',
     this.basePrice = 1200,
+    this.therapistId = '',
+    this.category = '',
   });
 
   @override
@@ -20,11 +30,12 @@ class BookAppointmentScreen extends StatefulWidget {
 }
 
 class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
-  String _selectedService = 'Ruqyah Healing (In-person)';
+  late String _selectedService;
   String _consultationMode = 'In-person'; // 'In-person' or 'Video Call'
-  int _selectedDay = 20;
-  String _selectedSlot = '10:30 AM';
-  final String _selectedPatient = 'Aamina Begum';
+  late DateTime _selectedDay;
+  late DateTime _month;
+  String? _selectedSlot;
+  final _repository = const FirestoreBookingRepository();
   final TextEditingController _reasonController = TextEditingController();
 
   final List<String> _services = const [
@@ -42,6 +53,34 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
     '4:30 PM',
     '6:00 PM',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedService = _services.firstWhere(
+      (s) => widget.category.isNotEmpty && s.startsWith(widget.category),
+      orElse: () => _services.first,
+    );
+    // Today, unless every slot has already passed.
+    final now = DateTime.now();
+    var day = DateTime(now.year, now.month, now.day);
+    if (!_timeSlots.any((s) => _isFree(day, s))) {
+      day = DateTime(now.year, now.month, now.day + 1);
+    }
+    _month = DateTime(day.year, day.month);
+    _selectDay(day);
+  }
+
+  bool _isFree(DateTime day, String slot) =>
+      slotTime(day, slot).isAfter(DateTime.now());
+
+  void _selectDay(DateTime day) {
+    _selectedDay = day;
+    final slot = _selectedSlot;
+    if (slot == null || !_isFree(day, slot)) {
+      _selectedSlot = _timeSlots.where((s) => _isFree(day, s)).firstOrNull;
+    }
+  }
 
   @override
   void dispose() {
@@ -74,8 +113,8 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Select Therapy Service',
+              Text(
+                phrase('Select Therapy Service'),
                 style: TextStyle(
                   fontFamily: 'Cinzel',
                   fontSize: 18,
@@ -91,7 +130,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   title: Text(
-                    service,
+                    phrase(service),
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 15,
@@ -127,18 +166,44 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
   }
 
   void _handleContinue() {
+    final slot = _selectedSlot;
+    if (slot == null || !_isFree(_selectedDay, slot)) {
+      AppToast.show(
+        context,
+        title: phrase('Choose another time'),
+        message: phrase('That time has passed. Please pick a later one.'),
+        type: ToastType.info,
+      );
+      return;
+    }
     HapticFeedback.lightImpact();
+    final online =
+        _consultationMode == 'Video Call' ||
+        _selectedService.startsWith('Online');
+    var service = phrase(_selectedService);
+    if (online && _selectedService.contains('In-person')) {
+      service = service.replaceAll(RegExp(r'\s*\([^)]*\)$'), '');
+    }
     Navigator.of(context).push(
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
             BookingConfirmationScreen(
               doctorName: widget.therapistName,
-              serviceName: _selectedService,
-              date: 'Mon, May $_selectedDay, 2024',
-              time: '$_selectedSlot (45 min)',
-              location: 'Ruqyah Healing Clinic, Mirpur 10, Dhaka, Bangladesh',
+              serviceName: service,
+              date: MaterialLocalizations.of(
+                context,
+              ).formatFullDate(_selectedDay),
+              time: '${localTime(context, slot)} ${phrase('({n} min)', 45)}',
+              location: phrase(
+                online
+                    ? 'Online Session'
+                    : 'Ruqyah Healing Clinic, Mirpur 10, Dhaka, Bangladesh',
+              ),
               sessionFee: widget.basePrice,
               serviceCharge: 60,
+              therapistId: widget.therapistId,
+              therapyType: therapyTypeFor(_selectedService, online: online),
+              scheduledTime: slotTime(_selectedDay, slot),
             ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(
@@ -190,8 +255,8 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
             ),
           ),
           centerTitle: true,
-          title: const Text(
-            'Book Appointment',
+          title: Text(
+            phrase('Book Appointment'),
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 18,
@@ -216,7 +281,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
 
               const SizedBox(height: 20),
 
-              // 3. Calendar Card (May 2024)
+              // 3. Calendar Card
               _buildCalendarCard(),
 
               const SizedBox(height: 20),
@@ -287,8 +352,8 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Select Service',
+                      Text(
+                        phrase('Select Service'),
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 12,
@@ -298,7 +363,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        _selectedService,
+                        phrase(_selectedService),
                         style: const TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 15,
@@ -337,7 +402,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
         children: [
           Expanded(
             child: _buildSegmentOption(
-              label: 'In-person',
+              label: phrase('In-person'),
               icon: null,
               isSelected: _consultationMode == 'In-person',
               onTap: () {
@@ -348,7 +413,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
           ),
           Expanded(
             child: _buildSegmentOption(
-              label: 'Video Call',
+              label: phrase('Video Call'),
               icon: Icons.desktop_windows_outlined,
               isSelected: _consultationMode == 'Video Call',
               onTap: () {
@@ -407,7 +472,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
     );
   }
 
-  // 3. Calendar Card (May 2024)
+  // 3. Calendar Card
   Widget _buildCalendarCard() {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -420,8 +485,9 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
           // Month Navigation Header
           Row(
             children: [
-              const Text(
-                'May 2024',
+              Expanded(
+                child: Text(
+                MaterialLocalizations.of(context).formatMonthYear(_month),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 16.5,
@@ -429,19 +495,15 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                   color: AppColors.lightTextPrimary,
                 ),
               ),
-              const Spacer(),
+              ),
               _buildCalendarNavArrow(
                 icon: Icons.chevron_left_rounded,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                },
+                onTap: () => _moveMonth(-1),
               ),
               const SizedBox(width: 8),
               _buildCalendarNavArrow(
                 icon: Icons.chevron_right_rounded,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                },
+                onTap: () => _moveMonth(1),
               ),
             ],
           ),
@@ -451,11 +513,11 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
           // Days of Week Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: const [
+            children: [
               SizedBox(
                 width: 32,
                 child: Text(
-                  'SUN',
+                  phrase('SUN'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -468,7 +530,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               SizedBox(
                 width: 32,
                 child: Text(
-                  'MON',
+                  phrase('MON'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -481,7 +543,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               SizedBox(
                 width: 32,
                 child: Text(
-                  'TUE',
+                  phrase('TUE'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -494,7 +556,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               SizedBox(
                 width: 32,
                 child: Text(
-                  'WED',
+                  phrase('WED'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -507,7 +569,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               SizedBox(
                 width: 32,
                 child: Text(
-                  'THU',
+                  phrase('THU'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -520,7 +582,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               SizedBox(
                 width: 32,
                 child: Text(
-                  'FRI',
+                  phrase('FRI'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -533,7 +595,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               SizedBox(
                 width: 32,
                 child: Text(
-                  'SAT',
+                  phrase('SAT'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -574,103 +636,48 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
     );
   }
 
-  Widget _buildCalendarGrid() {
-    // 35 Calendar Cells for May 2024
-    // Row 1: 28, 29, 30 (prev month disabled), 1, 2, 3, 4
-    // Row 2: 5, 6, 7, 8, 9, 10, 11
-    // Row 3: 12, 13, 14, 15, 16, 17, 18
-    // Row 4: 19 (today outline), 20 (selected active), 21, 22, 23, 24, 25
-    // Row 5: 26, 27, 28, 29, 30, 31, 1 (next month disabled)
+  /// Never back past the current month.
+  void _moveMonth(int by) {
+    final month = DateTime(_month.year, _month.month + by);
+    final now = DateTime.now();
+    if (month.isBefore(DateTime(now.year, now.month))) return;
+    HapticFeedback.selectionClick();
+    setState(() => _month = month);
+  }
 
-    final List<int?> daysGrid = [
-      null,
-      null,
-      null,
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      15,
-      16,
-      17,
-      18,
-      19,
-      20,
-      21,
-      22,
-      23,
-      24,
-      25,
-      26,
-      27,
-      28,
-      29,
-      30,
-      31,
-      -1,
-    ];
+  Widget _buildCalendarGrid() {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    // Weeks start on Sunday.
+    final leading = _month.weekday % 7;
+    final days = DateTime(_month.year, _month.month + 1, 0).day;
 
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: 35,
+      padding: EdgeInsets.zero,
+      itemCount: ((leading + days) / 7).ceil() * 7,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7,
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
       ),
       itemBuilder: (context, index) {
-        final dayNum = daysGrid[index];
+        final dayNum = index - leading + 1;
+        if (dayNum < 1 || dayNum > days) return const SizedBox.shrink();
 
-        if (dayNum == null) {
-          // Disabled previous month day (28, 29, 30)
-          final prevDay = 27 + (index + 1);
-          return Center(
-            child: Text(
-              '$prevDay',
-              style: const TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14,
-                color: AppColors.lightCardBorderStrong,
-              ),
-            ),
-          );
-        }
-
-        if (dayNum == -1) {
-          // Disabled next month day (1)
-          return const Center(
-            child: Text(
-              '1',
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14,
-                color: AppColors.lightCardBorderStrong,
-              ),
-            ),
-          );
-        }
-
-        final isToday = dayNum == 19;
-        final isSelected = dayNum == _selectedDay;
+        final date = DateTime(_month.year, _month.month, dayNum);
+        final isPast = date.isBefore(today);
+        final isToday = date == today;
+        final isSelected = date == _selectedDay;
 
         return GestureDetector(
-          onTap: () {
-            HapticFeedback.selectionClick();
-            setState(() {
-              _selectedDay = dayNum;
-            });
-          },
+          onTap: isPast
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _selectDay(date));
+                },
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -697,7 +704,11 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                   fontWeight: isSelected || isToday
                       ? FontWeight.w700
                       : FontWeight.w500,
-                  color: isSelected ? Colors.white : AppColors.lightTextPrimary,
+                  color: isSelected
+                      ? Colors.white
+                      : isPast
+                      ? AppColors.lightCardBorderStrong
+                      : AppColors.lightTextPrimary,
                 ),
               ),
             ),
@@ -713,7 +724,11 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Available on Mon, May $_selectedDay',
+          phrase(
+            'Available on {n}',
+            MaterialLocalizations.of(context)
+                .formatMediumDate(_selectedDay),
+          ),
           style: const TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 15.5,
@@ -738,14 +753,15 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
           itemBuilder: (context, index) {
             final slot = _timeSlots[index];
             final isSelected = slot == _selectedSlot;
+            final isFree = _isFree(_selectedDay, slot);
 
             return InkWell(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                setState(() {
-                  _selectedSlot = slot;
-                });
-              },
+              onTap: !isFree
+                  ? null
+                  : () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedSlot = slot);
+                    },
               borderRadius: BorderRadius.circular(14),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
@@ -771,7 +787,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                 ),
                 child: Center(
                   child: Text(
-                    slot,
+                    localTime(context, slot),
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 13,
@@ -780,7 +796,9 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                           : FontWeight.w600,
                       color: isSelected
                           ? Colors.white
-                          : AppColors.lightTextSecondary,
+                          : isFree
+                          ? AppColors.lightTextSecondary
+                          : AppColors.lightCardBorderStrong,
                     ),
                   ),
                 ),
@@ -790,6 +808,11 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
         ),
       ],
     );
+  }
+
+  String get _patientName {
+    final name = _repository.user?.name ?? '';
+    return name.isEmpty ? phrase('You') : name;
   }
 
   // 5. Pricing & Patient Profile Summary Card
@@ -805,8 +828,8 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
           // Session Fee Row
           Row(
             children: [
-              const Text(
-                'Session Fee',
+              Text(
+                phrase('Session Fee'),
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 13.5,
@@ -830,9 +853,9 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
 
           // Duration Row
           Row(
-            children: const [
+            children: [
               Text(
-                'Duration',
+                phrase('Duration'),
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 13.5,
@@ -841,7 +864,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               ),
               Spacer(),
               Text(
-                '45 minutes',
+                phrase('{n} minutes', 45),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 14.5,
@@ -861,7 +884,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
             children: [
               Flexible(
                 child: Text(
-                  'Patient Profile',
+                  phrase('Patient Profile'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 13.5,
@@ -877,7 +900,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                 child: Row(
                   children: [
                     Text(
-                      _selectedPatient,
+                      _patientName,
                       style: const TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 14.5,
@@ -906,8 +929,8 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Reason for Visit',
+        Text(
+          phrase('Reason for Visit'),
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 15.5,
@@ -932,7 +955,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               color: AppColors.lightTextPrimary,
             ),
             decoration: InputDecoration(
-              hintText: 'e.g., Anxiety, Jinn, Evil Eye',
+              hintText: phrase('e.g., Anxiety, Jinn, Evil Eye'),
               hintStyle: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 14,
@@ -969,9 +992,9 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
           onTap: _handleContinue,
           borderRadius: BorderRadius.circular(18),
           splashColor: Colors.white.withValues(alpha: 0.15),
-          child: const Center(
+          child: Center(
             child: Text(
-              'Continue',
+              phrase('Continue'),
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 16.5,

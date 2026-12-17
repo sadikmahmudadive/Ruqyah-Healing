@@ -17,6 +17,7 @@ import 'package:ruqyahhealing/screens/emergency_ruqyah_screen.dart';
 import 'package:ruqyahhealing/screens/guidance_results_screen.dart';
 import 'package:ruqyahhealing/screens/health_profile_detail_screen.dart';
 import 'package:ruqyahhealing/screens/hijama_hub_screen.dart';
+import 'package:ruqyahhealing/screens/hijama_types_screen.dart';
 import 'package:ruqyahhealing/screens/hijama_session_detail_screen.dart';
 import 'package:ruqyahhealing/screens/course_detail_screen.dart';
 import 'package:ruqyahhealing/screens/learn/learn_lesson_screen.dart';
@@ -86,6 +87,7 @@ final Map<String, Widget Function()> _screens = {
   'GuidanceResults': () => const GuidanceResultsScreen(),
   'HealthProfileDetail': () => const HealthProfileDetailScreen(),
   'HijamaHub': () => const HijamaHubScreen(),
+  'HijamaTypes': () => const HijamaTypesScreen(),
   'HijamaSessionDetail': () => const HijamaSessionDetailScreen(),
   'MedicineHub': () => const MedicineHubScreen(),
   'NotificationSettings': () => const NotificationSettingsScreen(),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'adhkar_reminder_service.dart';
 import 'appointment_reminder_service.dart';
 import 'notification_inbox.dart';
 import 'notification_prefs.dart';
@@ -58,6 +59,7 @@ class NotificationCenter {
         _again = false;
         await PrayerNotificationService.schedulePrayerNotifications();
         await AppointmentReminderService.resync();
+        await AdhkarReminderService.sync();
       } while (_again);
     } catch (e) {
       debugPrint('NotificationCenter.resync error: $e');

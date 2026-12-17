@@ -30,6 +30,8 @@ class FakeVideoPlayer extends VideoPlayerPlatform {
   int playCalls = 0;
   int pauseCalls = 0;
   final seeks = <Duration>[];
+  double volume = 1;
+  double speed = 1;
   final createdUrls = <String>[];
   final disposedIds = <int>[];
 
@@ -117,10 +119,14 @@ class FakeVideoPlayer extends VideoPlayerPlatform {
   Future<void> setLooping(int playerId, bool looping) async {}
 
   @override
-  Future<void> setVolume(int playerId, double volume) async {}
+  Future<void> setVolume(int playerId, double volume) async {
+    this.volume = volume;
+  }
 
   @override
-  Future<void> setPlaybackSpeed(int playerId, double speed) async {}
+  Future<void> setPlaybackSpeed(int playerId, double speed) async {
+    this.speed = speed;
+  }
 
   @override
   Future<void> setMixWithOthers(bool mixWithOthers) async {}

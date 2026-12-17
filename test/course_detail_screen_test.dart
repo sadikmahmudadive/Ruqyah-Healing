@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruqyahhealing/models/course_model.dart';
+import 'package:ruqyahhealing/models/learn_lesson_model.dart';
+import 'package:ruqyahhealing/screens/learn/learn_lesson_screen.dart';
+import 'package:ruqyahhealing/services/learn_progress_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ruqyahhealing/screens/course_detail_screen.dart';
 import 'package:ruqyahhealing/screens/learn/course_player_screen.dart';
 import 'package:ruqyahhealing/screens/quiz_certificate_screen.dart';
@@ -465,6 +469,73 @@ void main() {
     });
   });
 
+  group('full screen video', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    testWidgets('survives the phone turning to landscape on every screen', (
+      tester,
+    ) async {
+      store.data['c1/u1'] = _paid;
+      const lesson = LearnLesson(
+        id: 'v1',
+        title: 'A free video',
+        categoryId: 'quran',
+        kind: LearnLessonKind.video,
+        videoUrl: 'https://example.com/v1.mp4',
+        durationMinutes: 5,
+        order: 1,
+      );
+      final screens = <Widget>[
+        CoursePlayerScreen(
+          course: _course,
+          lesson: _course.allLessons.first,
+          access: access,
+        ),
+        detail(_course, autoPreview: true),
+        LearnLessonScreen(
+          lesson: lesson,
+          siblings: const [lesson],
+          progress: LearnProgressService(),
+        ),
+      ];
+      for (final screen in screens) {
+        final reason = '${screen.runtimeType}';
+        // Only someone who has not bought the course sees the preview.
+        if (screen is CourseDetailScreen) store.data.clear();
+        await _pump(tester, screen, width: 400, height: 900);
+        await tester.tap(find.byTooltip('Full screen'));
+        await _settle(tester, 3);
+
+        tester.view.physicalSize = const Size(900, 400);
+        await _settle(tester, 4);
+        expect(tester.takeException(), isNull, reason: reason);
+        expect(
+          tester.getSize(find.byKey(const ValueKey('video_surface'))),
+          const Size(900, 400),
+          reason: reason,
+        );
+
+        // Controls hide while a video plays; a tap brings them back.
+        final shown = tester.widget<AnimatedOpacity>(
+          find.ancestor(
+            of: find.byTooltip('Exit full screen'),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        );
+        if (shown.opacity == 0) {
+          await tester.tapAt(const Offset(100, 100));
+          await _settle(tester, 4);
+        }
+        await tester.tap(find.byTooltip('Exit full screen'));
+        tester.view.physicalSize = const Size(400, 900);
+        await _settle(tester, 4);
+        expect(tester.takeException(), isNull, reason: reason);
+        expect(find.byTooltip('Full screen'), findsOneWidget, reason: reason);
+        await _dispose(tester);
+      }
+    });
+  });
+
   group('CoursePlayerScreen', () {
     Widget playerFor(Lesson lesson, {CourseModel course = _course}) =>
         CoursePlayerScreen(course: course, lesson: lesson, access: access);
@@ -493,6 +564,28 @@ void main() {
       expect(store.data['c1/u1']!.completedLessons, ['l1', 'l2']);
       await tester.ensureVisible(find.text('Take the quiz'));
       expect(find.text('Take the quiz'), findsOneWidget);
+
+      await _dispose(tester);
+    });
+
+    testWidgets('a passed quiz offers the certificate instead', (tester) async {
+      store.data['c1/u1'] = const CourseEnrollment(
+        userId: 'u1',
+        progressPercentage: 100,
+        completedLessons: ['l1', 'l2'],
+        examScore: 100,
+        paid: true,
+      );
+      await _pump(tester, playerFor(l2));
+
+      final download = find.text('Download certificate');
+      await tester.ensureVisible(download);
+      expect(download, findsOneWidget);
+      expect(find.text('Take the quiz', skipOffstage: false), findsNothing);
+
+      await tester.tap(download);
+      await _settle(tester, 6);
+      expect(find.byType(QuizCertificateScreen), findsOneWidget);
 
       await _dispose(tester);
     });

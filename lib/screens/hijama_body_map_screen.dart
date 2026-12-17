@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../localization/phrases.dart';
 import '../theme/app_theme.dart';
 
 class HijamaPoint {
@@ -141,8 +142,8 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Select Body Area',
+              Text(
+                phrase('Select Body Area'),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 17,
@@ -155,7 +156,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                 final isSelected = area == _selectedBodyArea;
                 return ListTile(
                   title: Text(
-                    area,
+                    phrase(area),
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 15,
@@ -211,8 +212,8 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Select Health Concern',
+              Text(
+                phrase('Select Health Concern'),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 17,
@@ -225,7 +226,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                 final isSelected = cond == _selectedCondition;
                 return ListTile(
                   title: Text(
-                    cond,
+                    phrase(cond),
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 15,
@@ -317,8 +318,8 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
             ),
           ),
           centerTitle: true,
-          title: const Text(
-            'Hijama Body Map',
+          title: Text(
+            phrase('Hijama Body Map'),
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 18,
@@ -403,7 +404,10 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
 
   // 1. Sub-Header Filter Segment Controls
   Widget _buildSegmentControlsRow() {
-    return Row(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 8,
+      runSpacing: 8,
       children: [
         // Mode Segment (General / Personal)
         Container(
@@ -413,9 +417,10 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               _buildSegmentPill(
-                label: 'General',
+                label: phrase('General'),
                 isSelected: _mode == 'General',
                 onTap: () {
                   HapticFeedback.selectionClick();
@@ -423,7 +428,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                 },
               ),
               _buildSegmentPill(
-                label: 'Personal',
+                label: phrase('Personal'),
                 isSelected: _mode == 'Personal',
                 onTap: () {
                   HapticFeedback.selectionClick();
@@ -434,8 +439,6 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
           ),
         ),
 
-        const Spacer(),
-
         // View Angle Segment (Front / Back)
         Container(
           padding: const EdgeInsets.all(3),
@@ -444,6 +447,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               _buildSegmentPill(
                 label: 'Front',
@@ -483,7 +487,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
           borderRadius: BorderRadius.circular(11),
         ),
         child: Text(
-          label,
+          phrase(label),
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 12.5,
@@ -628,7 +632,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                     ),
                   ],
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.fullscreen_rounded,
@@ -637,7 +641,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                     ),
                     SizedBox(width: 4),
                     Text(
-                      '3D View',
+                      phrase('3D View'),
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 11.5,
@@ -674,15 +678,15 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
-                children: const [
-                  _LegendItem(color: Color(0xFF0B4632), label: 'Active Point'),
+                children: [
+                  _LegendItem(color: Color(0xFF0B4632), label: phrase('Active Point')),
                   SizedBox(height: 4),
                   _LegendItem(
                     color: Color(0xFFD49E35),
-                    label: 'Previously Treated',
+                    label: phrase('Previously Treated'),
                   ),
                   SizedBox(height: 4),
-                  _LegendItem(color: Color(0xFF2ECC71), label: 'Secondary'),
+                  _LegendItem(color: Color(0xFF2ECC71), label: phrase('Secondary')),
                 ],
               ),
             ),
@@ -752,16 +756,16 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
       children: [
         Expanded(
           child: _buildPickerCard(
-            label: 'Body Area',
-            value: _selectedBodyArea,
+            label: phrase('Body Area'),
+            value: phrase(_selectedBodyArea),
             onTap: _showBodyAreaPicker,
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: _buildPickerCard(
-            label: 'Condition',
-            value: _selectedCondition,
+            label: phrase('Condition'),
+            value: phrase(_selectedCondition),
             onTap: _showConditionPicker,
           ),
         ),
@@ -826,8 +830,8 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Condition-Based Recommendations',
+        Text(
+          phrase('Condition-Based Recommendations'),
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 15.5,
@@ -836,7 +840,8 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
           ),
         ),
         const SizedBox(height: 10),
-        Row(
+        Wrap(
+          runSpacing: 8,
           children: _recommendations.map((rec) {
             final isSelected = rec == _activeRecommendation;
             return Container(
@@ -864,7 +869,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                     ),
                   ),
                   child: Text(
-                    rec,
+                    phrase(rec),
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 12.5,
@@ -945,8 +950,8 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
           const SizedBox(height: 14),
 
           // LOCATION Section
-          const Text(
-            'LOCATION',
+          Text(
+            phrase('LOCATION'),
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 11,
@@ -957,7 +962,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            pt.location,
+            phrase(pt.location),
             style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 12.5,
@@ -969,8 +974,8 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
           const SizedBox(height: 12),
 
           // PURPOSE Section
-          const Text(
-            'PURPOSE',
+          Text(
+            phrase('PURPOSE'),
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 11,
@@ -981,7 +986,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            pt.purpose,
+            phrase(pt.purpose),
             style: const TextStyle(
               fontFamily: 'Inter',
               fontSize: 12.5,
@@ -997,8 +1002,8 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
           // EVIDENCE Section
           Row(
             children: [
-              const Text(
-                'EVIDENCE',
+              Text(
+                phrase('EVIDENCE'),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 11,
@@ -1010,7 +1015,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  pt.evidence,
+                  phrase(pt.evidence),
                   style: const TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 12,
@@ -1061,9 +1066,9 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
             ),
           ),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Text(
-              'Professional-Only: App does not provide instructions for invasive procedures. Clinical use only - consult a qualified therapist.',
+              phrase('Professional-Only: App does not provide instructions for invasive procedures. Clinical use only - consult a qualified therapist.'),
               style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 11.5,
@@ -1401,8 +1406,8 @@ class _FullScreen3DAnatomyViewerState
           icon: const Icon(Icons.close_rounded, color: Colors.white, size: 24),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          '3D Interactive Body Model',
+        title: Text(
+          phrase('3D Interactive Body Model'),
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 18,
@@ -1434,7 +1439,7 @@ class _FullScreen3DAnatomyViewerState
                 color: Colors.white.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
@@ -1444,7 +1449,7 @@ class _FullScreen3DAnatomyViewerState
                   ),
                   SizedBox(width: 6),
                   Text(
-                    'Drag horizontally to rotate 360° model',
+                    phrase('Drag horizontally to rotate 360° model'),
                     style: TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 12,
@@ -1563,7 +1568,7 @@ class _FullScreen3DAnatomyViewerState
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          _selectedPoint.status,
+                          phrase(_selectedPoint.status),
                           style: const TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 11,
@@ -1576,7 +1581,7 @@ class _FullScreen3DAnatomyViewerState
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    _selectedPoint.purpose,
+                    phrase(_selectedPoint.purpose),
                     style: const TextStyle(
                       fontFamily: 'Inter',
                       fontSize: 13,
@@ -1612,7 +1617,7 @@ class _FullScreen3DAnatomyViewerState
           ),
         ),
         child: Text(
-          label,
+          phrase(label),
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 13,

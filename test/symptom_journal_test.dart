@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ruqyahhealing/data/symptom_questions.dart';
 import 'package:ruqyahhealing/screens/patient_journals_screen.dart';
 import 'package:ruqyahhealing/screens/symptom_journal_screen.dart';
 import 'package:ruqyahhealing/services/symptom_journal.dart';
@@ -104,6 +105,84 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(repo.log.last, 'delete p1 e1');
+  });
+
+  testWidgets('tapped answers are scored and stored', (tester) async {
+    final repo = FakeJournal(patient);
+    await show(tester, SymptomJournalScreen(repository: repo));
+    await tester.tap(find.text('Take a pre-assessment'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Health check'));
+    await tester.pumpAndSettle();
+
+    Future<void> tap(String label) async {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    await tap('No');
+    await tap('Back'); // change the first answer
+    final check = kAssessments.first;
+    final answers = [
+      for (var i = 0; i < check.questions.length; i++) i < 4 ? 'Yes' : 'No',
+    ];
+    answers[5] = 'Sometimes'; // feeling low: must bring up urgent advice
+    for (final answer in answers) {
+      await tap(answer);
+    }
+
+    expect(repo.log, ['add p1 "${assessmentRecord(check, answers)}" by p1']);
+    expect(find.text('Sleep: High signs (8/8)'), findsOneWidget);
+    expect(find.text('Mood and worry: Low signs (1/8)'), findsOneWidget);
+    expect(find.textContaining('might harm yourself'), findsOneWidget);
+  });
+
+  test('levels follow the share of points', () {
+    String level(int score) => AreaScore('x', score, 8).level;
+    expect([0, 2, 3, 5, 6, 8].map(level), [
+      'None',
+      'Low',
+      'Moderate',
+      'Moderate',
+      'High',
+      'High',
+    ]);
+  });
+
+  test('every full record fits in one journal entry', () {
+    for (final check in kAssessments) {
+      final record = assessmentRecord(
+        check,
+        List.filled(check.questions.length, 'Sometimes'),
+      );
+      expect(record.length, lessThanOrEqualTo(kJournalMaxLength));
+    }
+  });
+
+  testWidgets('answers stay hidden until asked for', (tester) async {
+    final record = assessmentRecord(
+      kAssessments.first,
+      List.filled(kAssessments.first.questions.length, 'No'),
+    );
+    final saved = JournalEntry(
+      id: 'e2',
+      text: record,
+      authorName: 'Amina',
+      authorRole: 'patient',
+      createdAt: DateTime.utc(2026, 12, 1),
+      updatedAt: DateTime.utc(2026, 12, 1),
+      updatedByName: 'Amina',
+    );
+    await show(
+      tester,
+      SymptomJournalScreen(repository: FakeJournal(patient, [saved])),
+    );
+    final answer = find.textContaining('• ', findRichText: true);
+    expect(answer, findsNothing);
+    await tester.tap(find.text('Show answers'));
+    await tester.pumpAndSettle();
+    expect(answer, findsOneWidget);
+    expect(find.text('Hide answers'), findsOneWidget);
   });
 
   testWidgets('sharing needs confirmation', (tester) async {

@@ -12,9 +12,17 @@ import '../widgets/animations/animations.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/modern_card.dart';
 
+/// How long the learner has to answer each quiz question.
+const int kQuizSecondsPerQuestion = 30;
+
 /// The quiz and certificate of one paid course.
 ///
-/// Runs the course's own [Quiz] questions one at a time. A score of at least
+/// Runs the course's own [Quiz] questions one at a time, each against a
+/// [kQuizSecondsPerQuestion] clock. When it runs out the quiz moves on (the
+/// last question submits), and an unanswered question counts as wrong.
+/// Opening this screen starts no clock: an attempt begins on "Start quiz" or
+/// on the result card's retake. A learner gets [kQuizMaxAttempts] attempts,
+/// each counted as it starts, and the best score is kept. A score of at least
 /// [kQuizPassPercent] is saved with [CourseAccessService.saveExamResult]; the
 /// certificate card, preview and download appear only when
 /// [CourseAccessService.certificateEligible] holds. Otherwise a locked state
@@ -50,7 +58,8 @@ class _Attempt {
   bool get passed => percent >= kQuizPassPercent;
 }
 
-class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
+class _QuizCertificateScreenState extends State<QuizCertificateScreen>
+    with SingleTickerProviderStateMixin {
   late final CourseAccessService _access =
       widget.access ?? CourseAccessService.instance;
 
@@ -61,6 +70,22 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
   _Load _load = _Load.loading;
   CourseEnrollment? _enrollment;
 
+  /// Runs from 0 to 1 over one question's time. Preserved, because the
+  /// system's reduce-motion setting would otherwise cut it to a fraction.
+  late final AnimationController _clock = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: kQuizSecondsPerQuestion),
+    animationBehavior: AnimationBehavior.preserve,
+  );
+
+  /// Index of the question [_clock] is timing, or null when it is stopped.
+  int? _timedIndex;
+
+  /// Whether an attempt is in progress.
+  bool _taking = false;
+
+  /// Attempts started here, so the UI does not wait on the stream.
+  int _usedHere = 0;
   int _index = 0;
   late List<int?> _answers = List<int?>.filled(_questions.length, null);
   _Attempt? _result;
@@ -75,6 +100,9 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
   @override
   void initState() {
     super.initState();
+    _clock.addStatusListener((status) {
+      if (status == AnimationStatus.completed) _timeUp();
+    });
     _subscribe();
   }
 
@@ -82,6 +110,7 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
   void dispose() {
     _sub?.cancel();
     _sub = null;
+    _clock.dispose();
     super.dispose();
   }
 
@@ -100,11 +129,13 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
                 _enrollment = e;
                 _load = _Load.ready;
               });
+              _syncClock();
             },
             onError: (Object e) {
               debugPrint('QuizCertificateScreen enrollment failed: $e');
               if (!mounted) return;
               setState(() => _load = _Load.failed);
+              _syncClock();
             },
             onDone: () {
               // A stream that ends without a value means "not enrolled".
@@ -121,6 +152,7 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
   void _retryLoad() {
     HapticFeedback.lightImpact();
     setState(_subscribe);
+    _syncClock();
   }
 
   /// The stored enrollment with any score saved here folded in.
@@ -134,6 +166,7 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
       progressPercentage: e.progressPercentage,
       completedLessons: e.completedLessons,
       examScore: saved,
+      quizAttempts: e.quizAttempts,
       certificateIssued: e.certificateIssued,
       certificatePdfUrl: e.certificatePdfUrl,
       paid: e.paid,
@@ -148,17 +181,94 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
     setState(() => _answers[_index] = option);
   }
 
+  /// Whether this learner may take the quiz right now.
+  bool get _quizOpen =>
+      _load == _Load.ready &&
+      _questions.isNotEmpty &&
+      _access.isSignedIn &&
+      CourseAccessService.isUnlocked(_merged);
+
+  int get _attemptsLeft {
+    final stored = _enrollment?.quizAttempts ?? 0;
+    final used = stored > _usedHere ? stored : _usedHere;
+    return used >= kQuizMaxAttempts ? 0 : kQuizMaxAttempts - used;
+  }
+
+  /// The best score this screen knows of, saved or only attempted here.
+  int? get _bestScore {
+    final saved = _merged?.examScore;
+    final session = _bestAttempt;
+    if (saved == null) return session;
+    if (session == null) return saved;
+    return saved > session ? saved : session;
+  }
+
+  /// Starts a full clock for a newly shown question and stops it when no
+  /// question is on screen. Called after every change that could do either.
+  void _syncClock() {
+    if (!_quizOpen || !_taking) {
+      _clock.stop();
+      _timedIndex = null;
+    } else if (_timedIndex != _index) {
+      _timedIndex = _index;
+      _clock.forward(from: 0);
+    }
+  }
+
+  /// Begins an attempt, first or second, and counts it.
+  void _start() {
+    // Hidden while a score is saving; also guards a double tap.
+    if (_taking || _saving || _attemptsLeft == 0) return;
+    HapticFeedback.lightImpact();
+    final used = kQuizMaxAttempts - _attemptsLeft;
+    setState(() {
+      _usedHere = used + 1;
+      _taking = true;
+      _result = null;
+      _index = 0;
+      _answers = List<int?>.filled(_questions.length, null);
+    });
+    _syncClock();
+    _recordAttempt();
+  }
+
+  /// Not awaited by [_start]: offline, a write only completes once the server
+  /// has it, and the quiz must not wait for that.
+  Future<void> _recordAttempt() async {
+    try {
+      await _access.recordQuizAttempt(widget.course);
+    } catch (e) {
+      debugPrint('QuizCertificateScreen could not record the attempt: $e');
+    }
+  }
+
+  void _timeUp() {
+    if (!mounted || _timedIndex == null) return;
+    if (_index + 1 < _questions.length) {
+      setState(() => _index++);
+      _syncClock();
+    } else {
+      _finish();
+    }
+  }
+
   void _next() {
     if (_answers[_index] == null || _index + 1 >= _questions.length) return;
     HapticFeedback.lightImpact();
     setState(() => _index++);
+    _syncClock();
   }
 
   void _submit() {
-    // Guards a double tap: the second tap lands before the rebuild.
-    if (_result != null || _saving) return;
-    if (_answers.any((a) => a == null)) return;
+    if (_answers[_index] == null) return;
     HapticFeedback.lightImpact();
+    _finish();
+  }
+
+  /// Scores the attempt. Questions that timed out unanswered count as wrong.
+  void _finish() {
+    // Guards a double tap: the second tap lands before the rebuild.
+    if (!_taking) return;
     var correct = 0;
     for (var i = 0; i < _questions.length; i++) {
       if (_answers[i] == _questions[i].correctIndex) correct++;
@@ -166,11 +276,13 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
     final attempt = _Attempt(correct, _questions.length);
     final best = _bestAttempt;
     setState(() {
+      _taking = false;
       _result = attempt;
       _bestAttempt = best == null || attempt.percent > best
           ? attempt.percent
           : best;
     });
+    _syncClock();
     if (attempt.passed) _save(attempt.percent);
   }
 
@@ -197,15 +309,6 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
       _saving = false;
       if (mounted) setState(() {});
     }
-  }
-
-  void _retake() {
-    HapticFeedback.lightImpact();
-    setState(() {
-      _result = null;
-      _index = 0;
-      _answers = List<int?>.filled(_questions.length, null);
-    });
   }
 
   void _download() {
@@ -272,13 +375,45 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
       const SizedBox(height: 16),
     ];
 
-    if (eligible) {
+    final left = _attemptsLeft;
+    final best = _bestScore;
+    // Nothing is left to improve on a full score.
+    final canStart = canQuiz && left > 0 && (best ?? 0) < 100;
+    final resultCard = result == null
+        ? null
+        : _ResultCard(
+            result: result,
+            best: best ?? result.percent,
+            attemptsLeft: left,
+            saving: _saving,
+            onRetake: canStart && !_saving ? _start : null,
+            onRetrySave: result.passed && !_saving && _savedHere == null
+                ? () => _save(result.percent)
+                : null,
+          );
+    final startCard = _StartCard(attemptsLeft: left, onStart: _start);
+
+    if (_taking && canQuiz) {
+      // The attempt has the screen to itself, above any locked reasons.
+      final card = FadeSlideIn(
+        key: ValueKey('quiz_question_$_index'),
+        child: _QuestionCard(
+          question: _questions[_index],
+          number: _index + 1,
+          total: _questions.length,
+          selected: _answers[_index],
+          saving: _saving,
+          clock: _clock,
+          onChoose: _choose,
+          onNext: _index + 1 < _questions.length ? _next : null,
+          onSubmit: _index + 1 == _questions.length ? _submit : null,
+        ),
+      );
+      children.add(card);
+    } else if (eligible) {
       final score = enrollment?.examScore ?? 0;
       children.addAll([
-        if (result != null) ...[
-          _ResultCard(result: result, saving: _saving, onRetake: null),
-          const SizedBox(height: 20),
-        ],
+        if (resultCard != null) ...[resultCard, const SizedBox(height: 20)],
         FadeSlideIn(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -292,6 +427,10 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
             ],
           ),
         ),
+        if (resultCard == null && canStart) ...[
+          const SizedBox(height: 20),
+          startCard,
+        ],
       ]);
     } else {
       children.add(
@@ -301,33 +440,12 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen> {
       );
       if (canQuiz) {
         children.add(const SizedBox(height: 20));
-        if (result != null) {
-          children.add(
-            _ResultCard(
-              result: result,
-              saving: _saving,
-              onRetake: result.passed ? null : _retake,
-              onRetrySave: result.passed && !_saving && _savedHere == null
-                  ? () => _save(result.percent)
-                  : null,
-            ),
-          );
-        } else {
-          children.add(
-            FadeSlideIn(
-              key: ValueKey('quiz_question_$_index'),
-              child: _QuestionCard(
-                question: _questions[_index],
-                number: _index + 1,
-                total: _questions.length,
-                selected: _answers[_index],
-                saving: _saving,
-                onChoose: _choose,
-                onNext: _index + 1 < _questions.length ? _next : null,
-                onSubmit: _index + 1 == _questions.length ? _submit : null,
-              ),
-            ),
-          );
+        if (resultCard != null) {
+          children.add(resultCard);
+        } else if (canStart) {
+          children.add(startCard);
+        } else if (left == 0) {
+          children.add(const _NoAttemptsCard());
         }
       }
     }
@@ -542,6 +660,7 @@ class _QuestionCard extends StatelessWidget {
     required this.total,
     required this.selected,
     required this.saving,
+    required this.clock,
     required this.onChoose,
     required this.onNext,
     required this.onSubmit,
@@ -552,6 +671,7 @@ class _QuestionCard extends StatelessWidget {
   final int total;
   final int? selected;
   final bool saving;
+  final Animation<double> clock;
   final ValueChanged<int> onChoose;
   final VoidCallback? onNext;
   final VoidCallback? onSubmit;
@@ -587,7 +707,9 @@ class _QuestionCard extends StatelessWidget {
               color: green,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
+          _TimeLeft(clock: clock),
+          const SizedBox(height: 12),
           Text(
             question.question,
             style: AppType.body.copyWith(
@@ -625,6 +747,138 @@ class _QuestionCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Offers an attempt, so the learner chooses when the clock runs.
+class _StartCard extends StatelessWidget {
+  const _StartCard({required this.attemptsLeft, required this.onStart});
+
+  final int attemptsLeft;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return ModernCard(
+      radius: 16,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.timer_outlined, color: _accentGold(context)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  context
+                      .tr('quiz_timer_intro')
+                      .replaceAll('{n}', '$kQuizSecondsPerQuestion'),
+                  style: AppType.body.copyWith(color: context.textPrimary),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _attemptsText(context, attemptsLeft),
+            style: AppType.caption.copyWith(
+              fontWeight: FontWeight.w700,
+              color: context.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            context.tr('quiz_attempt_rule'),
+            style: AppType.caption.copyWith(color: context.textSecondary),
+          ),
+          const SizedBox(height: 14),
+          FilledButton(
+            onPressed: onStart,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primaryGreen,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: Text(context.tr('quiz_start'), textAlign: TextAlign.center),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _attemptsText(BuildContext context, int left) => context
+    .tr('quiz_attempts_left')
+    .replaceAll('{n}', '$left')
+    .replaceAll('{max}', '$kQuizMaxAttempts');
+
+/// Shown to a learner who used every attempt without reaching the certificate.
+class _NoAttemptsCard extends StatelessWidget {
+  const _NoAttemptsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return ModernCard(
+      radius: 16,
+      child: Text(
+        context.tr('quiz_no_attempts'),
+        style: AppType.body.copyWith(color: context.textPrimary),
+      ),
+    );
+  }
+}
+
+/// The current question's countdown: seconds left and a draining bar, both
+/// turning red for the last ten seconds.
+class _TimeLeft extends StatelessWidget {
+  const _TimeLeft({required this.clock});
+
+  final Animation<double> clock;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: clock,
+      builder: (context, _) {
+        const total = kQuizSecondsPerQuestion * 1000;
+        final left = (total * (1 - clock.value)).round();
+        final seconds = (left / 1000).ceil();
+        final tone = seconds <= 10
+            ? Theme.of(context).colorScheme.error
+            : _accentGreen(context);
+        return Row(
+          children: [
+            Icon(Icons.timer_outlined, size: 18, color: tone),
+            const SizedBox(width: 6),
+            Text(
+              context.tr('quiz_seconds_left').replaceAll('{n}', '$seconds'),
+              style: AppType.caption.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: tone,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: 1 - clock.value,
+                  minHeight: 6,
+                  backgroundColor: context.cardBorder,
+                  color: tone,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -700,12 +954,16 @@ class _OptionTile extends StatelessWidget {
 class _ResultCard extends StatelessWidget {
   const _ResultCard({
     required this.result,
+    required this.best,
+    required this.attemptsLeft,
     required this.saving,
     required this.onRetake,
     this.onRetrySave,
   });
 
   final _Attempt result;
+  final int best;
+  final int attemptsLeft;
   final bool saving;
   final VoidCallback? onRetake;
   final VoidCallback? onRetrySave;
@@ -715,16 +973,20 @@ class _ResultCard extends StatelessWidget {
     final passed = result.passed;
     final tone = passed ? _accentGreen(context) : _accentGold(context);
     final String message;
-    if (!passed) {
-      message = context
-          .tr('quiz_failed_message')
-          .replaceAll('{pass}', '$kQuizPassPercent');
-    } else if (saving) {
+    if (saving) {
       message = context.tr('quiz_saving');
     } else if (onRetrySave != null) {
       message = context.tr('quiz_score_not_saved_message');
-    } else {
+    } else if (result.percent < best && best >= kQuizPassPercent) {
+      message = context.tr('quiz_best_kept').replaceAll('{score}', '$best');
+    } else if (passed) {
       message = context.tr('quiz_passed_message');
+    } else if (attemptsLeft == 0) {
+      message = context.tr('quiz_no_attempts');
+    } else {
+      message = context
+          .tr('quiz_failed_message')
+          .replaceAll('{pass}', '$kQuizPassPercent');
     }
     return ModernCard(
       radius: 16,
@@ -774,23 +1036,40 @@ class _ResultCard extends StatelessWidget {
             message,
             style: AppType.caption.copyWith(color: context.textSecondary),
           ),
-          if (onRetake != null || onRetrySave != null) ...[
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: onRetake ?? onRetrySave,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: Text(
-                context.tr(onRetake != null ? 'quiz_retry' : 'retry'),
-                textAlign: TextAlign.center,
+          if (onRetake != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _attemptsText(context, attemptsLeft),
+              style: AppType.caption.copyWith(
+                fontWeight: FontWeight.w700,
+                color: context.textPrimary,
               ),
             ),
           ],
+          if (onRetrySave != null) _button(context, 'retry', onRetrySave!),
+          if (onRetake != null)
+            _button(
+              context,
+              passed ? 'quiz_improve' : 'quiz_retry',
+              onRetake!,
+            ),
         ],
+      ),
+    );
+  }
+
+  Widget _button(BuildContext context, String key, VoidCallback onPressed) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        child: Text(context.tr(key), textAlign: TextAlign.center),
       ),
     );
   }

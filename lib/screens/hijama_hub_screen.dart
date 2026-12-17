@@ -1,14 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/hijama_types.dart';
+import '../localization/app_localizations.dart';
+import '../services/hijri_date.dart';
 import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
+import '../widgets/animations/page_transitions.dart';
 import '../widgets/illustrations/ruqyah_illustrations.dart';
-import '../widgets/hijama_cupping_icon.dart';
+import '../widgets/hijama_type_logo.dart';
 import 'hijama_body_map_screen.dart';
 import 'hijama_session_detail_screen.dart';
+import 'hijama_types_screen.dart';
 import 'therapist_marketplace_screen.dart';
 import '../widgets/islamic_pattern.dart';
+
+/// The first day from [from] on that is the 17th, 19th or 21st of its Hijri
+/// month, the days recommended for hijama.
+DateTime nextSunnahDay(DateTime from) {
+  var date = DateTime(from.year, from.month, from.day);
+  while (!const [17, 19, 21].contains(HijriDate.fromGregorian(date).day)) {
+    date = DateTime(date.year, date.month, date.day + 1);
+  }
+  return date;
+}
 
 class HijamaHubScreen extends StatefulWidget {
   const HijamaHubScreen({super.key});
@@ -59,8 +74,7 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
 
                     const SizedBox(height: 16),
 
-                    // 4. Next Sunnah Day Banner Card
-                    _buildNextSunnahDayBanner(),
+                                      _buildNextSunnahDayBanner(),
 
                     const SizedBox(height: 20),
 
@@ -123,8 +137,8 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'HIJAMA HUB',
+                Text(
+                  context.tr('hub_title'),
                   style: TextStyle(
                     fontFamily: 'Cinzel',
                     fontSize: 22,
@@ -135,7 +149,7 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'A Sunnah of Healing for Body & Soul',
+                  context.tr('hub_tagline'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12,
@@ -188,7 +202,7 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'A Sunnah of Healing for Body & Soul',
+                  context.tr('hub_tagline'),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 16.5,
@@ -199,7 +213,7 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Cupping therapy supports natural detox, balance and overall wellbeing when done by a qualified therapist.',
+                  context.tr('hub_intro'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12.5,
@@ -221,12 +235,13 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
 
   // 2. Services Section
   Widget _buildServicesSection() {
+    final language = AppLocalizations.currentLocale.languageCode;
     return Column(
       children: [
         Row(
           children: [
             Text(
-              'Services',
+              context.tr('hub_services'),
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 18,
@@ -238,9 +253,12 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
             InkWell(
               onTap: () {
                 HapticFeedback.selectionClick();
+                Navigator.of(
+                  context,
+                ).push(AppPageRoute.sharedAxis(const HijamaTypesScreen()));
               },
-              child: const Text(
-                'See All',
+              child: Text(
+                context.tr('hub_search'),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
@@ -254,32 +272,20 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
 
         const SizedBox(height: 12),
 
-        // Service Item 1: Wet Cupping
-        _buildServiceItemCard(
-          title: 'Wet Cupping (Hijama)',
-          subtitle: 'Detoxification & circulation support',
-        ),
-
-        const SizedBox(height: 12),
-
-        // Service Item 2: Dry Cupping
-        _buildServiceItemCard(
-          title: 'Dry Cupping',
-          subtitle: 'Muscle relief & relaxation',
-        ),
-
-        const SizedBox(height: 12),
-
-        // Service Item 3: Fire Cupping Info
-        _buildServiceItemCard(
-          title: 'Fire Cupping Info',
-          subtitle: 'Traditional method overview',
-        ),
+        for (final (i, type) in kHijamaTypes.indexed) ...[
+          if (i > 0) const SizedBox(height: 12),
+          _buildServiceItemCard(
+            type: type,
+            title: type.name(language),
+            subtitle: type.description(language),
+          ),
+        ],
       ],
     );
   }
 
   Widget _buildServiceItemCard({
+    required HijamaType type,
     required String title,
     required String subtitle,
   }) {
@@ -303,19 +309,7 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
           borderRadius: BorderRadius.circular(16),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: context.isDarkMode
-                      ? const Color(0xFF182E25)
-                      : const Color(0xFFEBF7F0),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Center(
-                  child: HijamaCuppingIcon(color: Color(0xFF0B4632), size: 22),
-                ),
-              ),
+              HijamaTypeLogo(type),
 
               const SizedBox(width: 14),
 
@@ -393,7 +387,7 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Safety first',
+                  context.tr('hub_safety_title'),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 14.5,
@@ -403,7 +397,7 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Hijama may not suit everyone, so a qualified therapist should always check with you first.',
+                  context.tr('hub_safety_body'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12.5,
@@ -413,7 +407,7 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'For your safety, this app does not give instructions for invasive procedures.',
+                  context.tr('hub_safety_note'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 11,
@@ -427,6 +421,14 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
         ],
       ),
     );
+  }
+
+  String _nextSunnahDay() {
+    final date = nextSunnahDay(DateTime.now());
+    final hijri = HijriDate.fromGregorian(date);
+    final month = hijri.monthName(AppLocalizations.currentLocale.languageCode);
+    return '${hijri.day} $month ${hijri.year} ${context.tr('hub_era')} • '
+        '${MaterialLocalizations.of(context).formatMediumDate(date)}';
   }
 
   // 4. Next Sunnah Day Banner Card
@@ -467,8 +469,8 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Next Sunnah Day (Recommended)',
+                Text(
+                  context.tr('hub_sunnah_day'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 11.5,
@@ -478,7 +480,7 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Hijrah 17, 1446 AH • Thu, May 23, 2024',
+                  _nextSunnahDay(),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 14,
@@ -488,7 +490,7 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Consider scheduling on this day for reward.',
+                  context.tr('hub_sunnah_hint'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 11.5,
@@ -532,20 +534,21 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
           },
           borderRadius: BorderRadius.circular(18),
           child: Column(
-            children: const [
+            children: [
               Text(
-                'Book a Session',
-                style: TextStyle(
+                context.tr('hub_book'),
+                style: const TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 16.5,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
               ),
-              SizedBox(height: 2),
+              const SizedBox(height: 2),
               Text(
-                'Connect with a verified Hijama practitioner',
-                style: TextStyle(
+                context.tr('hub_book_sub'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 12,
                   color: Color(0xFF81C784),
@@ -564,8 +567,8 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
       children: [
         Expanded(
           child: _buildBentoActionCard(
-            title: 'Find Therapist',
-            subtitle: 'Verified pros',
+            title: context.tr('hub_find'),
+            subtitle: context.tr('hub_find_sub'),
             icon: Icons.person_outline_rounded,
             onTap: () {
               HapticFeedback.selectionClick();
@@ -580,8 +583,8 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: _buildBentoActionCard(
-            title: 'My Sessions',
-            subtitle: 'View history',
+            title: context.tr('hub_sessions'),
+            subtitle: context.tr('hub_sessions_sub'),
             icon: Icons.assignment_outlined,
             onTap: () {
               HapticFeedback.selectionClick();
@@ -596,8 +599,8 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: _buildBentoActionCard(
-            title: 'Body Map',
-            subtitle: 'Point ref',
+            title: context.tr('hub_body_map'),
+            subtitle: context.tr('hub_body_map_sub'),
             icon: Icons.content_paste_rounded,
             onTap: () {
               HapticFeedback.selectionClick();

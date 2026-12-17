@@ -85,7 +85,9 @@ class AppointmentReminderService {
     if (enabled) {
       final now = DateTime.now();
       for (final a in _appointments) {
-        if (a.status != 'scheduled') continue;
+        if (!const ['pending', 'scheduled', 'confirmed'].contains(a.status)) {
+          continue;
+        }
         final remindAt = a.scheduledTime.subtract(leadTime);
         if (!remindAt.isAfter(now)) continue;
 

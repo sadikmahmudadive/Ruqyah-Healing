@@ -7,6 +7,7 @@ import '../../data/recitation_data.dart';
 import '../../localization/app_localizations.dart';
 import '../../models/appointment_model.dart';
 import '../../models/recitation.dart';
+import '../../services/booking_service.dart';
 import '../../services/firebase_service.dart';
 import '../../services/health_index_service.dart';
 import '../../services/notification_center.dart';
@@ -521,8 +522,8 @@ class _HomeTabState extends State<HomeTab> {
     return StreamBuilder<List<AppointmentModel>>(
       stream: FirebaseService.getPatientAppointments(currentUser.uid),
       builder: (context, snapshot) {
-        final appointments = snapshot.data ?? [];
-        if (appointments.isEmpty) {
+        final nextApp = nextAppointment(snapshot.data ?? [], DateTime.now());
+        if (nextApp == null) {
           return _buildAppointmentCardUI(
             dateText: 'Nothing scheduled',
             timeText: 'Book a session when you are ready',
@@ -533,15 +534,14 @@ class _HomeTabState extends State<HomeTab> {
           );
         }
 
-        final nextApp = appointments.first;
-        final formattedDate =
-            '${nextApp.scheduledTime.day}/${nextApp.scheduledTime.month}/${nextApp.scheduledTime.year}';
-        final formattedTime =
-            '${nextApp.scheduledTime.hour}:${nextApp.scheduledTime.minute.toString().padLeft(2, '0')}';
+        final formats = MaterialLocalizations.of(context);
+        final time = nextApp.scheduledTime;
         return _buildAppointmentCardUI(
-          dateText: formattedDate,
-          timeText: formattedTime,
-          doctorText: nextApp.therapyType.replaceAll('_', ' '),
+          dateText: formats.formatMediumDate(time),
+          timeText: formats.formatTimeOfDay(TimeOfDay.fromDateTime(time)),
+          doctorText: nextApp.therapistName.isNotEmpty
+              ? nextApp.therapistName
+              : nextApp.therapyType.replaceAll('_', ' '),
           onTap: () {},
         );
       },

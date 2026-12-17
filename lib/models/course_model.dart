@@ -5,6 +5,10 @@ const Duration kPreviewLimit = Duration(seconds: 10);
 /// Minimum quiz score (percent) needed to pass a course quiz.
 const int kQuizPassPercent = 70;
 
+/// How many times a learner may take a course quiz: once, and once more to
+/// improve the score.
+const int kQuizMaxAttempts = 2;
+
 class CourseModel {
   final String courseId;
   final String title;
@@ -238,6 +242,9 @@ class CourseEnrollment {
   final double progressPercentage;
   final List<String> completedLessons;
   final int? examScore;
+
+  /// Quiz attempts started, finished or not.
+  final int quizAttempts;
   final bool certificateIssued;
   final String? certificatePdfUrl;
   final bool paid;
@@ -249,6 +256,7 @@ class CourseEnrollment {
     required this.progressPercentage,
     this.completedLessons = const [],
     this.examScore,
+    this.quizAttempts = 0,
     this.certificateIssued = false,
     this.certificatePdfUrl,
     this.paid = false,
@@ -262,6 +270,7 @@ class CourseEnrollment {
       'progress_percentage': progressPercentage,
       'completed_lessons': completedLessons,
       if (examScore != null) 'exam_score': examScore,
+      if (quizAttempts > 0) 'quiz_attempts': quizAttempts,
       'certificate_issued': certificateIssued,
       if (certificatePdfUrl != null) 'certificate_pdf_url': certificatePdfUrl,
       'paid': paid,
@@ -278,6 +287,7 @@ class CourseEnrollment {
           (map['progress_percentage'] as num?)?.toDouble() ?? 0.0,
       completedLessons: List<String>.from(map['completed_lessons'] ?? []),
       examScore: (map['exam_score'] as num?)?.toInt(),
+      quizAttempts: (map['quiz_attempts'] as num?)?.toInt() ?? 0,
       certificateIssued: map['certificate_issued'] ?? false,
       certificatePdfUrl: map['certificate_pdf_url'],
       paid: map['paid'] ?? false,

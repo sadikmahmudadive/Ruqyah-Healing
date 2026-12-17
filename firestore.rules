@@ -178,7 +178,15 @@ service cloud.firestore {
             && (!('exam_score' in request.resource.data)
                 || (request.resource.data.exam_score is number
                     && request.resource.data.exam_score >= 0
-                    && request.resource.data.exam_score <= 100));
+                    && request.resource.data.exam_score <= 100))
+            // At most two quiz attempts, and the count never goes back down.
+            && (!('quiz_attempts' in request.resource.data)
+                || (request.resource.data.quiz_attempts is int
+                    && request.resource.data.quiz_attempts >= 0
+                    && request.resource.data.quiz_attempts <= 2))
+            && (resource == null
+                || request.resource.data.get('quiz_attempts', 0)
+                    >= resource.data.get('quiz_attempts', 0));
 
         allow delete: if isAdmin();
       }

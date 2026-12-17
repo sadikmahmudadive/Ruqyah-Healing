@@ -13,6 +13,8 @@ class NotificationPrefs extends ChangeNotifier {
   static const _kNafl = 'notif_prayer_nafl';
   static const _kAppointments = 'notif_appointments';
   static const _kMessages = 'notif_messages';
+  static const _kAdhkar = 'notif_adhkar';
+  static const _kAdhkarTime = 'notif_adhkar_minute';
 
   /// Lead times offered for prayer reminders (minutes before the prayer).
   static const List<int> leadOptions = [0, 5, 10, 15];
@@ -22,6 +24,8 @@ class NotificationPrefs extends ChangeNotifier {
   int _prayerLeadMinutes = 0;
   bool _appointments = true;
   bool _messages = true;
+  bool _adhkar = true;
+  int _adhkarMinute = 20 * 60;
   bool _loaded = false;
 
   bool get prayerEnabled => _prayer;
@@ -32,6 +36,10 @@ class NotificationPrefs extends ChangeNotifier {
   bool get voluntaryPrayersEnabled => _nafl;
   bool get appointmentsEnabled => _appointments;
   bool get messagesEnabled => _messages;
+  bool get adhkarEnabled => _adhkar;
+
+  /// Time of the daily evening adhkar reminder, in minutes after midnight.
+  int get adhkarMinute => _adhkarMinute;
 
   /// Loads saved values. Safe to call more than once.
   Future<void> load() async {
@@ -42,6 +50,8 @@ class NotificationPrefs extends ChangeNotifier {
     _nafl = prefs.getBool(_kNafl) ?? true;
     _appointments = prefs.getBool(_kAppointments) ?? true;
     _messages = prefs.getBool(_kMessages) ?? true;
+    _adhkar = prefs.getBool(_kAdhkar) ?? true;
+    _adhkarMinute = prefs.getInt(_kAdhkarTime) ?? 20 * 60;
     _loaded = true;
     notifyListeners();
   }
@@ -61,6 +71,17 @@ class NotificationPrefs extends ChangeNotifier {
 
   Future<void> setMessagesEnabled(bool value) =>
       _set(_kMessages, value, () => _messages = value, _messages != value);
+
+  Future<void> setAdhkarEnabled(bool value) =>
+      _set(_kAdhkar, value, () => _adhkar = value, _adhkar != value);
+
+  Future<void> setAdhkarMinute(int minute) async {
+    if (minute < 0 || minute >= 24 * 60 || minute == _adhkarMinute) return;
+    _adhkarMinute = minute;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_kAdhkarTime, minute);
+  }
 
   Future<void> setPrayerLeadMinutes(int minutes) async {
     if (!leadOptions.contains(minutes) || minutes == _prayerLeadMinutes) return;
