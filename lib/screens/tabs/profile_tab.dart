@@ -4,6 +4,7 @@ import '../../widgets/illustrations/ruqyah_illustrations.dart';
 
 import 'package:flutter/services.dart';
 
+import '../../admin/admin_access.dart';
 import '../../localization/app_localizations.dart';
 import '../../models/user_model.dart';
 import '../../services/firebase_service.dart';
@@ -15,6 +16,7 @@ import '../health_profile_detail_screen.dart';
 import '../main_navigation_shell.dart';
 import '../notification_screen.dart';
 import '../patient_journals_screen.dart';
+import '../admin/admin_home_screen.dart';
 import '../settings_screen.dart';
 import '../signin_screen.dart';
 import '../subscription_plans_screen.dart';
@@ -29,6 +31,9 @@ class ProfileTab extends StatefulWidget {
 }
 
 class _ProfileTabState extends State<ProfileTab> {
+  /// Whether to offer the admin panel; read once, not on every rebuild.
+  late final Future<bool> _isAdmin = AdminAccess.isAdmin();
+
   @override
   Widget build(BuildContext context) {
     final currentUser = FirebaseService.currentUser;
@@ -408,6 +413,28 @@ class _ProfileTabState extends State<ProfileTab> {
               );
             },
           ),
+          FutureBuilder<bool>(
+            future: _isAdmin,
+            builder: (context, snapshot) => snapshot.data == true
+                ? Column(
+                    children: [
+                      _buildDivider(),
+                      _buildSettingsTile(
+                        icon: Icons.admin_panel_settings_outlined,
+                        title: 'Admin panel',
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AdminHomeScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
           // Practitioners see the journals patients have shared with them.
           if (kPractitionerRoles.contains(role)) ...[
             _buildDivider(),
@@ -650,6 +677,8 @@ class _ProfileTabState extends State<ProfileTab> {
     );
   }
 
+  static const Color _logoutRed = Color(0xFFD93025);
+
   // 4. Logout Action Card
   Widget _buildLogoutCard() {
     return Container(
@@ -681,13 +710,13 @@ class _ProfileTabState extends State<ProfileTab> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: context.containerBg,
+                    color: _logoutRed.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
                     child: Icon(
                       Icons.logout_rounded,
-                      color: context.textSecondary,
+                      color: _logoutRed,
                       size: 20,
                     ),
                   ),
@@ -699,7 +728,7 @@ class _ProfileTabState extends State<ProfileTab> {
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: context.textPrimary,
+                    color: _logoutRed,
                   ),
                 ),
               ],

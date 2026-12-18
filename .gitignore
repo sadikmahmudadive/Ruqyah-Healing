@@ -97,3 +97,15 @@ app.*.map.json
 !.env.example
 .firebase/
 /*.secret
+
+# ==============================================================================
+# Admin dashboard (admin/api, admin/web)
+# ==============================================================================
+admin/**/node_modules/
+admin/api/dist/
+admin/web/.next/
+admin/web/out/
+admin/**/.env
+admin/**/.env.local
+admin/**/service-account*.json
+admin/**/*.tsbuildinfo

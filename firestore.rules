@@ -111,9 +111,11 @@ service cloud.firestore {
               || resource.data.practitioner_uid == request.auth.uid);
     }
 
-    // A practitioner's share code. Looked up one at a time, never listed.
+    // A practitioner's share code. Looked up one at a time; only an admin may
+    // list them (to revoke one).
     match /doctor_codes/{code} {
       allow get: if signedIn();
+      allow list: if isAdmin();
       allow create: if isOwner(request.resource.data.uid)
           && isPractitionerRole(roleOf(request.auth.uid))
           && request.resource.data.role == roleOf(request.auth.uid);
