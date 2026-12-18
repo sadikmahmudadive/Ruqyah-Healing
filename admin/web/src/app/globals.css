@@ -167,6 +167,9 @@ input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--green); 
 .btn.danger { background: #fff; color: var(--danger); border-color: #e7b9b6; }
 .btn.danger:hover { background: var(--danger-50); }
 .btn.small { padding: 5px 10px; min-height: 32px; font-size: 13px; }
+/* Sign out sits on the dark sidebar, so it is a solid red with white text. */
+.btn.signout { background: #d93025; color: #fff; border-color: #d93025; }
+.btn.signout:hover { background: #b3261e; border-color: #b3261e; }
 .btn.icon { padding: 0; width: 34px; min-height: 34px; }
 
 /* ------------------------------------------------------------------ badges */

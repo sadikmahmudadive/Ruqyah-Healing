@@ -691,6 +691,25 @@ class _ProfileTabState extends State<ProfileTab> {
         child: InkWell(
           onTap: () async {
             HapticFeedback.lightImpact();
+            final confirmed = await showDialog<bool>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: Text(dialogContext.tr('logout_confirm_title')),
+                content: Text(dialogContext.tr('logout_confirm_message')),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: Text(dialogContext.tr('action_cancel')),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    style: TextButton.styleFrom(foregroundColor: _logoutRed),
+                    child: Text(dialogContext.tr('logout')),
+                  ),
+                ],
+              ),
+            );
+            if (confirmed != true || !mounted) return;
             await FirebaseService.signOut();
             if (mounted) {
               Navigator.of(context).pushAndRemoveUntil(

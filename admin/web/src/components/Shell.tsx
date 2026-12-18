@@ -18,6 +18,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from './AuthProvider';
+import { ConfirmDialog } from './ui';
 
 export const ICONS: Record<string, React.ReactNode> = {
   users: <Users size={18} />,
@@ -65,6 +66,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { state, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [confirmOut, setConfirmOut] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   useEffect(() => setOpen(false), [path]);
 
   const email = state.status === 'ready' ? state.user.email : '';
@@ -96,11 +99,30 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="sidebar-foot">
           <div className="who">{email}</div>
-          <button className="btn ghost small" onClick={logout}>
+          <button className="btn signout small" onClick={() => setConfirmOut(true)}>
             <LogOut size={15} /> Sign out
           </button>
         </div>
       </aside>
+      {confirmOut && (
+        <ConfirmDialog
+          title="Sign out?"
+          message="You will need to sign in again to use the dashboard."
+          confirmLabel="Sign out"
+          danger
+          busy={signingOut}
+          onCancel={() => setConfirmOut(false)}
+          onConfirm={async () => {
+            setSigningOut(true);
+            try {
+              await logout();
+            } finally {
+              setSigningOut(false);
+              setConfirmOut(false);
+            }
+          }}
+        />
+      )}
       <div className="main">
         <div className="topbar">
           <button className="btn ghost icon" aria-label="Open menu" onClick={() => setOpen(true)}>
