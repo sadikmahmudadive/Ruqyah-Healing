@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../theme/app_gradients.dart';
 import '../localization/phrases.dart';
+import '../services/practitioner_listing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/animations.dart';
 import '../widgets/empty_state.dart';
@@ -15,9 +18,13 @@ import '../widgets/islamic_pattern.dart';
 class TherapistMarketplaceScreen extends StatefulWidget {
   final String initialCategory;
 
+  /// Where real practitioners' approved listings come from; tests pass a fake.
+  final ListingRepository? listings;
+
   const TherapistMarketplaceScreen({
     super.key,
     this.initialCategory = 'Ruqyah',
+    this.listings,
   });
 
   @override
@@ -48,7 +55,23 @@ class _TherapistMarketplaceScreenState
   void initState() {
     super.initState();
     _selectedCategory = widget.initialCategory;
+    // Real listings join the samples; if they cannot load, the samples remain.
+    try {
+      _listingsSub = (widget.listings ?? const FirestoreListingRepository())
+          .approved()
+          .listen(
+            (models) {
+              if (mounted) {
+                setState(() => _real = models.map(toMarketplace).toList());
+              }
+            },
+            onError: (_) {},
+          );
+    } catch (_) {}
   }
+
+  List<Therapist> _real = const [];
+  StreamSubscription<dynamic>? _listingsSub;
 
   final List<Therapist> _allTherapists = const [
     Therapist(
@@ -228,6 +251,7 @@ class _TherapistMarketplaceScreenState
 
   @override
   void dispose() {
+    _listingsSub?.cancel();
     _searchController.dispose();
     _mapController?.dispose();
     super.dispose();
@@ -235,7 +259,7 @@ class _TherapistMarketplaceScreenState
 
   @override
   Widget build(BuildContext context) {
-    final filteredTherapists = _allTherapists.where((therapist) {
+    final filteredTherapists = [..._real, ..._allTherapists].where((therapist) {
       final matchesCategory = therapist.category == _selectedCategory;
       final matchesVerified = !_verifiedOnly || therapist.isVerified;
       final query = _searchController.text.toLowerCase().trim();

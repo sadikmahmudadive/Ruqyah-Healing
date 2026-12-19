@@ -13,7 +13,7 @@ interface Entry {
 }
 
 export default function AuditPage() {
-  const log = useApiData(() => api<{ items: Entry[] }>('/audit'), []);
+  const log = useApiData(() => api<{ items: Entry[] }>('/audit'), [], { refreshMs: 10_000 });
   return (
     <>
       <div className="page-head">

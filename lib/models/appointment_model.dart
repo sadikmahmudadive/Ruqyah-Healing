@@ -12,6 +12,10 @@ class AppointmentModel {
   final String therapistName;
   final int? fee;
 
+  /// Who booked; lets the practitioner tell requests apart. Empty on
+  /// appointments saved before this was stored.
+  final String patientName;
+
   const AppointmentModel({
     required this.appointmentId,
     required this.patientId,
@@ -25,6 +29,7 @@ class AppointmentModel {
     required this.createdAt,
     this.therapistName = '',
     this.fee,
+    this.patientName = '',
   });
 
   Map<String, dynamic> toFirestore() {
@@ -41,6 +46,7 @@ class AppointmentModel {
       'created_at': createdAt.toIso8601String(),
       'therapist_name': therapistName,
       if (fee != null) 'fee': fee,
+      if (patientName.isNotEmpty) 'patient_name': patientName,
     };
   }
 
@@ -66,6 +72,7 @@ class AppointmentModel {
           : DateTime.now(),
       therapistName: map['therapist_name'] ?? '',
       fee: (map['fee'] as num?)?.toInt(),
+      patientName: map['patient_name'] ?? '',
     );
   }
 }

@@ -1,4 +1,4 @@
-import { Actor, AuthAdmin, AuthUserInfo } from '../src/auth/auth-admin';
+import { Actor, AuthAdmin, AuthUserInfo, NewAccount } from '../src/auth/auth-admin';
 import { AlreadyExistsError, DataStore, Doc, NotFoundError, WhereEq } from '../src/data/data-store';
 
 /** In-memory stand-in for Firestore. Collection paths are plain strings. */
@@ -50,16 +50,21 @@ export class MemoryStore implements DataStore {
   }
 }
 
-export const ADMIN: Actor = { uid: 'admin1', email: 'admin@example.com', admin: true };
-export const PLAIN: Actor = { uid: 'user1', email: 'user@example.com', admin: false };
+/** The signed in super admin used by most tests (token "admin"). */
+export const ADMIN: Actor = { uid: 'admin1', email: 'admin@example.com', admin: true, superAdmin: true };
+/** An ordinary admin (token "second"). */
+export const SECOND: Actor = { uid: 'admin2', email: 'second@example.com', admin: true, superAdmin: false };
+export const PLAIN: Actor = { uid: 'user1', email: 'user@example.com', admin: false, superAdmin: false };
 
-/** Tokens are just the name of the actor: "admin" or "plain". */
+/** Tokens are just the name of the actor: "admin" (super admin), "second" (plain admin) or "plain". */
 export class FakeAuth implements AuthAdmin {
   accounts = new Map<string, AuthUserInfo>();
   deleted: string[] = [];
+  created: NewAccount[] = [];
 
   async verify(token: string): Promise<Actor> {
     if (token === 'admin') return ADMIN;
+    if (token === 'second') return SECOND;
     if (token === 'plain') return PLAIN;
     throw new Error('bad token');
   }
@@ -73,6 +78,25 @@ export class FakeAuth implements AuthAdmin {
   }
   async getUsers(uids: string[]) {
     return uids.map((u) => this.accounts.get(u)).filter((x): x is AuthUserInfo => !!x);
+  }
+  async findByEmail(email: string) {
+    return [...this.accounts.values()].find((a) => a.email === email) ?? null;
+  }
+  async createUser(account: NewAccount) {
+    const uid = `new${this.accounts.size + 1}`;
+    this.created.push(account);
+    this.accounts.set(uid, {
+      uid,
+      email: account.email,
+      name: account.displayName,
+      disabled: false,
+      admin: false,
+      superAdmin: false,
+    });
+    return uid;
+  }
+  async listAdmins() {
+    return [...this.accounts.values()].filter((a) => a.admin);
   }
   async deleteUser(uid: string) {
     this.accounts.delete(uid);

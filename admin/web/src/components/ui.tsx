@@ -107,23 +107,61 @@ export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: (
   );
 }
 
-/** Loads [path] from the API; reload() fetches again. */
-export function useApiData<T>(load: () => Promise<T>, deps: unknown[]) {
+/**
+ * Loads data from the API; reload() fetches again.
+ *
+ * With `refreshMs` the data is also fetched again in the background on that
+ * interval, and as soon as the tab is shown again. Background fetches are
+ * quiet: no spinner, and a failed one keeps what is on screen instead of
+ * replacing it with an error. Leave it off for anything being edited.
+ */
+export function useApiData<T>(load: () => Promise<T>, deps: unknown[], opts: { refreshMs?: number } = {}) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
+  const latest = useRef(load);
+  latest.current = load;
+  // Only the newest request may write its answer.
+  const seq = useRef(0);
+  const refreshMs = opts.refreshMs;
+
   useEffect(() => {
-    let alive = true;
+    const mine = ++seq.current;
     setLoading(true);
     load()
-      .then((d) => alive && (setData(d), setError(null)))
-      .catch((e: Error) => alive && setError(e.message))
-      .finally(() => alive && setLoading(false));
+      .then((d) => mine === seq.current && (setData(d), setError(null)))
+      .catch((e: Error) => mine === seq.current && setError(e.message))
+      .finally(() => mine === seq.current && setLoading(false));
     return () => {
-      alive = false;
+      // A newer request (or unmount) makes this answer stale.
+      seq.current++;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, tick]);
+
+  useEffect(() => {
+    if (!refreshMs) return;
+    let busy = false;
+    const quiet = () => {
+      if (busy || document.hidden) return;
+      busy = true;
+      const mine = seq.current;
+      latest
+        .current()
+        .then((d) => mine === seq.current && (setData(d), setError(null)))
+        .catch(() => undefined)
+        .finally(() => {
+          busy = false;
+        });
+    };
+    const timer = setInterval(quiet, refreshMs);
+    document.addEventListener('visibilitychange', quiet);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', quiet);
+    };
+  }, [refreshMs]);
+
   return { data, error, loading, reload: () => setTick((t) => t + 1) };
 }

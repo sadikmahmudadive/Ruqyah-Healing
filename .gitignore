@@ -104,6 +104,7 @@ app.*.map.json
 admin/**/node_modules/
 admin/api/dist/
 admin/web/.next/
+admin/web/.next-check/
 admin/web/out/
 admin/**/.env
 admin/**/.env.local

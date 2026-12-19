@@ -16,7 +16,9 @@ interface Enrollment {
 
 /** Who enrolled in this course and how far they are. Read only. */
 export function CourseEnrollments({ courseId }: { courseId: string }) {
-  const data = useApiData(() => api<{ items: Enrollment[] }>(`/courses/${encodeURIComponent(courseId)}/enrollments`), [courseId]);
+  const data = useApiData(() => api<{ items: Enrollment[] }>(`/courses/${encodeURIComponent(courseId)}/enrollments`), [courseId], {
+    refreshMs: 30_000,
+  });
   return (
     <div className="card" style={{ marginTop: 20 }}>
       <div className="card-pad" style={{ paddingBottom: 0 }}>

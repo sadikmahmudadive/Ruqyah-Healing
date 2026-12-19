@@ -130,7 +130,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         scheduledTime:
             widget.scheduledTime ??
             DateTime(now.year, now.month, now.day + 1, 10, 30),
-        status: 'pending',
+        status: kStatusPending,
+        patientName: user.name,
         paymentId: '',
         fee: widget.sessionFee + widget.serviceCharge - _discount,
         createdAt: now,

@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  ShieldCheck,
   ScrollText,
   ShoppingBag,
   Stethoscope,
@@ -18,6 +19,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from './AuthProvider';
+import { ThemeToggle } from './ThemeToggle';
 import { ConfirmDialog } from './ui';
 
 export const ICONS: Record<string, React.ReactNode> = {
@@ -71,6 +73,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => setOpen(false), [path]);
 
   const email = state.status === 'ready' ? state.user.email : '';
+  const superAdmin = state.status === 'ready' && state.superAdmin;
+  const groups = GROUPS.map((g) =>
+    g.label === 'People' && superAdmin
+      ? { ...g, items: [...g.items, { href: '/admins', label: 'Admins', icon: <ShieldCheck size={18} /> }] }
+      : g,
+  );
   const active = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
 
   return (
@@ -85,7 +93,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         <nav className="nav">
-          {GROUPS.map((g) => (
+          {groups.map((g) => (
             <div key={g.label}>
               <div className="nav-label">{g.label}</div>
               {g.items.map((i) => (
@@ -98,10 +106,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-foot">
-          <div className="who">{email}</div>
-          <button className="btn signout small" onClick={() => setConfirmOut(true)}>
-            <LogOut size={15} /> Sign out
-          </button>
+          <div className="who">
+            {email}
+            {superAdmin && <span className="badge gold" style={{ marginLeft: 6 }}>Super admin</span>}
+          </div>
+          <div className="foot-actions">
+            <button className="btn signout small" onClick={() => setConfirmOut(true)}>
+              <LogOut size={15} /> Sign out
+            </button>
+            <ThemeToggle className="btn on-dark small icon" />
+          </div>
         </div>
       </aside>
       {confirmOut && (

@@ -269,7 +269,7 @@ function ArrayEditor(props: Parameters<typeof FieldInput>[0]) {
         {items.length === 0 && <span className="help">Nothing here yet.</span>}
         <div className="items">
           {items.map((item, i) => (
-            <div className="group" key={i} style={{ background: '#fff' }}>
+            <div className="group" key={i} style={{ background: 'var(--card)' }}>
               <div className="group-head">
                 <span className="group-title">
                   {singular} {i + 1}

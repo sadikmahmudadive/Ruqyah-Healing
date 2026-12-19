@@ -5,6 +5,7 @@ import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup } from 
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { auth } from '@/lib/firebase';
 
 const MESSAGES: Record<string, string> = {
@@ -63,6 +64,7 @@ export default function LoginPage() {
 
   return (
     <div className="login">
+      <ThemeToggle className="btn ghost icon theme-corner" />
       <div className="card login-card">
         <div className="brand">
           <div className="brand-mark">R</div>

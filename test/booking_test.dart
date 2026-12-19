@@ -38,6 +38,20 @@ AppointmentModel at(String id, DateTime time, [String status = 'pending']) =>
       createdAt: time,
     );
 
+extension on AppointmentModel {
+  AppointmentModel copyNamed(String name) => AppointmentModel(
+    appointmentId: appointmentId,
+    patientId: patientId,
+    therapistId: therapistId,
+    therapyType: therapyType,
+    scheduledTime: scheduledTime,
+    status: status,
+    paymentId: paymentId,
+    createdAt: createdAt,
+    patientName: name,
+  );
+}
+
 void main() {
   Future<void> confirm(WidgetTester tester, FakeBookings repo) async {
     await tester.pumpWidget(
@@ -70,6 +84,32 @@ void main() {
     final restored = AppointmentModel.fromMap(a.toFirestore(), 'a1');
     expect(restored.scheduledTime, DateTime(2027, 1, 5, 15));
     expect(restored.therapistName, 'Dr. Salma Rahman');
+  });
+
+  testWidgets('the booking carries the patient name for the practitioner', (
+    tester,
+  ) async {
+    final repo = FakeBookings();
+    await confirm(tester, repo);
+    final a = repo.saved.single;
+    expect(a.patientName, 'Amina');
+    expect(AppointmentModel.fromMap(a.toFirestore(), 'a1').patientName, 'Amina');
+  });
+
+  test('an appointment saved before names were stored reads as Patient', () {
+    final old = AppointmentModel.fromMap({'patient_id': 'p1'}, 'x');
+    expect(old.patientName, '');
+    expect(patientLabel(old), 'Patient');
+    expect(patientLabel(at('n', DateTime(2027)).copyNamed('Noor')), 'Noor');
+  });
+
+  test('only pending requests count as requests', () {
+    for (final s in ['pending', 'pending_payment']) {
+      expect(isRequest(at('a', DateTime(2027), s)), isTrue, reason: s);
+    }
+    for (final s in ['confirmed', 'completed', 'cancelled', 'canceled']) {
+      expect(isRequest(at('a', DateTime(2027), s)), isFalse, reason: s);
+    }
   });
 
   for (final (name, repo) in [

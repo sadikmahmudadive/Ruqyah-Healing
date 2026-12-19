@@ -32,6 +32,10 @@ class Therapist {
   final double latitude;
   final double longitude;
 
+  /// Days and times a real practitioner offers; null for the sample list,
+  /// which uses the fixed default times.
+  final Map<String, List<String>>? weeklyHours;
+
   const Therapist({
     required this.id,
     required this.name,
@@ -48,6 +52,7 @@ class Therapist {
     required this.category,
     this.latitude = 23.8103, // Default to Dhaka
     this.longitude = 90.4125,
+    this.weeklyHours,
   });
 }
 
@@ -61,6 +66,9 @@ class AppointmentSession {
   final Color accentColor;
   final Widget icon;
 
+  /// What the practitioner advised after a completed session.
+  final String recommendations;
+
   const AppointmentSession({
     required this.id,
     required this.title,
@@ -70,7 +78,31 @@ class AppointmentSession {
     required this.status,
     required this.accentColor,
     required this.icon,
+    this.recommendations = '',
   });
+}
+
+/// The practitioner's advice under a completed session; nothing when empty.
+class SessionRecommendations extends StatelessWidget {
+  final String text;
+  const SessionRecommendations(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (text.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 12.5,
+          height: 1.4,
+          color: context.textSecondary,
+        ),
+      ),
+    );
+  }
 }
 
 class BookingsTab extends StatefulWidget {
@@ -194,6 +226,10 @@ class _BookingsTabState extends State<BookingsTab> {
                                         'Online',
                                       ),
                                       status: app.status,
+                                      recommendations:
+                                          app.sessionLog
+                                              ?.practitionerRecommendations ??
+                                          '',
                                       accentColor: const Color(0xFF0B4632),
                                       icon: const RuqyahDuaIcon(
                                         color: Color(0xFF0B4632),
@@ -457,6 +493,7 @@ class _BookingsTabState extends State<BookingsTab> {
                             _buildStatusBadge(session.status),
                           ],
                         ),
+                        SessionRecommendations(session.recommendations),
                       ],
                     ),
                   ),

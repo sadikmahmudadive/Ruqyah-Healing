@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/booking_service.dart';
+import '../services/practitioner_listing.dart' show kWeekdays;
 import '../theme/app_gradients.dart';
 import '../widgets/app_toast.dart';
 import 'booking_confirmation_screen.dart';
@@ -17,12 +18,17 @@ class BookAppointmentScreen extends StatefulWidget {
   /// The therapist's specialty, used to preselect the service.
   final String category;
 
+  /// The practitioner's own days and times (`Mon` to `Sun`); null offers the
+  /// fixed default times used for the sample therapists.
+  final Map<String, List<String>>? weeklyHours;
+
   const BookAppointmentScreen({
     super.key,
     this.therapistName = 'Dr. Salma Rahman',
     this.basePrice = 1200,
     this.therapistId = '',
     this.category = '',
+    this.weeklyHours,
   });
 
   @override
@@ -61,14 +67,26 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
       (s) => widget.category.isNotEmpty && s.startsWith(widget.category),
       orElse: () => _services.first,
     );
-    // Today, unless every slot has already passed.
+    // Today, unless every slot has already passed. A practitioner with their
+    // own hours starts on the first day (within two weeks) that has a free time.
     final now = DateTime.now();
     var day = DateTime(now.year, now.month, now.day);
-    if (!_timeSlots.any((s) => _isFree(day, s))) {
-      day = DateTime(now.year, now.month, now.day + 1);
+    if (!_slotsFor(day).any((s) => _isFree(day, s))) {
+      final next = [
+        for (var i = 1; i < 14; i++) DateTime(now.year, now.month, now.day + i),
+      ].where((d) => _slotsFor(d).any((s) => _isFree(d, s))).firstOrNull;
+      day = next ?? DateTime(now.year, now.month, now.day + 1);
     }
     _month = DateTime(day.year, day.month);
     _selectDay(day);
+  }
+
+  /// The times offered on [day], earliest first.
+  List<String> _slotsFor(DateTime day) {
+    final hours = widget.weeklyHours;
+    if (hours == null) return _timeSlots;
+    return [...?hours[kWeekdays[day.weekday - 1]]].where(isValidSlot).toList()
+      ..sort((a, b) => slotTime(day, a).compareTo(slotTime(day, b)));
   }
 
   bool _isFree(DateTime day, String slot) =>
@@ -76,10 +94,11 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
 
   void _selectDay(DateTime day) {
     _selectedDay = day;
-    final slot = _selectedSlot;
-    if (slot == null || !_isFree(day, slot)) {
-      _selectedSlot = _timeSlots.where((s) => _isFree(day, s)).firstOrNull;
-    }
+    _selectedSlot = keepOrPickSlot(
+      _selectedSlot,
+      _slotsFor(day),
+      (s) => _isFree(day, s),
+    );
   }
 
   @override
@@ -171,7 +190,9 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
       AppToast.show(
         context,
         title: phrase('Choose another time'),
-        message: phrase('That time has passed. Please pick a later one.'),
+        message: _slotsFor(_selectedDay).isEmpty
+            ? phrase('No times available this day')
+            : phrase('That time has passed. Please pick a later one.'),
         type: ToastType.info,
       );
       return;
@@ -739,11 +760,24 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
 
         const SizedBox(height: 12),
 
-        // Grid of 6 Slots (2 Rows x 3 Columns)
+        // Grid of slots (3 columns), or a note when the day has none.
+        if (_slotsFor(_selectedDay).isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              phrase('No times available this day'),
+              style: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 13.5,
+                color: AppColors.lightTextSecondary,
+              ),
+            ),
+          )
+        else
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: _timeSlots.length,
+          itemCount: _slotsFor(_selectedDay).length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
             mainAxisExtent: 46,
@@ -751,7 +785,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
             crossAxisSpacing: 10,
           ),
           itemBuilder: (context, index) {
-            final slot = _timeSlots[index];
+            final slot = _slotsFor(_selectedDay)[index];
             final isSelected = slot == _selectedSlot;
             final isFree = _isFree(_selectedDay, slot);
 

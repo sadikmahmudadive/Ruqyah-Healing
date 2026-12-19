@@ -4,6 +4,7 @@ import { Ban, ShieldCheck, ShieldOff, Trash2, UserCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '@/lib/api';
+import { useAuth } from './AuthProvider';
 import { Row } from '@/lib/types';
 import { ConfirmDialog, useToast } from './ui';
 
@@ -43,7 +44,10 @@ export function UserAccountPanel({ row, onChanged }: { row: Row; onChanged: () =
   const toast = useToast();
   const [pending, setPending] = useState<Action | null>(null);
   const [busy, setBusy] = useState(false);
+  const { state } = useAuth();
+  const iAmSuper = state.status === 'ready' && state.superAdmin;
   const isAdmin = row.is_admin === true;
+  const isSuper = row.is_super_admin === true;
   const disabled = row.disabled === true;
   const name = String(row.name || row.email || 'This account');
 
@@ -76,7 +80,7 @@ export function UserAccountPanel({ row, onChanged }: { row: Row; onChanged: () =
       <h2>Account</h2>
       <p className="sub" style={{ marginTop: 0 }}>
         {row.email ? String(row.email) : 'No email'} ·{' '}
-        {isAdmin && <span className="badge gold">Admin</span>}{' '}
+        {isSuper ? <span className="badge gold">Super admin</span> : isAdmin && <span className="badge gold">Admin</span>}{' '}
         {disabled ? <span className="badge red">Blocked</span> : <span className="badge">Active</span>}
       </p>
       <p className="sub">
@@ -84,7 +88,7 @@ export function UserAccountPanel({ row, onChanged }: { row: Row; onChanged: () =
         signs in or reloads.
       </p>
       <div className="actions">
-        {isAdmin ? (
+        {iAmSuper && !isSuper && (isAdmin ? (
           <button className="btn ghost" onClick={() => setPending('revoke')}>
             <ShieldOff size={16} /> Remove admin
           </button>
@@ -92,8 +96,10 @@ export function UserAccountPanel({ row, onChanged }: { row: Row; onChanged: () =
           <button className="btn ghost" onClick={() => setPending('grant')}>
             <ShieldCheck size={16} /> Make admin
           </button>
-        )}
-        {disabled ? (
+        ))}
+        {isSuper ? (
+          <span className="sub">A super admin can only be changed with the set-admin script.</span>
+        ) : disabled ? (
           <button className="btn ghost" onClick={() => setPending('unblock')}>
             <UserCheck size={16} /> Unblock
           </button>
@@ -102,9 +108,11 @@ export function UserAccountPanel({ row, onChanged }: { row: Row; onChanged: () =
             <Ban size={16} /> Block
           </button>
         )}
-        <button className="btn danger" onClick={() => setPending('delete')}>
-          <Trash2 size={16} /> Delete account
-        </button>
+        {!isSuper && (
+          <button className="btn danger" onClick={() => setPending('delete')}>
+            <Trash2 size={16} /> Delete account
+          </button>
+        )}
       </div>
 
       {pending && (

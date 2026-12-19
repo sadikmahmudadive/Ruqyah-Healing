@@ -47,8 +47,8 @@ function Bars({ data }: { data: Record<string, number> }) {
 }
 
 export default function Dashboard() {
-  const stats = useApiData(() => api<Stats>('/stats'), []);
-  const recent = useApiData(() => api<Recent>('/recent'), []);
+  const stats = useApiData(() => api<Stats>('/stats'), [], { refreshMs: 30_000 });
+  const recent = useApiData(() => api<Recent>('/recent'), [], { refreshMs: 30_000 });
 
   return (
     <>

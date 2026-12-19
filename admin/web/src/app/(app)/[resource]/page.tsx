@@ -2,40 +2,67 @@
 
 import { Plus, Search } from 'lucide-react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ErrorBanner, Spinner, StatusBadge, useApiData } from '@/components/ui';
 import { api, qs } from '@/lib/api';
 import { cellText, formatDate } from '@/lib/forms';
+import { saveLastPage } from '@/lib/lastPage';
 import { loadResource } from '@/lib/meta';
 import { FieldMeta, ListResult, ResourceMeta } from '@/lib/types';
 
 const PAGE_SIZE = 20;
+const REFRESH_MS = 15_000;
 
 export default function ResourceList() {
   const { resource } = useParams<{ resource: string }>();
+  // Keyed, so moving to another section starts with a clean search box.
+  return <List key={resource} resource={resource} />;
+}
+
+/**
+ * The search, filters and page live in the address (?q=…&role=…&page=2), so a
+ * reload, the back button and "remember the last page" all bring them back.
+ */
+function List({ resource }: { resource: string }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const sp = useSearchParams();
   const meta = useApiData(() => loadResource(resource), [resource]);
 
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
-  const [filters, setFilters] = useState<Record<string, string>>({});
+  const q = sp.get('q') ?? '';
+  const page = Math.max(1, Math.floor(Number(sp.get('page'))) || 1);
+  // Only the filters this section really has; anything else in the address is ignored.
+  const filters: Record<string, string> = {};
+  for (const f of meta.data?.filters ?? []) {
+    const v = sp.get(f.key);
+    if (v && f.options.includes(v)) filters[f.key] = v;
+  }
 
-  // Typing waits a moment before asking the API.
+  function update(patch: Record<string, string | undefined>) {
+    const next = new URLSearchParams(sp.toString());
+    for (const [k, v] of Object.entries(patch)) {
+      if (v) next.set(k, v);
+      else next.delete(k);
+    }
+    const s = next.toString();
+    router.replace(s ? `${pathname}?${s}` : pathname, { scroll: false });
+  }
+
+  const [search, setSearch] = useState(q);
+  // Typing waits a moment before it goes into the address (and to the API).
   useEffect(() => {
-    const t = setTimeout(() => {
-      setQ(search);
-      setPage(1);
-    }, 300);
+    if (search === q) return;
+    const t = setTimeout(() => update({ q: search || undefined, page: undefined }), 300);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
-  useEffect(() => {
-    setPage(1);
-    setSearch('');
-    setQ('');
-    setFilters({});
-  }, [resource]);
+  // Back/forward changes the address; keep the box in step.
+  useEffect(() => setSearch(q), [q]);
+
+  // Remember this exact view for the next visit.
+  const query = sp.toString();
+  useEffect(() => saveLastPage(query ? `${pathname}?${query}` : pathname), [pathname, query]);
 
   const list = useApiData(
     () =>
@@ -43,6 +70,7 @@ export default function ResourceList() {
         ? api<ListResult>(`/${resource}${qs({ page, pageSize: PAGE_SIZE, q, ...filters })}`)
         : Promise.resolve(null),
     [resource, page, q, JSON.stringify(filters), meta.data?.key],
+    { refreshMs: REFRESH_MS },
   );
 
   if (meta.loading) return <Spinner />;
@@ -89,10 +117,7 @@ export default function ResourceList() {
               key={f.key}
               aria-label={f.label}
               value={filters[f.key] ?? ''}
-              onChange={(e) => {
-                setFilters({ ...filters, [f.key]: e.target.value });
-                setPage(1);
-              }}
+              onChange={(e) => update({ [f.key]: e.target.value || undefined, page: undefined })}
             >
               <option value="">All {f.label.toLowerCase()}</option>
               {f.options.map((o) => (
@@ -152,10 +177,10 @@ export default function ResourceList() {
               Page {page} of {pages}
             </span>
             <span className="actions">
-              <button className="btn ghost small" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <button className="btn ghost small" disabled={page <= 1} onClick={() => update({ page: page - 1 > 1 ? String(page - 1) : undefined })}>
                 Previous
               </button>
-              <button className="btn ghost small" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+              <button className="btn ghost small" disabled={page >= pages} onClick={() => update({ page: String(page + 1) })}>
                 Next
               </button>
             </span>
@@ -174,7 +199,8 @@ function Cell({ field, meta, value, row }: { field?: FieldMeta; meta: ResourceMe
   if (meta.key === 'users' && field?.key === 'role' && row.is_admin === true) {
     return (
       <>
-        <StatusBadge value={String(value)} /> <span className="badge gold">Admin</span>
+        <StatusBadge value={String(value)} />{' '}
+        <span className="badge gold">{row.is_super_admin === true ? 'Super admin' : 'Admin'}</span>
       </>
     );
   }

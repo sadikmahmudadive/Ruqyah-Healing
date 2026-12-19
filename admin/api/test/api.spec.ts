@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { ADMIN, FakeAuth, MemoryStore } from './support';
+import { ADMIN, FakeAuth, MemoryStore, SECOND } from './support';
 
 const course = (over: Record<string, unknown> = {}) => ({
   course_id: 'tajweed-1',
@@ -182,8 +182,9 @@ describe('admin API', () => {
         billing: { subscription_type: 'free' },
         fcm_token: 'tok',
       });
-      auth.accounts.set('u1', { uid: 'u1', email: 'a@example.com', disabled: false, admin: false });
-      auth.accounts.set('admin1', { uid: 'admin1', email: ADMIN.email, disabled: false, admin: true });
+      auth.accounts.set('u1', { uid: 'u1', email: 'a@example.com', name: 'Aisha', disabled: false, admin: false, superAdmin: false });
+      auth.accounts.set('admin1', { uid: 'admin1', email: ADMIN.email, name: 'Boss', disabled: false, admin: true, superAdmin: true });
+      auth.accounts.set('admin2', { uid: 'admin2', email: SECOND.email, name: 'Second', disabled: false, admin: true, superAdmin: false });
     });
 
     it('never sends health data, billing or tokens', async () => {
@@ -215,6 +216,18 @@ describe('admin API', () => {
       await http().post('/api/users/nobody/admin').set(as('admin')).send({ admin: true }).expect(404);
     });
 
+    it('lets only a super admin change who is an admin', async () => {
+      await http().post('/api/users/u1/admin').set(as('second')).send({ admin: true }).expect(403);
+      expect(auth.accounts.get('u1')?.admin).toBe(false);
+    });
+
+    it('protects super admins from everyone, including other admins', async () => {
+      await http().post('/api/users/admin1/admin').set(as('second')).send({ admin: false }).expect(403);
+      await http().post('/api/users/admin1/disabled').set(as('second')).send({ disabled: true }).expect(403);
+      await http().delete('/api/users/admin1').set(as('second')).expect(403);
+      expect(auth.accounts.get('admin1')).toMatchObject({ admin: true, disabled: false });
+    });
+
     it('blocks and deletes accounts, but not your own', async () => {
       await http().post('/api/users/u1/disabled').set(as('admin')).send({ disabled: true }).expect(201);
       expect(auth.accounts.get('u1')?.disabled).toBe(true);
@@ -224,6 +237,82 @@ describe('admin API', () => {
       await http().delete('/api/users/u1').set(as('admin')).expect(200);
       expect(auth.deleted).toEqual(['u1']);
       expect(store.data.get('users')?.has('u1')).toBe(false);
+    });
+  });
+
+  describe('admins', () => {
+    beforeEach(() => {
+      auth.accounts.set('admin1', { uid: 'admin1', email: ADMIN.email, name: 'Boss', disabled: false, admin: true, superAdmin: true });
+      auth.accounts.set('admin2', { uid: 'admin2', email: SECOND.email, name: 'Second', disabled: false, admin: true, superAdmin: false });
+      auth.accounts.set('u1', { uid: 'u1', email: 'a@example.com', name: 'Aisha', disabled: false, admin: false, superAdmin: false });
+    });
+
+    it('is closed to ordinary admins', async () => {
+      await http().get('/api/admins').set(as('second')).expect(403);
+      await http().post('/api/admins').set(as('second')).send({ email: 'a@example.com' }).expect(403);
+      await http().delete('/api/admins/admin2').set(as('second')).expect(403);
+    });
+
+    it('lists admins, super admins first', async () => {
+      const res = await http().get('/api/admins').set(as('admin')).expect(200);
+      expect(res.body.items.map((a: { uid: string }) => a.uid)).toEqual(['admin1', 'admin2']);
+      expect(res.body.items[0]).toMatchObject({ super_admin: true });
+    });
+
+    it('promotes an existing account by email', async () => {
+      const res = await http().post('/api/admins').set(as('admin')).send({ email: ' A@Example.com ' }).expect(201);
+      expect(res.body).toEqual({ uid: 'u1', created: false });
+      expect(auth.accounts.get('u1')).toMatchObject({ admin: true, superAdmin: false });
+      expect(auth.created).toHaveLength(0);
+    });
+
+    it('creates a new account with a profile when the email is new', async () => {
+      const res = await http()
+        .post('/api/admins')
+        .set(as('admin'))
+        .send({ email: 'New@Example.com', password: 'longenough1', name: 'Nur' })
+        .expect(201);
+      expect(res.body.created).toBe(true);
+      expect(auth.created[0]).toEqual({ email: 'new@example.com', password: 'longenough1', displayName: 'Nur' });
+      expect(auth.accounts.get(res.body.uid)).toMatchObject({ admin: true, superAdmin: false });
+      expect(store.data.get('users')?.get(res.body.uid)).toMatchObject({
+        email: 'new@example.com',
+        name: 'Nur',
+        role: 'patient',
+      });
+      const log = await http().get('/api/audit').set(as('admin')).expect(200);
+      expect(log.body.items[0]).toMatchObject({ action: 'create-admin', target_id: res.body.uid });
+    });
+
+    it('rejects bad input', async () => {
+      await http().post('/api/admins').set(as('admin')).send({ email: 'nope' }).expect(400);
+      // A new email needs a password of a sensible length.
+      await http().post('/api/admins').set(as('admin')).send({ email: 'new@example.com' }).expect(400);
+      await http().post('/api/admins').set(as('admin')).send({ email: 'new@example.com', password: 'short' }).expect(400);
+      expect(auth.created).toHaveLength(0);
+      await http().post('/api/admins').set(as('admin')).send({ email: SECOND.email }).expect(409);
+    });
+
+    it('refuses to promote a blocked account', async () => {
+      auth.accounts.set('u1', { ...auth.accounts.get('u1')!, disabled: true });
+      await http().post('/api/admins').set(as('admin')).send({ email: 'a@example.com' }).expect(400);
+      expect(auth.accounts.get('u1')?.admin).toBe(false);
+    });
+
+    it('removes an admin but not yourself, a super admin or a non-admin', async () => {
+      await http().delete('/api/admins/admin1').set(as('admin')).expect(403);
+      await http().delete('/api/admins/u1').set(as('admin')).expect(404);
+      await http().delete('/api/admins/nobody').set(as('admin')).expect(404);
+      await http().delete('/api/admins/admin2').set(as('admin')).expect(200);
+      expect(auth.accounts.get('admin2')?.admin).toBe(false);
+      // The account is kept, only the access goes.
+      expect(auth.deleted).toEqual([]);
+    });
+
+    it('does not let one super admin remove another', async () => {
+      auth.accounts.set('admin3', { uid: 'admin3', email: 'c@example.com', name: 'C', disabled: false, admin: true, superAdmin: true });
+      await http().delete('/api/admins/admin3').set(as('admin')).expect(403);
+      expect(auth.accounts.get('admin3')?.admin).toBe(true);
     });
   });
 
@@ -287,6 +376,22 @@ describe('admin API', () => {
         .set(as('admin'))
         .send({ therapist_id: 'dr-b', name: 'B', price_per_session: 1, verified_status: 'pending', location: { latitude: 200 } })
         .expect(400);
+    });
+
+    it('a self-listed practitioner can be found as pending and approved', async () => {
+      store.seed('therapists', 'self1', {
+        therapist_id: 'self1',
+        name: 'Self Listed',
+        price_per_session: 900,
+        verified_status: 'pending',
+        rating: 0,
+        total_reviews: 0,
+      });
+      const pending = await http().get('/api/therapists?verified_status=pending').set(as('admin')).expect(200);
+      expect(pending.body.items.map((t: { id: string }) => t.id)).toEqual(['self1']);
+      await http().put('/api/therapists/self1').set(as('admin')).send({ verified_status: 'verified_basic' }).expect(200);
+      const after = await http().get('/api/therapists?verified_status=pending').set(as('admin')).expect(200);
+      expect(after.body.total).toBe(0);
     });
 
     it('creates a wallpaper and checks the image address', async () => {

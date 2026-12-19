@@ -832,6 +832,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                       category: widget.therapist.category,
                       therapistName: widget.therapist.name,
                       basePrice: widget.therapist.price,
+                      weeklyHours: widget.therapist.weeklyHours,
                     ),
                 transitionsBuilder:
                     (context, animation, secondaryAnimation, child) {

@@ -23,6 +23,40 @@ import '../subscription_plans_screen.dart';
 import '../toast_showcase_screen.dart';
 import '../wallpapers_screen.dart';
 
+const Color kLogoutRed = Color(0xFFD93025);
+
+/// Asks "Log out?", and only if the person agrees signs out and returns to
+/// the sign-in screen. Shared by the patient and practitioner profiles.
+Future<void> confirmAndLogout(BuildContext context) async {
+  HapticFeedback.lightImpact();
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(dialogContext.tr('logout_confirm_title')),
+      content: Text(dialogContext.tr('logout_confirm_message')),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: Text(dialogContext.tr('action_cancel')),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          style: TextButton.styleFrom(foregroundColor: kLogoutRed),
+          child: Text(dialogContext.tr('logout')),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  await FirebaseService.signOut();
+  if (context.mounted) {
+    Navigator.of(context).pushAndRemoveUntil(
+      PageRouteBuilder(pageBuilder: (_, _, _) => const SignInScreen()),
+      (route) => false,
+    );
+  }
+}
+
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
 
@@ -677,7 +711,7 @@ class _ProfileTabState extends State<ProfileTab> {
     );
   }
 
-  static const Color _logoutRed = Color(0xFFD93025);
+  static const Color _logoutRed = kLogoutRed;
 
   // 4. Logout Action Card
   Widget _buildLogoutCard() {
@@ -689,37 +723,7 @@ class _ProfileTabState extends State<ProfileTab> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () async {
-            HapticFeedback.lightImpact();
-            final confirmed = await showDialog<bool>(
-              context: context,
-              builder: (dialogContext) => AlertDialog(
-                title: Text(dialogContext.tr('logout_confirm_title')),
-                content: Text(dialogContext.tr('logout_confirm_message')),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(dialogContext, false),
-                    child: Text(dialogContext.tr('action_cancel')),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.pop(dialogContext, true),
-                    style: TextButton.styleFrom(foregroundColor: _logoutRed),
-                    child: Text(dialogContext.tr('logout')),
-                  ),
-                ],
-              ),
-            );
-            if (confirmed != true || !mounted) return;
-            await FirebaseService.signOut();
-            if (mounted) {
-              Navigator.of(context).pushAndRemoveUntil(
-                PageRouteBuilder(
-                  pageBuilder: (_, _, _) => const SignInScreen(),
-                ),
-                (route) => false,
-              );
-            }
-          },
+          onTap: () => confirmAndLogout(context),
           borderRadius: BorderRadius.circular(20),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

@@ -3,6 +3,21 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/appointment_model.dart';
 import 'firebase_service.dart';
 
+/// The `status` values the app writes. A patient creates `pending`; the
+/// practitioner moves it to `confirmed`, `cancelled` or `completed`.
+const kStatusPending = 'pending';
+const kStatusConfirmed = 'confirmed';
+const kStatusCancelled = 'cancelled';
+const kStatusCompleted = 'completed';
+
+/// A booking still waiting for the practitioner to accept or decline it.
+bool isRequest(AppointmentModel a) =>
+    a.status == kStatusPending || a.status == 'pending_payment';
+
+/// Who booked, for a practitioner's screens.
+String patientLabel(AppointmentModel a) =>
+    a.patientName.isEmpty ? 'Patient' : a.patientName;
+
 /// Where bookings are saved. Faked in tests.
 abstract class BookingRepository {
   /// The signed-in user, or null for a guest.
@@ -40,7 +55,24 @@ class FirestoreBookingRepository implements BookingRepository {
 
   @override
   Future<void> cancel(String appointmentId) =>
-      _appointments.doc(appointmentId).update({'status': 'cancelled'});
+      _appointments.doc(appointmentId).update({'status': kStatusCancelled});
+}
+
+/// Whether [slot] looks like "10:30 AM"; anything else cannot be booked.
+bool isValidSlot(String slot) =>
+    RegExp(r'^(\d+):(\d+) (AM|PM)$').hasMatch(slot);
+
+/// The time to keep selected after changing day: [current] if that day offers
+/// it and it is still free, otherwise the first free offered time (or null).
+String? keepOrPickSlot(
+  String? current,
+  List<String> offered,
+  bool Function(String) isFree,
+) {
+  if (current != null && offered.contains(current) && isFree(current)) {
+    return current;
+  }
+  return offered.where(isFree).firstOrNull;
 }
 
 /// The moment a slot such as "10:30 AM" falls on [day].

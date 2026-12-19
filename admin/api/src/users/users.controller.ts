@@ -12,10 +12,12 @@ import {
   Query,
   Req,
 } from '@nestjs/common';
-import { AUTH_ADMIN, Actor, AuthAdmin } from '../auth/auth-admin';
+import { AUTH_ADMIN, Actor, AuthAdmin, requireSuperAdmin } from '../auth/auth-admin';
 import { AuditService } from '../audit/audit.service';
 import { DATA_STORE, DataStore } from '../data/data-store';
 import { ResourcesService } from '../resources/resources.service';
+
+const PROTECTED = 'A super admin can only be changed with the set-admin script.';
 
 /**
  * Account actions that touch Firebase Auth, not just the profile document.
@@ -45,6 +47,7 @@ export class UsersController {
     result.items = result.items.map((u) => ({
       ...u,
       is_admin: byUid.get(String(u.id))?.admin ?? false,
+      is_super_admin: byUid.get(String(u.id))?.superAdmin ?? false,
       disabled: byUid.get(String(u.id))?.disabled ?? false,
     }));
     return result;
@@ -55,18 +58,25 @@ export class UsersController {
   async one(@Param('id') id: string) {
     const user = await this.resources.get('users', id);
     const [info] = await this.auth.getUsers([id]);
-    return { ...user, is_admin: info?.admin ?? false, disabled: info?.disabled ?? false };
+    return {
+      ...user,
+      is_admin: info?.admin ?? false,
+      is_super_admin: info?.superAdmin ?? false,
+      disabled: info?.disabled ?? false,
+    };
   }
 
-  /** Make an account an admin, or take that away. */
+  /** Make an account an admin, or take that away. Super admins only. */
   @Post(':id/admin')
   async setAdmin(@Param('id') id: string, @Body() body: { admin?: unknown }, @Req() req: { actor: Actor }) {
+    requireSuperAdmin(req.actor);
     if (typeof body?.admin !== 'boolean') throw new BadRequestException('Send { "admin": true | false }.');
     if (id === req.actor.uid && !body.admin) {
       // Locking yourself out would leave nobody able to undo it from here.
       throw new ForbiddenException('You cannot remove your own admin access.');
     }
-    await this.requireAccount(id);
+    const target = await this.requireAccount(id);
+    if (target.superAdmin) throw new ForbiddenException(PROTECTED);
     await this.auth.setAdminClaim(id, body.admin);
     await this.audit.record(req.actor, body.admin ? 'grant-admin' : 'revoke-admin', 'users', id);
     return { ok: true };
@@ -77,7 +87,8 @@ export class UsersController {
   async setDisabled(@Param('id') id: string, @Body() body: { disabled?: unknown }, @Req() req: { actor: Actor }) {
     if (typeof body?.disabled !== 'boolean') throw new BadRequestException('Send { "disabled": true | false }.');
     if (id === req.actor.uid) throw new ForbiddenException('You cannot block your own account.');
-    await this.requireAccount(id);
+    const target = await this.requireAccount(id);
+    if (target.superAdmin) throw new ForbiddenException(PROTECTED);
     await this.auth.setDisabled(id, body.disabled);
     await this.audit.record(req.actor, body.disabled ? 'block-user' : 'unblock-user', 'users', id);
     return { ok: true };
@@ -87,7 +98,8 @@ export class UsersController {
   @Delete(':id')
   async remove(@Param('id') id: string, @Req() req: { actor: Actor }) {
     if (id === req.actor.uid) throw new ForbiddenException('You cannot delete your own account.');
-    await this.requireAccount(id);
+    const target = await this.requireAccount(id);
+    if (target.superAdmin) throw new ForbiddenException(PROTECTED);
     await this.auth.deleteUser(id);
     await this.store.remove('users', id);
     await this.audit.record(req.actor, 'delete-user', 'users', id);
@@ -97,5 +109,6 @@ export class UsersController {
   private async requireAccount(id: string) {
     const [info] = await this.auth.getUsers([id]);
     if (!info) throw new NotFoundException('No such account.');
+    return info;
   }
 }

@@ -35,6 +35,12 @@ service cloud.firestore {
           .hasAny(fields) == false;
     }
 
+    // True when nothing outside the listed fields differs.
+    function changesOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(fields);
+    }
+
     function isPractitionerRole(role) {
       return role in ['raki', 'therapist', 'doctor', 'hakim',
           'physiotherapist', 'psychiatrist'];
@@ -123,9 +129,27 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------ therapists
+    // A practitioner owns the listing whose id is their uid, so a booking made
+    // against it (appointments.therapist_id) reaches them. They can create and
+    // edit it, but it starts as 'pending' and only an admin can approve it or
+    // set a rating or review count.
     match /therapists/{therapistId} {
       allow read: if true;
-      allow write: if isAdmin();
+
+      allow create: if isOwner(therapistId)
+          && isPractitionerRole(roleOf(request.auth.uid))
+          && request.resource.data.therapist_id == therapistId
+          && request.resource.data.verified_status == 'pending'
+          && request.resource.data.rating == 0
+          && request.resource.data.total_reviews == 0;
+
+      allow update: if (isOwner(therapistId)
+              && isPractitionerRole(roleOf(request.auth.uid))
+              && unchanged(['verified_status', 'rating', 'total_reviews',
+                  'created_at', 'therapist_id']))
+          || isAdmin();
+
+      allow delete: if isAdmin();
     }
 
     // ----------------------------------------------------------- appointments
@@ -135,15 +159,43 @@ service cloud.firestore {
               || resource.data.therapist_id == request.auth.uid
               || isAdmin());
 
-      allow create: if isOwner(request.resource.data.patient_id);
+      // A booking is always a request: nothing is confirmed, noted or linked
+      // to a live session until someone else acts on it.
+      allow create: if isOwner(request.resource.data.patient_id)
+          && request.resource.data.status == 'pending'
+          && request.resource.data.get('session_log', null) == null
+          && request.resource.data.get('live_session', null) == null;
 
-      // Patient or therapist may update status/session data, but the two
-      // parties of an appointment can never be swapped.
+      // The two parties of an appointment can never be swapped. Beyond that,
+      // each side may only make the moves the app offers it.
       allow update: if signedIn()
-          && (resource.data.patient_id == request.auth.uid
-              || resource.data.therapist_id == request.auth.uid
-              || isAdmin())
-          && unchanged(['patient_id', 'therapist_id']);
+          && unchanged(['patient_id', 'therapist_id'])
+          && (isAdmin() || patientMove() || practitionerMove());
+
+      // Cancel a booking that is not over, or save the same request again (a
+      // retry after a lost reply).
+      function patientMove() {
+        return resource.data.patient_id == request.auth.uid
+            && ((changesOnly(['status'])
+                    && request.resource.data.status == 'cancelled'
+                    && resource.data.status in ['pending', 'pending_payment',
+                        'confirmed', 'scheduled'])
+                || (resource.data.status == 'pending'
+                    && changesOnly(['scheduled_time', 'created_at', 'fee',
+                        'therapy_type', 'therapist_name', 'patient_name'])));
+      }
+
+      // Answer a request, or close a confirmed session with its notes.
+      function practitionerMove() {
+        return resource.data.therapist_id == request.auth.uid
+            && ((changesOnly(['status'])
+                    && resource.data.status in ['pending', 'pending_payment']
+                    && request.resource.data.status in ['confirmed',
+                        'cancelled'])
+                || (changesOnly(['status', 'session_log'])
+                    && resource.data.status == 'confirmed'
+                    && request.resource.data.status == 'completed'));
+      }
 
       allow delete: if isAdmin();
     }
