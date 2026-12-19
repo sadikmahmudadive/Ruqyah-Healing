@@ -10,8 +10,13 @@ import '../../services/practitioner_appointments.dart';
 import '../../services/symptom_journal.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/animations/page_transitions.dart';
+import '../../widgets/animations/shimmer.dart';
 import '../../widgets/modern_card.dart';
+import '../../widgets/skeletons.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/illustrations/ruqyah_illustrations.dart';
 import '../symptom_journal_screen.dart';
+import 'practitioner_ui.dart';
 
 /// One patient the practitioner knows, from a shared journal, a booking or both.
 class PatientRow {
@@ -98,8 +103,9 @@ class _PatientsTabState extends State<PatientsTab> {
   );
   late final Stream<List<AppointmentModel>> _appointments = widget.appointments
       .forPractitioner(widget.me.uid);
-  List<JournalGrant> _grantList = const [];
-  List<AppointmentModel> _appointmentList = const [];
+  // Null until each stream has answered (or failed).
+  List<JournalGrant>? _grantList;
+  List<AppointmentModel>? _appointmentList;
   String _query = '';
   final _subs = <StreamSubscription<Object?>>[];
   late final Future<String> _code = widget.journal.shareCode(widget.me);
@@ -116,14 +122,24 @@ class _PatientsTabState extends State<PatientsTab> {
   void initState() {
     super.initState();
     _subs.add(
-      _grants.listen((g) {
-        if (mounted) setState(() => _grantList = g);
-      }, onError: (_) {}),
+      _grants.listen(
+        (g) {
+          if (mounted) setState(() => _grantList = g);
+        },
+        onError: (_) {
+          if (mounted) setState(() => _grantList = const []);
+        },
+      ),
     );
     _subs.add(
-      _appointments.listen((a) {
-        if (mounted) setState(() => _appointmentList = a);
-      }, onError: (_) {}),
+      _appointments.listen(
+        (a) {
+          if (mounted) setState(() => _appointmentList = a);
+        },
+        onError: (_) {
+          if (mounted) setState(() => _appointmentList = const []);
+        },
+      ),
     );
   }
 
@@ -142,7 +158,9 @@ class _PatientsTabState extends State<PatientsTab> {
     }
     final f = MaterialLocalizations.of(context);
     final history =
-        _appointmentList.where((a) => a.patientId == row.patientUid).toList()
+        (_appointmentList ?? const <AppointmentModel>[])
+            .where((a) => a.patientId == row.patientUid)
+            .toList()
           ..sort((a, b) => b.scheduledTime.compareTo(a.scheduledTime));
     showModalBottomSheet<void>(
       context: context,
@@ -172,127 +190,128 @@ class _PatientsTabState extends State<PatientsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final all = mergePatients(_grantList, _appointmentList);
+    final loading = _grantList == null || _appointmentList == null;
+    final all = mergePatients(
+      _grantList ?? const [],
+      _appointmentList ?? const [],
+    );
     final q = _query.trim().toLowerCase();
     final rows = q.isEmpty
         ? all
         : all.where((r) => r.name.toLowerCase().contains(q)).toList();
-    return Scaffold(
-      backgroundColor: context.pageBg,
-      appBar: AppBar(
-        backgroundColor: context.pageBg,
-        automaticallyImplyLeading: false,
-        title: Text(
-          context.tr('prac_patients'),
-          style: TextStyle(
-            fontFamily: 'Cinzel',
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            color: context.textPrimary,
+    return PractitionerPage(
+      header: PractitionerHeader(
+        eyebrow: widget.me.name,
+        title: context.tr('prac_patients'),
+        child: TextField(
+          key: const Key('patient_search'),
+          onChanged: (v) => setState(() => _query = v),
+          style: const TextStyle(color: Colors.white),
+          cursorColor: Colors.white,
+          decoration: InputDecoration(
+            hintText: context.tr('prac_search_patients'),
+            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+            prefixIcon: const Icon(Icons.search_rounded, color: Colors.white),
+            filled: true,
+            fillColor: Colors.white.withValues(alpha: 0.14),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: BorderSide.none,
+            ),
           ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
-        children: [
-          FutureBuilder<String>(
-            future: _code,
-            builder: (context, snap) {
-              final code = snap.data;
-              if (code == null) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: ModernCard(
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: code));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(context.tr('prac_code_copied'))),
-                    );
-                  },
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          context.tr('prac_my_code'),
-                          style: TextStyle(color: context.textSecondary),
-                        ),
-                      ),
-                      Text(
-                        code,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 2,
-                          color: context.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+      children: [
+        FutureBuilder<String>(
+          future: _code,
+          builder: (context, snap) {
+            final code = snap.data;
+            if (code == null) {
+              return const Padding(
+                padding: EdgeInsets.only(bottom: 14),
+                child: ShimmerBox(height: 62, radius: 20),
               );
-            },
-          ),
-          TextField(
-            key: const Key('patient_search'),
-            onChanged: (v) => setState(() => _query = v),
-            decoration: InputDecoration(
-              hintText: context.tr('prac_search_patients'),
-              prefixIcon: const Icon(Icons.search_rounded),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          if (rows.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 28),
-              child: Text(
-                context.tr('prac_no_patients'),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: context.textSecondary),
-              ),
-            ),
-          for (final r in rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+            }
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 14),
               child: ModernCard(
-                onTap: () => _open(r),
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: code));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(context.tr('prac_code_copied'))),
+                  );
+                },
                 child: Row(
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            r.name,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: context.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            [
-                              if (r.sessions > 0)
-                                '${r.sessions} ${context.tr('prac_sessions_count')}',
-                              if (r.hasJournal) context.tr('prac_has_journal'),
-                            ].join(' · '),
-                            style: TextStyle(color: context.textSecondary),
-                          ),
-                        ],
+                      child: Text(
+                        context.tr('prac_my_code'),
+                        style: TextStyle(color: context.textSecondary),
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: context.textSecondary,
+                    Text(
+                      code,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 2,
+                        color: context.textPrimary,
+                      ),
                     ),
                   ],
                 ),
               ),
+            );
+          },
+        ),
+        if (loading)
+          const SkeletonList()
+        else if (rows.isEmpty)
+          EmptyState(
+            kind: FlatIllustrationKind.community,
+            title: context.tr('prac_no_patients'),
+          ),
+        for (final r in rows)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: ModernCard(
+              onTap: () => _open(r),
+              child: Row(
+                children: [
+                  PersonAvatar(r.name),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          r.name,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: context.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          [
+                            if (r.sessions > 0)
+                              '${r.sessions} ${context.tr('prac_sessions_count')}',
+                            if (r.hasJournal) context.tr('prac_has_journal'),
+                          ].join(' · '),
+                          style: TextStyle(color: context.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: context.textSecondary,
+                  ),
+                ],
+              ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

@@ -11,10 +11,12 @@ import '../../services/practitioner_listing.dart';
 import '../../services/symptom_journal.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/modern_card.dart';
+import '../../widgets/skeletons.dart';
 import 'listing_setup_screen.dart';
 import 'listing_status.dart';
 import 'weekly_hours_editor.dart';
 import 'practitioner_buttons.dart';
+import 'practitioner_ui.dart';
 
 /// When a practitioner takes bookings, and what is already booked.
 class ScheduleTab extends StatefulWidget {
@@ -149,85 +151,79 @@ class _ScheduleTabState extends State<ScheduleTab> {
     );
   }
 
+  Widget _header() => PractitionerHeader(
+    eyebrow: widget.me.name,
+    title: context.tr('prac_schedule'),
+  );
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.pageBg,
-      appBar: AppBar(
-        backgroundColor: context.pageBg,
-        automaticallyImplyLeading: false,
-        title: Text(
-          context.tr('prac_schedule'),
-          style: TextStyle(
-            fontFamily: 'Cinzel',
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            color: context.textPrimary,
-          ),
-        ),
-      ),
-      body: StreamBuilder<TherapistModel?>(
-        stream: _listing,
-        builder: (context, snap) {
-          final listing = snap.data;
-          if (listing == null) {
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
-              children: [
-                ListingStatusCard(
-                  listing: null,
-                  onSetUp: () => openListingSetup(
-                    context,
-                    widget.me,
-                    widget.listings,
-                    null,
-                  ),
-                ),
-              ],
-            );
-          }
-          final stored = listing.scheduling.weeklyHours;
-          final hours = _edited ?? stored;
-          final changed = !_same(hours, stored);
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+    return StreamBuilder<TherapistModel?>(
+      stream: _listing,
+      builder: (context, snap) {
+        final listing = snap.data;
+        if (snap.connectionState == ConnectionState.waiting) {
+          return PractitionerPage(
+            header: _header(),
+            children: const [SkeletonList()],
+          );
+        }
+        if (listing == null) {
+          return PractitionerPage(
+            header: _header(),
             children: [
-              Text(
+              ListingStatusCard(
+                listing: null,
+                onSetUp: () =>
+                    openListingSetup(context, widget.me, widget.listings, null),
+              ),
+            ],
+          );
+        }
+        final stored = listing.scheduling.weeklyHours;
+        final hours = _edited ?? stored;
+        final changed = !_same(hours, stored);
+        return PractitionerPage(
+          header: _header(),
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(
                 context.tr('prac_weekly_hours'),
                 style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: context.textPrimary,
                 ),
               ),
-              const SizedBox(height: 10),
-              WeeklyHoursEditor(
-                value: hours,
-                onChanged: (v) => setState(() => _edited = v),
-              ),
-              if (hours.isEmpty)
-                Padding(
-                  key: const Key('no_hours_hint'),
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Text(
-                    context.tr('prac_no_hours_hint'),
-                    style: const TextStyle(color: Color(0xFF9A6A07)),
-                  ),
+            ),
+            WeeklyHoursEditor(
+              value: hours,
+              onChanged: (v) => setState(() => _edited = v),
+            ),
+            if (hours.isEmpty)
+              Padding(
+                key: const Key('no_hours_hint'),
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  context.tr('prac_no_hours_hint'),
+                  style: const TextStyle(color: Color(0xFF9A6A07)),
                 ),
-              FilledButton(
-                key: const Key('save_hours'),
-                onPressed: changed && !_saving ? () => _save(hours) : null,
-                style: practitionerFilledStyle(
-                  context,
-                  minimumSize: const Size.fromHeight(50),
-                ),
-                child: Text(context.tr('prac_save_hours')),
               ),
-              _upcoming(_booked),
-            ],
-          );
-        },
-      ),
+            FilledButton(
+              key: const Key('save_hours'),
+              onPressed: changed && !_saving ? () => _save(hours) : null,
+              style: practitionerFilledStyle(
+                context,
+                minimumSize: const Size.fromHeight(50),
+              ),
+              child: Text(context.tr('prac_save_hours')),
+            ),
+            _upcoming(_booked),
+          ],
+        );
+      },
     );
   }
 }

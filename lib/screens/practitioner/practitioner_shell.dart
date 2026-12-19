@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../services/practitioner_appointments.dart';
 import '../../services/practitioner_listing.dart';
 import '../../services/symptom_journal.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/animations/animations.dart';
 import '../../widgets/practitioner_nav_bar.dart';
+import '../../widgets/skeletons.dart';
 import 'patients_tab.dart';
 import 'practitioner_profile_tab.dart';
 import 'schedule_tab.dart';
@@ -70,26 +73,34 @@ class _PractitionerShellState extends State<PractitionerShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.pageBg,
-      extendBody: true,
-      body: FutureBuilder<JournalUser?>(
-        future: _me,
-        builder: (context, snapshot) {
-          final me = snapshot.data;
-          if (me == null) {
-            return Center(
-              child: snapshot.connectionState == ConnectionState.done
-                  ? const SizedBox.shrink()
-                  : const CircularProgressIndicator(),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: context.darkHeaderOverlayStyle,
+      child: Scaffold(
+        backgroundColor: context.pageBg,
+        extendBody: true,
+        body: FutureBuilder<JournalUser?>(
+          future: _me,
+          builder: (context, snapshot) {
+            final me = snapshot.data;
+            if (me == null) {
+              return Center(
+                child: snapshot.connectionState == ConnectionState.done
+                    ? const SizedBox.shrink()
+                    : const SafeArea(child: SkeletonPage()),
+              );
+            }
+            return AnimatedSwitcher(
+              duration: AppMotion.base,
+              switchInCurve: AppMotion.smooth,
+              switchOutCurve: AppMotion.exit,
+              child: KeyedSubtree(key: ValueKey(_tab), child: _page(_tab, me)),
             );
-          }
-          return KeyedSubtree(key: ValueKey(_tab), child: _page(_tab, me));
-        },
-      ),
-      bottomNavigationBar: PractitionerNavBar(
-        current: _tab,
-        onSelected: (t) => setState(() => _tab = t),
+          },
+        ),
+        bottomNavigationBar: PractitionerNavBar(
+          current: _tab,
+          onSelected: (t) => setState(() => _tab = t),
+        ),
       ),
     );
   }

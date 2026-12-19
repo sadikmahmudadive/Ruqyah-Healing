@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../services/booking_service.dart';
 import '../../services/practitioner_listing.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/animations/animations.dart';
+import '../../widgets/modern_card.dart';
 
 /// The times a practitioner can offer. Fixed choices, so a slot is always valid.
 const kSlotChoices = [
@@ -14,7 +17,8 @@ const kSlotChoices = [
   '6:00 PM',
 ];
 
-/// Toggle chips for each weekday. A day with no slot left has no entry.
+/// A card for each weekday with its times in a three-column grid. A day with
+/// no time left has no entry.
 class WeeklyHoursEditor extends StatelessWidget {
   final Map<String, List<String>> value;
   final ValueChanged<Map<String, List<String>>> onChanged;
@@ -25,11 +29,16 @@ class WeeklyHoursEditor extends StatelessWidget {
     required this.onChanged,
   });
 
+  static int _byTime(String a, String b) {
+    final anchor = DateTime(2000);
+    return slotTime(anchor, a).compareTo(slotTime(anchor, b));
+  }
+
   void _toggle(String day, String slot) {
+    HapticFeedback.selectionClick();
     final current = [...(value[day] ?? const <String>[])];
     current.contains(slot) ? current.remove(slot) : current.add(slot);
-    final anchor = DateTime(2000);
-    current.sort((a, b) => slotTime(anchor, a).compareTo(slotTime(anchor, b)));
+    current.sort(_byTime);
     final next = {...value};
     if (current.isEmpty) {
       next.remove(day);
@@ -39,57 +48,85 @@ class WeeklyHoursEditor extends StatelessWidget {
     onChanged(next);
   }
 
+  Widget _slot(BuildContext context, String day, String slot, double width) {
+    final on = value[day]?.contains(slot) ?? false;
+    final fill = context.isDarkMode
+        ? const Color(0xFF1A7F5A)
+        : AppColors.primaryGreen;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: GestureDetector(
+        key: Key('slot_${day}_$slot'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _toggle(day, slot),
+        child: AnimatedContainer(
+          duration: AppMotion.base,
+          curve: AppMotion.standard,
+          width: width,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: on ? fill : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: on ? fill : context.textSecondary.withValues(alpha: 0.28),
+            ),
+          ),
+          child: Text(
+            slot,
+            style: TextStyle(
+              fontFamily: 'PlusJakartaSans',
+              fontSize: 13,
+              fontWeight: on ? FontWeight.w700 : FontWeight.w600,
+              color: on ? Colors.white : context.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final anchor = DateTime(2000);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final day in kWeekdays)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: 44,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      day,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: context.textPrimary,
-                      ),
+            child: ModernCard(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    day,
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontWeight: FontWeight.w800,
+                      color: context.textPrimary,
                     ),
                   ),
-                ),
-                Expanded(
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
+                  const SizedBox(height: 10),
+                  LayoutBuilder(
+                    builder: (context, box) {
+                      final width = (box.maxWidth - 16) / 3;
                       // Slots the editor does not offer (set by an admin) stay.
-                      for (final slot
-                          in {
-                            ...kSlotChoices,
-                            ...?value[day],
-                          }.where(isValidSlot).toList()..sort(
-                            (a, b) => slotTime(
-                              anchor,
-                              a,
-                            ).compareTo(slotTime(anchor, b)),
-                          ))
-                        FilterChip(
-                          key: Key('slot_${day}_$slot'),
-                          label: Text(slot),
-                          selected: value[day]?.contains(slot) ?? false,
-                          onSelected: (_) => _toggle(day, slot),
-                        ),
-                    ],
+                      final slots = {
+                        ...kSlotChoices,
+                        ...?value[day],
+                      }.where(isValidSlot).toList()..sort(_byTime);
+                      return Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final s in slots) _slot(context, day, s, width),
+                        ],
+                      );
+                    },
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
       ],

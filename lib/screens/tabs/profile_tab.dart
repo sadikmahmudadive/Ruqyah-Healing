@@ -22,6 +22,7 @@ import '../signin_screen.dart';
 import '../subscription_plans_screen.dart';
 import '../toast_showcase_screen.dart';
 import '../wallpapers_screen.dart';
+import '../../widgets/skeletons.dart';
 
 const Color kLogoutRed = Color(0xFFD93025);
 
@@ -148,6 +149,9 @@ class _ProfileTabState extends State<ProfileTab> {
             : FutureBuilder<UserModel?>(
                 future: FirebaseService.getUserProfile(currentUser.uid),
                 builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const SafeArea(child: SkeletonPage());
+                  }
                   final userModel = snapshot.data;
 
                   String resolvedName = 'User';

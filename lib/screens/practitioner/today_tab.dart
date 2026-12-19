@@ -9,10 +9,14 @@ import '../../services/practitioner_listing.dart';
 import '../../services/symptom_journal.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/modern_card.dart';
+import '../../widgets/skeletons.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/illustrations/ruqyah_illustrations.dart';
 import 'listing_setup_screen.dart';
 import 'listing_status.dart';
 import 'session_notes_screen.dart';
 import 'practitioner_buttons.dart';
+import 'practitioner_ui.dart';
 
 /// A practitioner's day: requests to answer, the next session and what is
 /// coming later today.
@@ -78,66 +82,78 @@ class _TodayTabState extends State<TodayTab> {
       '${a.therapyType.split('_').first} · ${context.tr(a.therapyType.contains('Online') ? 'prac_online' : 'prac_chamber')}';
 
   Widget _stat(String value, String label) => Expanded(
-    child: ModernCard(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(18),
+      ),
       child: Column(
         children: [
           Text(
             value,
-            style: TextStyle(
+            style: const TextStyle(
+              fontFamily: 'PlusJakartaSans',
               fontSize: 22,
               fontWeight: FontWeight.w800,
-              color: context.textPrimary,
+              color: Colors.white,
             ),
           ),
-          const SizedBox(height: 2),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 11.5, color: context.textSecondary),
+            style: TextStyle(
+              fontSize: 11.5,
+              color: Colors.white.withValues(alpha: 0.8),
+            ),
           ),
         ],
       ),
     ),
   );
 
-  Widget _heading(String text) => Padding(
-    padding: const EdgeInsets.only(top: 22, bottom: 10),
-    child: Text(
-      text,
-      style: TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w800,
-        color: context.textPrimary,
+  Widget _who(AppointmentModel a) => Row(
+    children: [
+      PersonAvatar(patientLabel(a)),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              patientLabel(a),
+              style: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: context.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${_kind(a)}\n${_when(a)}',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: context.textSecondary,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
+    ],
   );
 
   Widget _session(AppointmentModel a, {Widget? action}) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
+    padding: const EdgeInsets.only(bottom: 12),
     child: ModernCard(
-      child: Row(
+      child: Column(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  patientLabel(a),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: context.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${_kind(a)}\n${_when(a)}',
-                  style: TextStyle(color: context.textSecondary, height: 1.4),
-                ),
-              ],
-            ),
-          ),
-          ?action,
+          _who(a),
+          if (action != null) ...[
+            const SizedBox(height: 12),
+            SizedBox(width: double.infinity, child: action),
+          ],
         ],
       ),
     ),
@@ -162,18 +178,7 @@ class _TodayTabState extends State<TodayTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              patientLabel(a),
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: context.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '${_kind(a)}\n${_when(a)}',
-              style: TextStyle(color: context.textSecondary, height: 1.4),
-            ),
+            _who(a),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -200,107 +205,96 @@ class _TodayTabState extends State<TodayTab> {
     );
   }
 
+  Widget _header([TodayView? view]) => PractitionerHeader(
+    eyebrow: widget.me.name,
+    title: context.tr('prac_today'),
+    child: view == null
+        ? null
+        : Row(
+            children: [
+              _stat('${view.today}', context.tr('prac_stat_today')),
+              const SizedBox(width: 10),
+              _stat('${view.thisWeek}', context.tr('prac_stat_week')),
+              const SizedBox(width: 10),
+              _stat('${view.completed}', context.tr('prac_stat_done')),
+            ],
+          ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.pageBg,
-      appBar: AppBar(
-        backgroundColor: context.pageBg,
-        automaticallyImplyLeading: false,
-        title: Text(
-          context.tr('prac_today'),
-          style: TextStyle(
-            fontFamily: 'Cinzel',
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            color: context.textPrimary,
-          ),
-        ),
-      ),
-      body: StreamBuilder<TherapistModel?>(
-        stream: _listing,
-        builder: (context, listingSnap) {
-          final listing = listingSnap.data;
-          final header = [
-            if (listing == null || listing.verifiedStatus == 'pending')
-              Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: ListingStatusCard(
-                  listing: listing,
-                  onSetUp: () => openListingSetup(
-                    context,
-                    widget.me,
-                    widget.listings,
-                    null,
-                  ),
-                ),
-              ),
-          ];
-          // Without a listing nobody can book, so there is nothing to show.
-          if (listing == null) {
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
-              children: header,
-            );
-          }
-          return StreamBuilder<List<AppointmentModel>>(
-            stream: _appointments,
-            builder: (context, snap) {
-              final view = buildTodayView(snap.data ?? const [], _now);
-              final empty =
-                  view.requests.isEmpty &&
-                  view.toClose.isEmpty &&
-                  view.next == null &&
-                  view.recent.isEmpty;
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
-                children: [
-                  ...header,
-                  Row(
-                    children: [
-                      _stat('${view.today}', context.tr('prac_stat_today')),
-                      const SizedBox(width: 10),
-                      _stat('${view.thisWeek}', context.tr('prac_stat_week')),
-                      const SizedBox(width: 10),
-                      _stat('${view.completed}', context.tr('prac_stat_done')),
-                    ],
-                  ),
-                  if (view.requests.isNotEmpty) ...[
-                    _heading(context.tr('prac_requests')),
-                    for (final a in view.requests) _request(a),
-                  ],
-                  if (view.toClose.isNotEmpty) ...[
-                    _heading(context.tr('prac_to_close')),
-                    for (final a in view.toClose)
-                      _session(a, action: _completeButton(a)),
-                  ],
-                  if (view.next != null) ...[
-                    _heading(context.tr('prac_next_session')),
-                    _session(view.next!, action: _completeButton(view.next!)),
-                  ],
-                  if (view.laterToday.isNotEmpty) ...[
-                    _heading(context.tr('prac_later_today')),
-                    for (final a in view.laterToday) _session(a),
-                  ],
-                  if (view.recent.isNotEmpty) ...[
-                    _heading(context.tr('prac_recent')),
-                    for (final a in view.recent) _session(a),
-                  ],
-                  if (empty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 28),
-                      child: Text(
-                        context.tr('prac_no_sessions'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: context.textSecondary),
-                      ),
-                    ),
-                ],
-              );
-            },
+    return StreamBuilder<TherapistModel?>(
+      stream: _listing,
+      builder: (context, listingSnap) {
+        final listing = listingSnap.data;
+        final status = [
+          if (listing == null || listing.verifiedStatus == 'pending')
+            ListingStatusCard(
+              listing: listing,
+              onSetUp: () =>
+                  openListingSetup(context, widget.me, widget.listings, null),
+            ),
+        ];
+        if (listingSnap.connectionState == ConnectionState.waiting) {
+          return PractitionerPage(
+            header: _header(),
+            children: const [SkeletonList()],
           );
-        },
-      ),
+        }
+        // Without a listing nobody can book, so there is nothing to show.
+        if (listing == null) {
+          return PractitionerPage(header: _header(), children: status);
+        }
+        return StreamBuilder<List<AppointmentModel>>(
+          stream: _appointments,
+          builder: (context, snap) {
+            if (snap.connectionState == ConnectionState.waiting) {
+              return PractitionerPage(
+                header: _header(),
+                children: [...status, const SkeletonList()],
+              );
+            }
+            final view = buildTodayView(snap.data ?? const [], _now);
+            final empty =
+                view.requests.isEmpty &&
+                view.toClose.isEmpty &&
+                view.next == null &&
+                view.recent.isEmpty;
+            return PractitionerPage(
+              header: _header(view),
+              children: [
+                ...status,
+                if (view.requests.isNotEmpty) ...[
+                  SectionHeading(context.tr('prac_requests')),
+                  for (final a in view.requests) _request(a),
+                ],
+                if (view.toClose.isNotEmpty) ...[
+                  SectionHeading(context.tr('prac_to_close')),
+                  for (final a in view.toClose)
+                    _session(a, action: _completeButton(a)),
+                ],
+                if (view.next != null) ...[
+                  SectionHeading(context.tr('prac_next_session')),
+                  _session(view.next!, action: _completeButton(view.next!)),
+                ],
+                if (view.laterToday.isNotEmpty) ...[
+                  SectionHeading(context.tr('prac_later_today')),
+                  for (final a in view.laterToday) _session(a),
+                ],
+                if (view.recent.isNotEmpty) ...[
+                  SectionHeading(context.tr('prac_recent')),
+                  for (final a in view.recent) _session(a),
+                ],
+                if (empty)
+                  EmptyState(
+                    kind: FlatIllustrationKind.emptyBookings,
+                    title: context.tr('prac_no_sessions'),
+                  ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 }

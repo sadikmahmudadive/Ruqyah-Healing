@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/modern_card.dart';
 import 'admin_edit_screen.dart';
+import '../../widgets/skeletons.dart';
 
 /// The documents of one collection, searchable, with a way to open, add and
 /// (where allowed) delete them.
@@ -228,7 +229,7 @@ class _AdminListScreenState extends State<AdminListScreen> {
         ],
       );
     }
-    if (_docs == null) return const Center(child: CircularProgressIndicator());
+    if (_docs == null) return const SkeletonPage(count: 6);
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(

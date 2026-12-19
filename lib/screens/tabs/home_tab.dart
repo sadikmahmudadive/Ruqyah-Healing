@@ -49,6 +49,7 @@ import '../pathology_hub_screen.dart';
 import '../ruqyah_hub_screen.dart';
 import '../therapist_marketplace_screen.dart';
 import '../../widgets/islamic_pattern.dart';
+import '../../widgets/skeletons.dart';
 
 /// Modern Home tab.
 ///
@@ -522,6 +523,12 @@ class _HomeTabState extends State<HomeTab> {
     return StreamBuilder<List<AppointmentModel>>(
       stream: FirebaseService.getPatientAppointments(currentUser.uid),
       builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+            child: SkeletonList(count: 1),
+          );
+        }
         final nextApp = nextAppointment(snapshot.data ?? [], DateTime.now());
         if (nextApp == null) {
           return _buildAppointmentCardUI(
@@ -1125,6 +1132,9 @@ class _HomeTabState extends State<HomeTab> {
           FutureBuilder<PrayerTimesModel>(
             future: _prayerTimesFuture,
             builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const SkeletonList(count: 2);
+              }
               final times = snapshot.data ?? PrayerTimesModel.fallback();
 
               final prayers = <(String, String)>[

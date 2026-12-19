@@ -10,6 +10,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/modern_card.dart';
 import 'weekly_hours_editor.dart';
 import 'practitioner_buttons.dart';
+import 'practitioner_ui.dart';
 
 /// The times a new listing starts with.
 const _defaultHours = {
@@ -162,142 +163,147 @@ class _ListingSetupScreenState extends State<ListingSetupScreen> {
         labelText: label,
         errorText: error,
         counterText: '',
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
   );
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.pageBg,
-      appBar: AppBar(
+    return Theme(
+      data: practitionerFormTheme(context),
+      child: Scaffold(
         backgroundColor: context.pageBg,
-        title: Text(
-          context.tr(
-            widget.existing == null
-                ? 'prac_setup_listing'
-                : 'prac_edit_listing',
+        appBar: AppBar(
+          backgroundColor: context.pageBg,
+          title: Text(
+            context.tr(
+              widget.existing == null
+                  ? 'prac_setup_listing'
+                  : 'prac_edit_listing',
+            ),
           ),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-        children: [
-          if (_errors.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: Text(
-                context.tr('prac_fix_fields'),
-                style: const TextStyle(
-                  color: Color(0xFFD93025),
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          _field(
-            'name',
-            _name,
-            context.tr('prac_name'),
-            error: _err('name'),
-            maxLength: 80,
-          ),
-          Text(
-            context.tr('prac_specialties'),
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: context.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final s in kSpecialties)
-                FilterChip(
-                  label: Text(phrase(s)),
-                  selected: _specialties.contains(s),
-                  onSelected: (on) => setState(
-                    () => on ? _specialties.add(s) : _specialties.remove(s),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+          children: [
+            if (_errors.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Text(
+                  context.tr('prac_fix_fields'),
+                  style: const TextStyle(
+                    color: Color(0xFFD93025),
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-            ],
-          ),
-          if (_err('specialties') != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                _err('specialties')!,
+              ),
+            _field(
+              'name',
+              _name,
+              context.tr('prac_name'),
+              error: _err('name'),
+              maxLength: 80,
+            ),
+            Text(
+              context.tr('prac_specialties'),
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: context.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final s in kSpecialties)
+                  FilterChip(
+                    label: Text(phrase(s)),
+                    selected: _specialties.contains(s),
+                    onSelected: (on) => setState(
+                      () => on ? _specialties.add(s) : _specialties.remove(s),
+                    ),
+                  ),
+              ],
+            ),
+            if (_err('specialties') != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  _err('specialties')!,
+                  style: const TextStyle(
+                    color: Color(0xFFD93025),
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            const SizedBox(height: 14),
+            _field(
+              'years',
+              _years,
+              context.tr('prac_experience'),
+              error: _err('experience'),
+              type: TextInputType.number,
+              maxLength: 2,
+            ),
+            _field(
+              'fee',
+              _fee,
+              context.tr('prac_fee'),
+              error: _err('fee'),
+              type: TextInputType.number,
+              maxLength: 7,
+            ),
+            _field('city', _city, context.tr('prac_city'), error: _err('city')),
+            _field(
+              'address',
+              _address,
+              context.tr('prac_address'),
+              maxLength: 200,
+            ),
+            _field(
+              'image',
+              _image,
+              context.tr('prac_image_url'),
+              type: TextInputType.url,
+              maxLength: 300,
+            ),
+            Text(
+              context.tr('prac_weekly_hours'),
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: context.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            WeeklyHoursEditor(
+              value: _hours,
+              onChanged: (v) => setState(() => _hours = v),
+            ),
+            if (_err('hours') != null)
+              Text(
+                _err('hours')!,
                 style: const TextStyle(color: Color(0xFFD93025), fontSize: 12),
               ),
-            ),
-          const SizedBox(height: 14),
-          _field(
-            'years',
-            _years,
-            context.tr('prac_experience'),
-            error: _err('experience'),
-            type: TextInputType.number,
-            maxLength: 2,
-          ),
-          _field(
-            'fee',
-            _fee,
-            context.tr('prac_fee'),
-            error: _err('fee'),
-            type: TextInputType.number,
-            maxLength: 7,
-          ),
-          _field('city', _city, context.tr('prac_city'), error: _err('city')),
-          _field(
-            'address',
-            _address,
-            context.tr('prac_address'),
-            maxLength: 200,
-          ),
-          _field(
-            'image',
-            _image,
-            context.tr('prac_image_url'),
-            type: TextInputType.url,
-            maxLength: 300,
-          ),
-          Text(
-            context.tr('prac_weekly_hours'),
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              color: context.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          WeeklyHoursEditor(
-            value: _hours,
-            onChanged: (v) => setState(() => _hours = v),
-          ),
-          if (_err('hours') != null)
-            Text(
-              _err('hours')!,
-              style: const TextStyle(color: Color(0xFFD93025), fontSize: 12),
-            ),
-          if (_failed)
-            ModernCard(
-              child: Text(
-                context.tr('prac_save_failed'),
-                style: TextStyle(color: context.textPrimary),
+            if (_failed)
+              ModernCard(
+                child: Text(
+                  context.tr('prac_save_failed'),
+                  style: TextStyle(color: context.textPrimary),
+                ),
               ),
+            const SizedBox(height: 16),
+            FilledButton(
+              key: const ValueKey('save_listing'),
+              onPressed: _saving ? null : _save,
+              style: practitionerFilledStyle(
+                context,
+                minimumSize: const Size.fromHeight(52),
+              ),
+              child: Text(context.tr('prac_save')),
             ),
-          const SizedBox(height: 16),
-          FilledButton(
-            key: const ValueKey('save_listing'),
-            onPressed: _saving ? null : _save,
-            style: practitionerFilledStyle(
-              context,
-              minimumSize: const Size.fromHeight(52),
-            ),
-            child: Text(context.tr('prac_save')),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -20,6 +20,9 @@ class ListingStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = listing;
+    final green = context.isDarkMode
+        ? const Color(0xFF81C784)
+        : AppColors.primaryGreen;
     final (
       IconData icon,
       Color color,
@@ -27,7 +30,7 @@ class ListingStatusCard extends StatelessWidget {
     ) = switch (l?.verifiedStatus) {
       null => (
         Icons.storefront_outlined,
-        const Color(0xFF0B4632),
+        green,
         context.tr('prac_setup_listing'),
       ),
       'pending' => (
@@ -40,11 +43,7 @@ class ListingStatusCard extends StatelessWidget {
         const Color(0xFFC9A24B),
         context.tr('prac_verified_gold'),
       ),
-      _ => (
-        Icons.verified_rounded,
-        const Color(0xFF0B4632),
-        context.tr('prac_verified'),
-      ),
+      _ => (Icons.verified_rounded, green, context.tr('prac_verified')),
     };
     return ModernCard(
       onTap: l == null ? onSetUp : null,

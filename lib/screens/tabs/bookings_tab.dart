@@ -14,6 +14,7 @@ import '../../widgets/ruqyah_dua_icon.dart';
 import '../therapist_marketplace_screen.dart';
 import '../video_consultation_screen.dart';
 import '../../widgets/islamic_pattern.dart';
+import '../../widgets/skeletons.dart';
 
 class Therapist {
   final String id;
@@ -158,6 +159,12 @@ class _BookingsTabState extends State<BookingsTab> {
                             currentUser.uid,
                           ),
                           builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const SkeletonList(
+                                padding: EdgeInsets.only(top: 12),
+                              );
+                            }
                             final filtered =
                                 (snapshot.data ?? [])
                                     .where(

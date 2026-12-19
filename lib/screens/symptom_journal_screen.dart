@@ -7,6 +7,7 @@ import '../services/symptom_journal.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/page_transitions.dart';
 import '../widgets/modern_card.dart';
+import '../widgets/skeletons.dart';
 import 'journal_sharing_screen.dart';
 import 'symptom_check_screen.dart';
 
@@ -184,7 +185,7 @@ class _SymptomJournalScreenState extends State<SymptomJournalScreen> {
   }
 
   Widget _buildBody() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const SkeletonPage();
     if (_failed) {
       return const _Message('Could not open the journal. Try again later.');
     }
@@ -199,7 +200,7 @@ class _SymptomJournalScreenState extends State<SymptomJournalScreen> {
         }
         final entries = snapshot.data;
         if (entries == null) {
-          return const Center(child: CircularProgressIndicator());
+          return const SkeletonPage();
         }
         // The button scrolls with the entries; pinned, it cut cards off.
         final items = <Widget>[

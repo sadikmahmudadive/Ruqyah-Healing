@@ -93,7 +93,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
   }
 
   testWidgets('search filters the rows', (tester) async {
@@ -103,7 +104,8 @@ void main() {
     );
     expect(find.text('Amina'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('patient_search')), 'bil');
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Amina'), findsNothing);
     expect(find.text('Bilal'), findsOneWidget);
   });
@@ -116,11 +118,15 @@ void main() {
       items: [appt('a', DateTime(2027, 1, 3), patientId: 'u2', patient: 'Bilal')],
     );
     await tester.tap(find.text('Bilal'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
     expect(find.byType(SymptomJournalScreen), findsNothing);
   });
 
   testWidgets('an empty list says there are no patients', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await pump(tester);
     expect(find.text('No patients yet'), findsOneWidget);
   });
@@ -138,7 +144,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
     for (final q in ['a', 'am', 'ami']) {
       await tester.enterText(find.byKey(const Key('patient_search')), q);
       await tester.pump();

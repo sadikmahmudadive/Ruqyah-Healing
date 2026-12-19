@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ruqyahhealing/widgets/floating_nav_bar.dart';
 import 'package:ruqyahhealing/screens/main_navigation_shell.dart';
 import 'package:ruqyahhealing/services/app_role.dart';
 
@@ -23,15 +24,12 @@ void main() {
     tester,
   ) async {
     await open(tester, Stream.value('raki'));
-    for (final icon in [
-      Icons.today_rounded,
-      Icons.groups_rounded,
-      Icons.event_note_rounded,
-      Icons.person_rounded,
-    ]) {
-      expect(find.byIcon(icon), findsOneWidget, reason: '$icon');
+    for (final tab in ['today', 'patients', 'schedule', 'profile']) {
+      expect(find.byKey(Key('nav_$tab')), findsOneWidget, reason: tab);
     }
     expect(find.text('Today'), findsOneWidget); // the selected tab's label
+    // The same bar as the patient app.
+    expect(find.byType(FloatingNavBar), findsOneWidget);
     expect(find.text('Home'), findsNothing);
   });
 
@@ -44,14 +42,18 @@ void main() {
       'psychiatrist',
     ]) {
       await open(tester, Stream.value(role));
-      expect(find.byIcon(Icons.event_note_rounded), findsOneWidget, reason: role);
+      expect(
+        find.byKey(const Key('nav_schedule')),
+        findsOneWidget,
+        reason: role,
+      );
     }
   });
 
   testWidgets('a patient keeps the five patient tabs', (tester) async {
     await open(tester, Stream.value('patient'));
     expect(find.text('Home'), findsWidgets);
-    expect(find.byIcon(Icons.event_note_rounded), findsNothing);
+    expect(find.byKey(const Key('nav_schedule')), findsNothing);
   });
 
   testWidgets('a role that cannot be read falls back to the patient app', (
@@ -73,7 +75,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     expect(viewAsPatient.value, isFalse);
-    expect(find.byIcon(Icons.event_note_rounded), findsOneWidget);
+    expect(find.byKey(const Key('nav_schedule')), findsOneWidget);
     expect(find.text('Home'), findsNothing);
   });
 

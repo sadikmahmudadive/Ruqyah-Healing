@@ -5,6 +5,7 @@ import '../services/symptom_journal.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/page_transitions.dart';
 import '../widgets/modern_card.dart';
+import '../widgets/skeletons.dart';
 import 'symptom_journal_screen.dart';
 
 /// A practitioner's view: their own code, and the patients who shared a
@@ -94,12 +95,16 @@ class _PatientJournalsScreenState extends State<PatientJournalsScreen> {
               ),
             ),
           const SizedBox(height: 24),
+          if (_patients == null && _problem == null) const SkeletonList(),
           if (_patients != null)
             StreamBuilder<List<JournalGrant>>(
               stream: _patients,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return Text('Could not load patients.', style: muted);
+                }
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const SkeletonList();
                 }
                 final grants = snapshot.data ?? const [];
                 if (grants.isEmpty) {

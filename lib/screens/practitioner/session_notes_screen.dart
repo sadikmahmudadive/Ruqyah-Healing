@@ -6,6 +6,7 @@ import '../../services/booking_service.dart';
 import '../../services/practitioner_appointments.dart';
 import '../../theme/app_theme.dart';
 import 'practitioner_buttons.dart';
+import 'practitioner_ui.dart';
 
 const _maxNotes = 1000;
 
@@ -101,52 +102,54 @@ class _SessionNotesScreenState extends State<SessionNotesScreen> {
         labelText: label,
         errorText: _error(c),
         alignLabelWithHint: true,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
   );
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.pageBg,
-      appBar: AppBar(
+    return Theme(
+      data: practitionerFormTheme(context),
+      child: Scaffold(
         backgroundColor: context.pageBg,
-        title: Text(
-          patientLabel(widget.appointment),
-          style: TextStyle(color: context.textPrimary),
+        appBar: AppBar(
+          backgroundColor: context.pageBg,
+          title: Text(
+            patientLabel(widget.appointment),
+            style: TextStyle(color: context.textPrimary),
+          ),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-        children: [
-          _field(
-            const Key('notes_happened'),
-            _happened,
-            context.tr('prac_what_happened'),
-          ),
-          _field(
-            const Key('notes_recommendations'),
-            _recommendations,
-            context.tr('prac_recommendations'),
-          ),
-          if (_hasPoints)
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+          children: [
             _field(
-              const Key('notes_points'),
-              _points,
-              context.tr('prac_points_treated'),
-              lines: 1,
+              const Key('notes_happened'),
+              _happened,
+              context.tr('prac_what_happened'),
             ),
-          FilledButton(
-            key: const Key('save_notes'),
-            onPressed: _saving ? null : _save,
-            style: practitionerFilledStyle(
-              context,
-              minimumSize: const Size.fromHeight(50),
+            _field(
+              const Key('notes_recommendations'),
+              _recommendations,
+              context.tr('prac_recommendations'),
             ),
-            child: Text(context.tr('prac_save_notes')),
-          ),
-        ],
+            if (_hasPoints)
+              _field(
+                const Key('notes_points'),
+                _points,
+                context.tr('prac_points_treated'),
+                lines: 1,
+              ),
+            FilledButton(
+              key: const Key('save_notes'),
+              onPressed: _saving ? null : _save,
+              style: practitionerFilledStyle(
+                context,
+                minimumSize: const Size.fromHeight(50),
+              ),
+              child: Text(context.tr('prac_save_notes')),
+            ),
+          ],
+        ),
       ),
     );
   }

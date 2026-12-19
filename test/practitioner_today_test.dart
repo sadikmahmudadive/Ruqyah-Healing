@@ -130,6 +130,9 @@ void main() {
     });
 
     testWidgets('Decline sends a decline', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
       final appointments = FakeAppointments([
         appt('r1', DateTime(2027, 1, 7, 9)),
       ]);
@@ -139,7 +142,7 @@ void main() {
         appointments: appointments,
       );
       await tester.tap(find.text('Decline'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
       expect(appointments.answered, ['r1 decline']);
     });
 

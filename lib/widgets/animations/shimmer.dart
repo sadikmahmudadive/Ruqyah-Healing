@@ -60,6 +60,17 @@ class _ShimmerBoxState extends State<ShimmerBox>
             ? Colors.white.withValues(alpha: 0.12)
             : Colors.white.withValues(alpha: 0.55));
 
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      return Container(
+        width: widget.width,
+        height: widget.height,
+        decoration: BoxDecoration(
+          color: base,
+          borderRadius: BorderRadius.circular(widget.radius),
+        ),
+      );
+    }
+
     return AnimatedBuilder(
       animation: _ctrl,
       builder: (context, _) {

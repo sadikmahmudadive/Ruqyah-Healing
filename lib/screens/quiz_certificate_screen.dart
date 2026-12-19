@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import '../widgets/animations/animations.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/modern_card.dart';
+import '../widgets/skeletons.dart';
 
 /// How long the learner has to answer each quiz question.
 const int kQuizSecondsPerQuestion = 30;
@@ -345,7 +346,7 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen>
   Widget _body(BuildContext context) {
     switch (_load) {
       case _Load.loading:
-        return const Center(child: CircularProgressIndicator());
+        return const SkeletonPage();
       case _Load.failed:
         return _LoadFailed(onRetry: _retryLoad);
       case _Load.ready:

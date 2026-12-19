@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/symptom_journal.dart';
 import '../theme/app_theme.dart';
 import '../widgets/modern_card.dart';
+import '../widgets/skeletons.dart';
 
 /// Where a patient adds or removes the practitioners who can open their
 /// journal.
@@ -143,6 +144,9 @@ class _JournalSharingScreenState extends State<JournalSharingScreen> {
             stream: _grants,
             builder: (context, snapshot) {
               if (snapshot.hasError) return const Text('Could not load.');
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const SkeletonList(count: 2);
+              }
               final grants = snapshot.data ?? const [];
               if (grants.isEmpty) {
                 return Text(
