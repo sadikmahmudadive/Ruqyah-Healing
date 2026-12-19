@@ -12,6 +12,7 @@ import 'patients_tab.dart';
 import 'practitioner_profile_tab.dart';
 import 'schedule_tab.dart';
 import 'today_tab.dart';
+import '../../widgets/app_background.dart';
 
 /// What a practitioner (raki, therapist, doctor and the other practitioner
 /// roles) sees instead of the patient tabs.
@@ -75,8 +76,7 @@ class _PractitionerShellState extends State<PractitionerShell> {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: context.darkHeaderOverlayStyle,
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         extendBody: true,
         body: FutureBuilder<JournalUser?>(
           future: _me,

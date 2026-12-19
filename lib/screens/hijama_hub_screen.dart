@@ -13,7 +13,7 @@ import 'hijama_body_map_screen.dart';
 import 'hijama_session_detail_screen.dart';
 import 'hijama_types_screen.dart';
 import 'therapist_marketplace_screen.dart';
-import '../widgets/islamic_pattern.dart';
+import '../widgets/app_background.dart';
 
 /// The first day from [from] on that is the 17th, 19th or 21st of its Hijri
 /// month, the days recommended for hijama.
@@ -41,8 +41,7 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             // 1. Top Dark Green Header Area
@@ -106,26 +105,21 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
       child: Row(
         children: [
           // Back Button
           Container(
             width: 44,
             height: 44,
-            margin: const EdgeInsets.only(right: 14),
+            margin: EdgeInsets.only(right: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -144,17 +138,17 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
-                    color: Color(0xFFD49E35),
+                    color: context.headerGold,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   context.tr('hub_tagline'),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: const Color(0xFF81C784),
+                    color: context.headerMint,
                   ),
                 ),
               ],
@@ -170,9 +164,9 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.help_outline_rounded,
-                color: Color(0xFFD49E35),
+                color: context.headerGold,
                 size: 20,
               ),
               onPressed: () {

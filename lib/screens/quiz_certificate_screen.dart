@@ -12,6 +12,7 @@ import '../widgets/animations/animations.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/modern_card.dart';
 import '../widgets/skeletons.dart';
+import '../widgets/app_background.dart';
 
 /// How long the learner has to answer each quiz question.
 const int kQuizSecondsPerQuestion = 30;
@@ -324,10 +325,8 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: context.pageBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
@@ -336,7 +335,7 @@ class _QuizCertificateScreenState extends State<QuizCertificateScreen>
           context.tr('quiz_screen_title'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppType.title.copyWith(color: context.textPrimary),
+          style: AppType.title.copyWith(color: context.headerInk),
         ),
       ),
       body: SafeArea(top: false, child: _body(context)),

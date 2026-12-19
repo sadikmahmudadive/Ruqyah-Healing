@@ -10,6 +10,7 @@ import '../widgets/modern_card.dart';
 import '../widgets/skeletons.dart';
 import 'journal_sharing_screen.dart';
 import 'symptom_check_screen.dart';
+import '../widgets/app_background.dart';
 
 /// The symptom journal of one patient. Without [patientUid] it is the
 /// signed-in user's own; a practitioner opens it with a patient's uid.
@@ -134,10 +135,8 @@ class _SymptomJournalScreenState extends State<SymptomJournalScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: context.pageBg,
         title: Text(
           _own ? 'Symptom Journal' : widget.patientName ?? 'Patient journal',
         ),

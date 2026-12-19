@@ -574,6 +574,13 @@ const kPhrases = <String, List<String>>{
     'معالج مارکیٹ پلیس',
     'Pasar Terapis',
   ],
+  'All': ['সব', 'الكل', 'سب', 'Semua'],
+  'Find a Practitioner': [
+    'চিকিৎসক বা সেবাদানকারী খুঁজুন',
+    'ابحث عن ممارس',
+    'معالج تلاش کریں',
+    'Cari Praktisi',
+  ],
   'Dhaka, Bangladesh': [
     'ঢাকা, বাংলাদেশ',
     'دكا، بنغلاديش',

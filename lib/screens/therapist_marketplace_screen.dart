@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-import '../theme/app_gradients.dart';
+import '../localization/app_localizations.dart';
 import '../localization/phrases.dart';
 import '../services/practitioner_listing.dart';
 import '../theme/app_theme.dart';
@@ -13,7 +13,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/illustrations/ruqyah_illustrations.dart';
 import 'tabs/bookings_tab.dart';
 import 'therapist_profile_screen.dart';
-import '../widgets/islamic_pattern.dart';
+import '../widgets/app_background.dart';
 
 class TherapistMarketplaceScreen extends StatefulWidget {
   final String initialCategory;
@@ -21,11 +21,18 @@ class TherapistMarketplaceScreen extends StatefulWidget {
   /// Where real practitioners' approved listings come from; tests pass a fake.
   final ListingRepository? listings;
 
+  /// The Doctors screen: every provider, filtered by kind, not specialty.
+  final bool byProviderType;
+
   const TherapistMarketplaceScreen({
     super.key,
     this.initialCategory = 'Ruqyah',
     this.listings,
-  });
+  }) : byProviderType = false;
+
+  const TherapistMarketplaceScreen.doctors({super.key, this.listings})
+    : initialCategory = 'All',
+      byProviderType = true;
 
   @override
   State<TherapistMarketplaceScreen> createState() =>
@@ -39,17 +46,14 @@ class _TherapistMarketplaceScreenState
   String _viewMode = 'List';
   final TextEditingController _searchController = TextEditingController();
 
-  final List<String> _categories = const [
-    'Ruqyah',
-    'Hijama',
-    'Acupuncture',
-    'Acupressure',
-    'Ayurvedic',
-    'Unani',
-    'Medicine',
-    'Pathology',
-    'Counseling',
-  ];
+  List<String> get _categories =>
+      widget.byProviderType ? const ['All', ...kProviderTypes] : kSpecialties;
+
+  bool _inCategory(Therapist t) {
+    if (!widget.byProviderType) return t.category == _selectedCategory;
+    return _selectedCategory == 'All' ||
+        (t.providerType ?? providerTypeFor(t.category)) == _selectedCategory;
+  }
 
   @override
   void initState() {
@@ -190,6 +194,7 @@ class _TherapistMarketplaceScreenState
       isVerified: true,
       avatarUrl: 'assets/logo/logo_app.png',
       category: 'Ayurvedic',
+      providerType: 'doctor',
       latitude: 23.7850,
       longitude: 90.3990,
     ),
@@ -260,7 +265,7 @@ class _TherapistMarketplaceScreenState
   @override
   Widget build(BuildContext context) {
     final filteredTherapists = [..._real, ..._allTherapists].where((therapist) {
-      final matchesCategory = therapist.category == _selectedCategory;
+      final matchesCategory = _inCategory(therapist);
       final matchesVerified = !_verifiedOnly || therapist.isVerified;
       final query = _searchController.text.toLowerCase().trim();
       final matchesQuery =
@@ -277,8 +282,7 @@ class _TherapistMarketplaceScreenState
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             _buildTopHeader(),
@@ -371,11 +375,6 @@ class _TherapistMarketplaceScreenState
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -385,15 +384,15 @@ class _TherapistMarketplaceScreenState
               Container(
                 width: 44,
                 height: 44,
-                margin: const EdgeInsets.only(right: 14),
+                margin: EdgeInsets.only(right: 14),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_rounded,
-                    color: Colors.white,
+                    color: context.headerInk,
                     size: 20,
                   ),
                   onPressed: () => Navigator.of(context).pop(),
@@ -405,29 +404,33 @@ class _TherapistMarketplaceScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      phrase('Therapist Marketplace'),
+                      phrase(
+                        widget.byProviderType
+                            ? 'Find a Practitioner'
+                            : 'Therapist Marketplace',
+                      ),
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: context.headerInk,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.location_on_rounded,
-                          color: Color(0xFFD49E35),
+                          color: context.headerGold,
                           size: 14,
                         ),
-                        const SizedBox(width: 4),
+                        SizedBox(width: 4),
                         Text(
                           phrase('Dhaka, Bangladesh'),
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 13,
-                            color: Colors.white.withValues(alpha: 0.8),
+                            color: context.headerInkSoft,
                           ),
                         ),
                       ],
@@ -437,22 +440,22 @@ class _TherapistMarketplaceScreenState
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
           Container(
             height: 52,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: context.cardBg,
               borderRadius: BorderRadius.circular(18),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.search_rounded,
                   color: AppColors.lightTextMuted,
                   size: 22,
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 Expanded(
                   child: TextField(
                     controller: _searchController,
@@ -480,15 +483,15 @@ class _TherapistMarketplaceScreenState
                   height: 36,
                   decoration: BoxDecoration(
                     color: context.isDarkMode
-                        ? const Color(0xFF182E25)
+                        ? Color(0xFF182E25)
                         : AppColors.tintMint,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
                     Icons.tune_rounded,
                     color: context.isDarkMode
-                        ? const Color(0xFF81C784)
-                        : const Color(0xFF0B4632),
+                        ? context.headerMint
+                        : Color(0xFF0B4632),
                     size: 20,
                   ),
                 ),
@@ -545,7 +548,7 @@ class _TherapistMarketplaceScreenState
                     : [],
               ),
               child: Text(
-                phrase(cat),
+                kProviderTypes.contains(cat) ? context.tr(cat) : phrase(cat),
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13.5,

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/symptom_questions.dart';
 import '../theme/app_theme.dart';
 import '../widgets/modern_card.dart';
+import '../widgets/app_background.dart';
 
 /// Lets the user pick an assessment, tap an answer to each question and see
 /// the result. [onRecord] receives the text to store as soon as the last
@@ -44,10 +45,8 @@ class _SymptomCheckScreenState extends State<SymptomCheckScreen> {
   @override
   Widget build(BuildContext context) {
     final assessment = _assessment;
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: context.pageBg,
         title: Text(assessment?.title ?? 'Pre-assessment'),
       ),
       body: ListView(

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_toast.dart';
 import 'cart_checkout_screen.dart';
 import 'product_details_screen.dart';
-import '../widgets/islamic_pattern.dart';
+import '../widgets/app_background.dart';
 
 class StoreProduct {
   final String id;
@@ -127,8 +126,7 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             // 1. Top Dark Green Header Area
@@ -188,26 +186,21 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
       child: Row(
         children: [
           // Back Button
           Container(
             width: 44,
             height: 44,
-            margin: const EdgeInsets.only(right: 14),
+            margin: EdgeInsets.only(right: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -219,42 +212,42 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Store',
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: context.headerInk,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Row(
                   children: [
                     Container(
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFD49E35),
+                      decoration: BoxDecoration(
+                        color: context.headerGold,
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    const Text(
+                    SizedBox(width: 6),
+                    Text(
                       'Quality tools for safe practice.',
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFFD49E35),
+                        color: context.headerGold,
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    SizedBox(width: 6),
                     Container(
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFD49E35),
+                      decoration: BoxDecoration(
+                        color: context.headerGold,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -275,16 +268,16 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.shopping_bag_outlined,
-                    color: Colors.white,
+                    color: context.headerInk,
                     size: 20,
                   ),
                   onPressed: () {
                     HapticFeedback.selectionClick();
                     Navigator.of(context).push(
                       PageRouteBuilder(
-                        pageBuilder: (_, _, _) => const CartCheckoutScreen(),
+                        pageBuilder: (_, _, _) => CartCheckoutScreen(),
                         transitionsBuilder:
                             (context, animation, secondaryAnimation, child) {
                               return FadeTransition(
@@ -295,7 +288,7 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
                                 child: child,
                               );
                             },
-                        transitionDuration: const Duration(milliseconds: 300),
+                        transitionDuration: Duration(milliseconds: 300),
                       ),
                     );
                   },
@@ -306,18 +299,18 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
                   right: 2,
                   top: 2,
                   child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
+                    padding: EdgeInsets.all(4),
+                    decoration: BoxDecoration(
                       color: Color(0xFF0B4632),
                       shape: BoxShape.circle,
                     ),
                     child: Text(
                       '$_cartCount',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: context.headerInk,
                       ),
                     ),
                   ),

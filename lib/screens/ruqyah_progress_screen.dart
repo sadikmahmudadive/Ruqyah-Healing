@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
 import '../widgets/adhkar_reminder_card.dart';
 import '../widgets/animations/page_transitions.dart';
-import '../widgets/islamic_pattern.dart';
 import 'symptom_journal_screen.dart';
+import '../widgets/app_background.dart';
 
 class RuqyahProgressScreen extends StatefulWidget {
   const RuqyahProgressScreen({super.key});
@@ -45,8 +44,7 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             // 1. Top Dark Green Header Area
@@ -111,26 +109,21 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
       child: Row(
         children: [
           // Back Button
           Container(
             width: 44,
             height: 44,
-            margin: const EdgeInsets.only(right: 14),
+            margin: EdgeInsets.only(right: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -146,7 +139,7 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.2,
-                color: Color(0xFFD49E35),
+                color: context.headerGold,
               ),
             ),
           ),

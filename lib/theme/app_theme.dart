@@ -129,8 +129,9 @@ extension AppThemeContext on BuildContext {
   SystemUiOverlayStyle get systemOverlayStyle {
     return SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: isDarkMode ? Brightness.light : Brightness.dark,
-      statusBarBrightness: isDarkMode ? Brightness.dark : Brightness.light,
+      // The page background is dark at the top in both themes.
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
       systemNavigationBarColor: Colors.transparent,
       systemNavigationBarIconBrightness: isDarkMode
           ? Brightness.light

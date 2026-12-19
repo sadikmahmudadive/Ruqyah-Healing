@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../widgets/animations/animations.dart';
 import '../widgets/app_toast.dart';
 import 'guidance_results_screen.dart';
+import '../widgets/app_background.dart';
 
 class AISymptomGuideScreen extends StatefulWidget {
   const AISymptomGuideScreen({super.key});
@@ -101,8 +102,7 @@ class _AISymptomGuideScreenState extends State<AISymptomGuideScreen>
             ? Brightness.light
             : Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: SafeArea(
           top: false,
           child: Column(
@@ -214,10 +214,6 @@ class _AISymptomGuideScreenState extends State<AISymptomGuideScreen>
         right: 18,
         bottom: 18,
       ),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
-      ),
       child: Row(
         children: [
           _buildHeaderButton(
@@ -225,7 +221,7 @@ class _AISymptomGuideScreenState extends State<AISymptomGuideScreen>
             onTap: () => Navigator.of(context).pop(),
           ),
 
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
 
           Expanded(
             child: Column(
@@ -236,35 +232,35 @@ class _AISymptomGuideScreenState extends State<AISymptomGuideScreen>
                     Container(
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFD4A43A),
+                      decoration: BoxDecoration(
+                        color: context.headerGold,
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const SizedBox(width: 7),
-                    const Text(
+                    SizedBox(width: 7),
+                    Text(
                       'AI ASSISTANT',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 9.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.2,
-                        color: Color(0xFFD4A43A),
+                        color: context.headerGold,
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
 
-                const Text(
+                Text(
                   'AI Symptom Guide',
                   style: TextStyle(
                     fontFamily: 'Cinzel',
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
-                    color: Colors.white,
+                    color: context.headerInk,
                   ),
                 ),
               ],

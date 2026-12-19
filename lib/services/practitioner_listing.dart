@@ -19,6 +19,25 @@ const kSpecialties = [
   'Counseling',
 ];
 
+/// The kinds of provider the Doctors screen lists, as stored account roles.
+const kProviderTypes = [
+  'raki',
+  'therapist',
+  'doctor',
+  'hakim',
+  'physiotherapist',
+  'psychiatrist',
+];
+
+/// The best guess for a listing that does not say what kind of provider it is.
+String providerTypeFor(String specialty) => switch (specialty) {
+  'Ruqyah' => 'raki',
+  'Medicine' || 'Pathology' => 'doctor',
+  'Unani' => 'hakim',
+  'Counseling' => 'psychiatrist',
+  _ => 'therapist',
+};
+
 /// What a practitioner of [role] most likely offers; they can change it.
 List<String> defaultSpecialtiesFor(String role) => switch (role) {
   'raki' => ['Ruqyah'],
@@ -40,6 +59,7 @@ class ListingDraft {
   final String address;
   final String imageUrl;
   final Map<String, List<String>> weeklyHours;
+  final String practitionerType;
 
   const ListingDraft({
     required this.name,
@@ -50,6 +70,7 @@ class ListingDraft {
     required this.address,
     required this.imageUrl,
     required this.weeklyHours,
+    this.practitionerType = '',
   });
 }
 
@@ -116,6 +137,7 @@ class FirestoreListingRepository implements ListingRepository {
       .set(
         TherapistModel(
           therapistId: uid,
+          practitionerType: d.practitionerType,
           name: d.name.trim(),
           profileImageUrl: d.imageUrl.trim(),
           specialties: d.specialties,
@@ -143,6 +165,8 @@ class FirestoreListingRepository implements ListingRepository {
   @override
   Future<void> update(String uid, ListingDraft d) => _col.doc(uid).update({
     'name': d.name.trim(),
+    if (d.practitionerType.isNotEmpty)
+      'practitioner_type': d.practitionerType,
     'profile_image_url': d.imageUrl.trim(),
     'specialties': d.specialties,
     'experience_years': d.experienceYears,
@@ -190,4 +214,7 @@ Therapist toMarketplace(TherapistModel m) => Therapist(
   latitude: m.location.latitude,
   longitude: m.location.longitude,
   weeklyHours: m.scheduling.weeklyHours,
+  providerType: m.practitionerType.isNotEmpty
+      ? m.practitionerType
+      : providerTypeFor(m.specialties.isEmpty ? '' : m.specialties.first),
 );

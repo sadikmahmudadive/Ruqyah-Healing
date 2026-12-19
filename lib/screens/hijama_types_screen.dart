@@ -7,6 +7,7 @@ import '../widgets/animations/page_transitions.dart';
 import '../widgets/hijama_type_logo.dart';
 import '../widgets/modern_card.dart';
 import 'therapist_marketplace_screen.dart';
+import '../widgets/app_background.dart';
 
 /// All cupping types, searchable in the app's language or in English.
 class HijamaTypesScreen extends StatefulWidget {
@@ -29,10 +30,8 @@ class _HijamaTypesScreenState extends State<HijamaTypesScreen> {
             type.name('en').toLowerCase().contains(query))
           type,
     ];
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: context.pageBg,
         title: Text(context.tr('hub_types_title')),
       ),
       body: Column(

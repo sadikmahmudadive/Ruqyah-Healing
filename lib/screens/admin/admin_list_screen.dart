@@ -8,6 +8,7 @@ import '../../widgets/app_toast.dart';
 import '../../widgets/modern_card.dart';
 import 'admin_edit_screen.dart';
 import '../../widgets/skeletons.dart';
+import '../../widgets/app_background.dart';
 
 /// The documents of one collection, searchable, with a way to open, add and
 /// (where allowed) delete them.
@@ -164,16 +165,14 @@ class _AdminListScreenState extends State<AdminListScreen> {
   @override
   Widget build(BuildContext context) {
     final docs = _visible;
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: context.pageBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         title: Text(
           _r.label,
-          style: AppType.title.copyWith(color: context.textPrimary),
+          style: AppType.title.copyWith(color: context.headerInk),
         ),
       ),
       floatingActionButton: _r.canCreate

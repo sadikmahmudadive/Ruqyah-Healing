@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../localization/app_localizations.dart';
-import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/animations.dart';
-import '../widgets/islamic_pattern.dart';
 import '../widgets/modern_card.dart';
 import 'therapist_marketplace_screen.dart';
+import '../widgets/app_background.dart';
 
 /// One offering listed on a [WellnessHubScreen].
 class WellnessOffering {
@@ -85,8 +84,7 @@ class WellnessHubScreen extends StatelessWidget {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             _header(context),
@@ -132,43 +130,38 @@ class WellnessHubScreen extends StatelessWidget {
         20,
         20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: BoxDecoration(
-        gradient: AppGradients.emeraldGradient,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const BackButton(color: Colors.white),
-          const SizedBox(width: 4),
+          BackButton(color: context.headerInk),
+          SizedBox(width: 4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 Text(
                   context.tr(titleKey),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                    color: context.headerInk,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   context.tr(summaryKey),
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 13,
-                    color: Colors.white.withValues(alpha: 0.8),
+                    color: context.headerInkSoft,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Icon(icon, size: 40, color: AppColors.accentGold),
         ],
       ),

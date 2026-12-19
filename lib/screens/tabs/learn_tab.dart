@@ -4,17 +4,16 @@ import 'package:flutter/services.dart';
 import '../../localization/app_localizations.dart';
 import '../../services/course_access_service.dart';
 import '../../services/learn_progress_service.dart';
-import '../../theme/app_gradients.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/animations/animations.dart';
 import '../../widgets/illustrations/ruqyah_illustrations.dart';
-import '../../widgets/islamic_pattern.dart';
 import '../../widgets/learn/category_row.dart';
 import '../../widgets/learn/learn_switch.dart';
 import '../../widgets/modern_card.dart';
 import '../community_screen.dart';
 import '../learn/courses_view.dart';
 import '../learn/learn_free_view.dart';
+import '../../widgets/app_background.dart';
 
 export '../../widgets/learn/learn_switch.dart' show LearnSide;
 
@@ -87,8 +86,7 @@ class _LearnTabState extends State<LearnTab> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             _Header(side: _side, onSide: _setSide),
@@ -146,11 +144,6 @@ class _Header extends StatelessWidget {
         start: 20,
         end: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -167,10 +160,10 @@ class _Header extends StatelessWidget {
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.15),
                   ),
-                  icon: const BackButtonIcon(),
-                  color: Colors.white,
+                  icon: BackButtonIcon(),
+                  color: context.headerInk,
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
               ],
               Expanded(
                 child: Column(
@@ -181,23 +174,23 @@ class _Header extends StatelessWidget {
                       context.tr('learning'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: context.headerInk,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2),
                     Text(
                       context.tr('learning_sub'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12.5,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.lightMint,
+                        color: context.headerMint,
                       ),
                     ),
                   ],
@@ -205,7 +198,7 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           LearnSwitch(side: side, onChanged: onSide),
         ],
       ),

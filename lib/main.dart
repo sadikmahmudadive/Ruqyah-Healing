@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'widgets/app_background.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
@@ -62,7 +63,9 @@ class RuqyahHealingApp extends StatelessWidget {
               ],
               // Toasts live above the Navigator so they survive navigation.
               builder: (context, child) =>
-                  AppToastHost(child: child ?? const SizedBox.shrink()),
+                  AppToastHost(
+                    child: BackgroundFadeScope.wrap(context, child),
+                  ),
               home: const SplashScreen(),
             );
           },

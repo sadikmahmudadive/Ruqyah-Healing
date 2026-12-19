@@ -6,6 +6,7 @@ import 'empty_state.dart' show FloatingIllustration;
 import 'google_logo.dart';
 import 'illustrations/ruqyah_illustrations.dart';
 import 'islamic_pattern.dart';
+import 'app_background.dart';
 
 /// Shared building blocks for the sign-in and sign-up screens.
 ///
@@ -25,8 +26,7 @@ extension AuthPalette on BuildContext {
       isDarkMode ? AppColors.accentGold : AppColors.primaryGreen;
 
   /// Text drawn on top of [authAccent].
-  Color get authOnAccent =>
-      isDarkMode ? const Color(0xFF1A1405) : Colors.white;
+  Color get authOnAccent => isDarkMode ? const Color(0xFF1A1405) : Colors.white;
 
   /// Inline links ("Forgot password?", "Sign up").
   Color get authLink =>
@@ -119,8 +119,7 @@ class _AuthScaffoldState extends State<AuthScaffold>
             ? Brightness.light
             : Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.authBg,
+      child: AppScaffold(
         body: Stack(
           children: [
             // A faint geometric wash behind the header, fading out.
@@ -445,50 +444,38 @@ class _AuthCarouselState<T> extends State<AuthCarousel<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final bg = context.authBg;
     return SizedBox(
       height: _itemHeight * _visible,
-      child: Stack(
-        children: [
-          PageView.builder(
-            controller: _controller,
-            scrollDirection: Axis.vertical,
-            itemCount: widget.options.length * _loops,
-            onPageChanged: (i) {
-              HapticFeedback.selectionClick();
-              widget.onChanged(widget.options[i % widget.options.length].value);
+      // Fade the peeking cards out, like a wheel, over whatever is behind.
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0x40000000),
+            Color(0xFF000000),
+            Color(0xFF000000),
+            Color(0x40000000),
+          ],
+          stops: [0.0, 0.3, 0.7, 1.0],
+        ).createShader(rect),
+        child: PageView.builder(
+          controller: _controller,
+          scrollDirection: Axis.vertical,
+          itemCount: widget.options.length * _loops,
+          onPageChanged: (i) {
+            HapticFeedback.selectionClick();
+            widget.onChanged(widget.options[i % widget.options.length].value);
+          },
+          itemBuilder: (context, i) => AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              final distance = (_page() - i).abs().clamp(0.0, 1.0);
+              return _card(context, i, distance);
             },
-            itemBuilder: (context, i) => AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) {
-                final distance = (_page() - i).abs().clamp(0.0, 1.0);
-                return _card(context, i, distance);
-              },
-            ),
           ),
-          // Fade the peeking cards into the page, like a wheel.
-          IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  // Fade to the page colour at zero alpha, not to
-                  // Colors.transparent (transparent black), which would
-                  // pass through a grey.
-                  colors: [
-                    bg.withValues(alpha: 0.75),
-                    bg.withValues(alpha: 0),
-                    bg.withValues(alpha: 0),
-                    bg.withValues(alpha: 0.75),
-                  ],
-                  stops: const [0.0, 0.3, 0.7, 1.0],
-                ),
-              ),
-              child: const SizedBox.expand(),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

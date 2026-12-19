@@ -4,14 +4,13 @@ import 'package:flutter/services.dart';
 import '../models/wallpaper_model.dart';
 import '../services/firebase_service.dart';
 import '../services/wallpaper_downloader.dart';
-import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/animations.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/illustrations/ruqyah_illustrations.dart';
-import '../widgets/islamic_pattern.dart';
 import '../widgets/modern_card.dart';
+import '../widgets/app_background.dart';
 
 /// Islamic wallpapers the admin team uploads. Browse by category, open one
 /// full screen, and save it to the phone's gallery.
@@ -91,8 +90,7 @@ class _WallpapersScreenState extends State<WallpapersScreen> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             _buildHeader(),
@@ -136,26 +134,21 @@ class _WallpapersScreenState extends State<WallpapersScreen> {
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
-            margin: const EdgeInsetsDirectional.only(end: 14),
+            margin: EdgeInsetsDirectional.only(end: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: IconButton(
               tooltip: 'Back',
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -166,7 +159,7 @@ class _WallpapersScreenState extends State<WallpapersScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'WALLPAPERS',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -175,10 +168,10 @@ class _WallpapersScreenState extends State<WallpapersScreen> {
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
-                    color: Color(0xFFD49E35),
+                    color: context.headerGold,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   'Islamic wallpapers for your phone',
                   maxLines: 1,
@@ -186,7 +179,7 @@ class _WallpapersScreenState extends State<WallpapersScreen> {
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.8),
+                    color: context.headerInkSoft,
                   ),
                 ),
               ],

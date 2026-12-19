@@ -50,6 +50,7 @@ import '../ruqyah_hub_screen.dart';
 import '../therapist_marketplace_screen.dart';
 import '../../widgets/islamic_pattern.dart';
 import '../../widgets/skeletons.dart';
+import '../../widgets/app_background.dart';
 
 /// Modern Home tab.
 ///
@@ -143,8 +144,7 @@ class _HomeTabState extends State<HomeTab> {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: context.systemOverlayStyle,
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: SafeArea(
           child: CustomScrollView(
             physics: const BouncingScrollPhysics(
@@ -279,13 +279,13 @@ class _HomeTabState extends State<HomeTab> {
             shape: BoxShape.circle,
             border: Border.all(color: context.cardBorder, width: 2.0),
             boxShadow: AppElevation.subtle,
-            image: const DecorationImage(
+            image: DecorationImage(
               image: AssetImage('assets/logo/logo_app.png'),
               fit: BoxFit.cover,
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
 
         Expanded(
           child: Column(
@@ -297,17 +297,17 @@ class _HomeTabState extends State<HomeTab> {
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: context.textSecondary,
+                  color: context.headerInkSoft,
                 ),
               ),
-              const SizedBox(height: 2),
+              SizedBox(height: 2),
               Text(
                 userName,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: context.textPrimary,
+                  color: context.headerInk,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -320,16 +320,16 @@ class _HomeTabState extends State<HomeTab> {
           icon: Icons.notifications_none_rounded,
           onTap: () =>
               Navigator.of(context)
-                  .push(AppPageRoute.sharedAxis(const NotificationScreen())),
+                  .push(AppPageRoute.sharedAxis(NotificationScreen())),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: 8),
         _CircleIconButton(
           customChild: AiIcon(color: context.textPrimary, size: 22),
           onTap: () =>
               Navigator.of(context)
-                  .push(AppPageRoute.sharedAxis(const AISymptomGuideScreen())),
+                  .push(AppPageRoute.sharedAxis(AISymptomGuideScreen())),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: 8),
         _buildHeaderEmergencyButton(),
       ],
     );

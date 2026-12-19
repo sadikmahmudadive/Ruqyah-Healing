@@ -13,8 +13,8 @@ import '../../widgets/illustrations/ruqyah_illustrations.dart';
 import '../../widgets/ruqyah_dua_icon.dart';
 import '../therapist_marketplace_screen.dart';
 import '../video_consultation_screen.dart';
-import '../../widgets/islamic_pattern.dart';
 import '../../widgets/skeletons.dart';
+import '../../widgets/app_background.dart';
 
 class Therapist {
   final String id;
@@ -37,6 +37,9 @@ class Therapist {
   /// which uses the fixed default times.
   final Map<String, List<String>>? weeklyHours;
 
+  /// 'raki', 'doctor', ...; null on a sample means it follows its category.
+  final String? providerType;
+
   const Therapist({
     required this.id,
     required this.name,
@@ -54,6 +57,7 @@ class Therapist {
     this.latitude = 23.8103, // Default to Dhaka
     this.longitude = 90.4125,
     this.weeklyHours,
+    this.providerType,
   });
 }
 
@@ -124,8 +128,7 @@ class _BookingsTabState extends State<BookingsTab> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             // 1. Top Dark Green Header Area
@@ -288,11 +291,6 @@ class _BookingsTabState extends State<BookingsTab> {
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: const BoxDecoration(
-        gradient: AppGradients.greenHeaderGradient,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -305,22 +303,22 @@ class _BookingsTabState extends State<BookingsTab> {
                   children: [
                     Text(
                       context.tr('patient_portal'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
-                        color: Color(0xFF81C784),
+                        color: context.headerMint,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4),
                     Text(
                       context.tr('my_appointments'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: context.headerInk,
                       ),
                     ),
                   ],
@@ -336,9 +334,9 @@ class _BookingsTabState extends State<BookingsTab> {
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.calendar_month_rounded,
-                    color: Colors.white,
+                    color: context.headerInk,
                     size: 22,
                   ),
                   onPressed: () {
@@ -349,15 +347,15 @@ class _BookingsTabState extends State<BookingsTab> {
             ],
           ),
 
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
 
           // Filter Segment Tabs Pill Row
           Row(
             children: [
               _buildFilterPill('Upcoming', context.tr('upcoming')),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _buildFilterPill('Completed', context.tr('completed')),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _buildFilterPill('Cancelled', context.tr('cancelled')),
             ],
           ),
@@ -383,7 +381,7 @@ class _BookingsTabState extends State<BookingsTab> {
           decoration: BoxDecoration(
             color: isSelected
                 ? Colors.white
-                : Colors.white.withValues(alpha: 0.15),
+                : const Color(0xFF0B4632).withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Center(

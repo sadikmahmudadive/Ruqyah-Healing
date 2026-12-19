@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
 import '../widgets/illustrations/ruqyah_illustrations.dart';
 import 'acupuncture_point_map_screen.dart';
 import 'pain_stress_monitor_screen.dart';
 import 'therapist_marketplace_screen.dart';
-import '../widgets/islamic_pattern.dart';
+import '../widgets/app_background.dart';
 
 class AcupunctureHubScreen extends StatefulWidget {
   const AcupunctureHubScreen({super.key});
@@ -33,8 +32,7 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             // 1. Top Dark Green Header Area
@@ -149,26 +147,21 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
       child: Row(
         children: [
           // Back Button
           Container(
             width: 44,
             height: 44,
-            margin: const EdgeInsets.only(right: 14),
+            margin: EdgeInsets.only(right: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -180,17 +173,17 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'ACUPUNCTURE HUB',
                   style: TextStyle(
                     fontFamily: 'Cinzel',
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
-                    color: Color(0xFFD49E35),
+                    color: context.headerGold,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   'HOLISTIC HEALING • VERIFIED CARE',
                   style: TextStyle(
@@ -198,7 +191,7 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: const Color(0xFF81C784),
+                    color: context.headerMint,
                   ),
                 ),
               ],

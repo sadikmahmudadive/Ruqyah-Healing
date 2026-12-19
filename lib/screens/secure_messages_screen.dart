@@ -6,7 +6,7 @@ import '../widgets/app_toast.dart';
 import 'book_appointment_screen.dart';
 import 'video_consultation_screen.dart';
 import '../theme/app_theme.dart';
-import '../widgets/islamic_pattern.dart';
+import '../widgets/app_background.dart';
 
 class SecureMessagesScreen extends StatefulWidget {
   final String practitionerName;
@@ -102,8 +102,8 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: AppColors.lightBackground,
+      child: AppScaffold(
+        alwaysLight: true,
         body: Column(
           children: [
             // 1. Top Dark Green Header Area
@@ -177,26 +177,21 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: const BoxDecoration(
-        gradient: AppGradients.greenHeaderGradient,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
       child: Row(
         children: [
           // Back Button
           Container(
             width: 44,
             height: 44,
-            margin: const EdgeInsets.only(right: 14),
+            margin: EdgeInsets.only(right: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -207,7 +202,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
                   'SECURE',
                   style: TextStyle(
@@ -215,7 +210,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.0,
-                    color: Color(0xFF81C784),
+                    color: context.headerMint,
                   ),
                 ),
                 SizedBox(height: 4),
@@ -225,7 +220,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: context.headerInk,
                   ),
                 ),
               ],
@@ -241,9 +236,9 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.edit_square,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () {

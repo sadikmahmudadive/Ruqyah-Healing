@@ -23,6 +23,7 @@ import '../subscription_plans_screen.dart';
 import '../toast_showcase_screen.dart';
 import '../wallpapers_screen.dart';
 import '../../widgets/skeletons.dart';
+import '../../widgets/app_background.dart';
 
 const Color kLogoutRed = Color(0xFFD93025);
 
@@ -75,10 +76,8 @@ class _ProfileTabState extends State<ProfileTab> {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: context.systemOverlayStyle,
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         appBar: AppBar(
-          backgroundColor: context.pageBg,
           elevation: 0,
           titleSpacing: 20,
           automaticallyImplyLeading: false,
@@ -89,7 +88,7 @@ class _ProfileTabState extends State<ProfileTab> {
               fontSize: 24,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.5,
-              color: context.textPrimary,
+              color: context.headerInk,
             ),
           ),
           actions: [

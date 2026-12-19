@@ -8,6 +8,7 @@ import 'book_appointment_screen.dart';
 import 'tabs/bookings_tab.dart';
 import '../localization/phrases.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_background.dart';
 
 class TherapistProfileScreen extends StatefulWidget {
   final Therapist therapist;
@@ -55,13 +56,12 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: AppColors.lightBackground,
+      child: AppScaffold(
+        alwaysLight: true,
         appBar: AppBar(
-          backgroundColor: AppColors.lightBackground,
           elevation: 0,
           leading: Padding(
             padding: const EdgeInsets.only(left: 16.0, top: 8.0, bottom: 8.0),
@@ -92,7 +92,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
               fontFamily: 'PlusJakartaSans',
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: AppColors.lightTextPrimary,
+              color: context.headerInk,
             ),
           ),
           actions: [

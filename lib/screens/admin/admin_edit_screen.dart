@@ -7,6 +7,7 @@ import '../../admin/admin_resources.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/modern_card.dart';
+import '../../widgets/app_background.dart';
 
 /// The result of reading a form: what to write, or what is wrong.
 class AdminFormResult {
@@ -213,16 +214,14 @@ class _AdminEditScreenState extends State<AdminEditScreen> {
   @override
   Widget build(BuildContext context) {
     final data = widget.doc?.data ?? const <String, dynamic>{};
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: context.pageBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         title: Text(
           _editing ? 'Edit ${_r.singular}' : 'New ${_r.singular}',
-          style: AppType.title.copyWith(color: context.textPrimary),
+          style: AppType.title.copyWith(color: context.headerInk),
         ),
       ),
       body: ListView(

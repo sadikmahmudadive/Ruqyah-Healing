@@ -9,6 +9,7 @@ import '../widgets/health_index_builder.dart';
 import '../widgets/hijama_cupping_icon.dart';
 import '../widgets/ruqyah_dua_icon.dart';
 import 'settings_screen.dart';
+import '../widgets/app_background.dart';
 
 class HealthProfileDetailScreen extends StatefulWidget {
   const HealthProfileDetailScreen({super.key});
@@ -23,10 +24,8 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: context.systemOverlayStyle,
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         appBar: AppBar(
-          backgroundColor: context.pageBg,
           elevation: 0,
           titleSpacing: 8,
           leading: Padding(

@@ -12,6 +12,7 @@ import 'main_navigation_shell.dart';
 import '../localization/phrases.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/animations.dart';
+import '../widgets/app_background.dart';
 
 class BookingConfirmationScreen extends StatefulWidget {
   final String doctorName;
@@ -237,13 +238,12 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: AppColors.lightBackground,
+      child: AppScaffold(
+        alwaysLight: true,
         appBar: AppBar(
-          backgroundColor: AppColors.lightBackground,
           elevation: 0,
           leading: Padding(
             padding: const EdgeInsets.only(left: 16.0, top: 8.0, bottom: 8.0),
@@ -274,7 +274,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
               fontFamily: 'PlusJakartaSans',
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: AppColors.lightTextPrimary,
+              color: context.headerInk,
             ),
           ),
           actions: [

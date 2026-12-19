@@ -4,6 +4,7 @@ import '../services/symptom_journal.dart';
 import '../theme/app_theme.dart';
 import '../widgets/modern_card.dart';
 import '../widgets/skeletons.dart';
+import '../widgets/app_background.dart';
 
 /// Where a patient adds or removes the practitioners who can open their
 /// journal.
@@ -107,10 +108,8 @@ class _JournalSharingScreenState extends State<JournalSharingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: context.pageBg,
         title: const Text('Share journal'),
       ),
       body: ListView(

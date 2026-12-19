@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 
 import '../models/recitation.dart';
 import '../services/ruqyah_api_service.dart';
-import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/motion.dart';
 import '../widgets/app_toast.dart';
@@ -14,6 +13,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/illustrations/ruqyah_illustrations.dart';
 import '../widgets/islamic_pattern.dart';
 import 'full_audio_player_screen.dart';
+import '../widgets/app_background.dart';
 
 class AudioLibraryScreen extends StatefulWidget {
   const AudioLibraryScreen({super.key});
@@ -248,8 +248,7 @@ class _AudioLibraryScreenState extends State<AudioLibraryScreen> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             _buildTopHeader(),
@@ -353,35 +352,28 @@ class _AudioLibraryScreenState extends State<AudioLibraryScreen> {
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: const IslamicPatternDecoration(
-        radius: BorderRadius.vertical(bottom: Radius.circular(32)),
-      ),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
-      ),
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
-            margin: const EdgeInsets.only(right: 14),
+            margin: EdgeInsets.only(right: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: IconButton(
               tooltip: 'Back',
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
               padding: EdgeInsets.zero,
             ),
           ),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -406,7 +398,7 @@ class _AudioLibraryScreenState extends State<AudioLibraryScreen> {
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12,
-                    color: Colors.white70,
+                    color: context.headerInkSoft,
                   ),
                 ),
               ],
@@ -416,26 +408,26 @@ class _AudioLibraryScreenState extends State<AudioLibraryScreen> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFFD49E35).withValues(alpha: 0.25),
+              color: context.headerGold.withValues(alpha: 0.25),
               shape: BoxShape.circle,
               border: Border.all(
-                color: const Color(0xFFD49E35).withValues(alpha: 0.6),
+                color: context.headerGold.withValues(alpha: 0.6),
                 width: 1.2,
               ),
             ),
             child: IconButton(
               icon: _isSyncing
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation(Color(0xFFD49E35)),
+                        valueColor: AlwaysStoppedAnimation(context.headerGold),
                       ),
                     )
-                  : const Icon(
+                  : Icon(
                       Icons.sync_rounded,
-                      color: Color(0xFFD49E35),
+                      color: context.headerGold,
                       size: 22,
                     ),
               tooltip: 'Sync live API data',

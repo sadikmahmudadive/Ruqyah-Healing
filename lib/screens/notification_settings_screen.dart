@@ -4,10 +4,9 @@ import 'package:flutter/services.dart';
 
 import '../services/notification_prefs.dart';
 import '../services/notification_service.dart';
-import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_toast.dart';
-import '../widgets/islamic_pattern.dart';
+import '../widgets/app_background.dart';
 
 /// Which notifications the app sends, and whether the phone lets them through.
 class NotificationSettingsScreen extends StatefulWidget {
@@ -104,8 +103,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             _buildHeader(),
@@ -194,25 +192,20 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
-            margin: const EdgeInsets.only(right: 14),
+            margin: EdgeInsets.only(right: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -225,7 +218,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               fontFamily: 'PlusJakartaSans',
               fontSize: 22,
               fontWeight: FontWeight.w700,
-              color: Colors.white,
+              color: context.headerInk,
             ),
           )),],
       ),

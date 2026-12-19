@@ -16,8 +16,10 @@ TherapistModel listingModel({
     'Mon': ['9:00 AM'],
   },
   int fee = 1200,
+  String practitionerType = '',
 }) => TherapistModel(
   therapistId: id,
+  practitionerType: practitionerType,
   name: name,
   profileImageUrl: '',
   specialties: specialties,

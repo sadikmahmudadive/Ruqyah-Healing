@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_gradients.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/islamic_pattern.dart';
+import '../../widgets/app_background.dart';
 
 /// The green patterned header of the main app's tabs, with an optional block
 /// under the title (stats, a search field).
@@ -30,17 +29,12 @@ class PractitionerHeader extends StatelessWidget {
         20,
         20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: const BoxDecoration(
-        gradient: AppGradients.greenHeaderGradient,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              if (leading != null) ...[leading!, const SizedBox(width: 14)],
+              if (leading != null) ...[leading!, SizedBox(width: 14)],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,22 +43,22 @@ class PractitionerHeader extends StatelessWidget {
                       eyebrow.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
-                        color: Color(0xFF81C784),
+                        color: context.headerMint,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4),
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: context.headerInk,
                       ),
                     ),
                   ],
@@ -72,7 +66,7 @@ class PractitionerHeader extends StatelessWidget {
               ),
             ],
           ),
-          if (child != null) ...[const SizedBox(height: 18), child!],
+          if (child != null) ...[SizedBox(height: 18), child!],
         ],
       ),
     );
@@ -93,8 +87,7 @@ class PractitionerPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       body: Column(
         children: [
           header,

@@ -9,7 +9,7 @@ import 'audio_library_screen.dart';
 import 'full_audio_player_screen.dart';
 import 'ruqyah_progress_screen.dart';
 import 'video_consultation_screen.dart';
-import '../widgets/islamic_pattern.dart';
+import '../widgets/app_background.dart';
 
 class RuqyahHubScreen extends StatefulWidget {
   const RuqyahHubScreen({super.key});
@@ -44,8 +44,7 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             // 1. Top Dark Green Header Area
@@ -115,11 +114,6 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
       // The skyline sits behind the title, in the header's bottom-right corner.
       child: Stack(
         clipBehavior: Clip.hardEdge,
@@ -142,15 +136,15 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
         Container(
           width: 44,
           height: 44,
-          margin: const EdgeInsets.only(right: 14),
+          margin: EdgeInsets.only(right: 14),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.15),
             shape: BoxShape.circle,
           ),
           child: IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_rounded,
-              color: Colors.white,
+              color: context.headerInk,
               size: 20,
             ),
             onPressed: () => Navigator.of(context).pop(),
@@ -162,24 +156,24 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'RUQYAH HUB',
                 style: TextStyle(
                   fontFamily: 'Cinzel',
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.2,
-                  color: Color(0xFFD49E35),
+                  color: context.headerGold,
                 ),
               ),
-              const SizedBox(height: 2),
-              const Text(
+              SizedBox(height: 2),
+              Text(
                 'May Allah grant you shifa and peace',
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF81C784),
+                  color: context.headerMint,
                 ),
               ),
             ],

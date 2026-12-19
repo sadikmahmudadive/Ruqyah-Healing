@@ -13,6 +13,7 @@ import '../../widgets/learn/course_video_player.dart';
 import '../../widgets/modern_card.dart';
 import '../course_detail_screen.dart';
 import '../quiz_certificate_screen.dart';
+import '../../widgets/app_background.dart';
 
 /// Full playback of an owned course's lessons.
 ///
@@ -153,10 +154,8 @@ class _CoursePlayerScreenState extends State<CoursePlayerScreen> {
     final completed = _completed;
     final allDone = _allDone;
 
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: context.pageBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
@@ -164,7 +163,7 @@ class _CoursePlayerScreenState extends State<CoursePlayerScreen> {
           course.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppType.title.copyWith(color: context.textPrimary),
+          style: AppType.title.copyWith(color: context.headerInk),
         ),
       ),
       body: SafeArea(

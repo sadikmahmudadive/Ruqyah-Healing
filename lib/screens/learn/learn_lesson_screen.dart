@@ -9,6 +9,7 @@ import '../../services/learn_progress_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/animations/animations.dart';
 import '../../widgets/learn/course_video_player.dart';
+import '../../widgets/app_background.dart';
 
 /// One free lesson: a video (full playback) or an article, a "Mark as done"
 /// toggle and a "Next lesson" button when there is one.
@@ -99,10 +100,8 @@ class _LearnLessonScreenState extends State<LearnLessonScreen> {
     final next = _next;
     final body = lesson.body.trim();
 
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: context.pageBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
@@ -110,7 +109,7 @@ class _LearnLessonScreenState extends State<LearnLessonScreen> {
           category?.title ?? context.tr('lessons_count_noun'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppType.title.copyWith(color: context.textPrimary),
+          style: AppType.title.copyWith(color: context.headerInk),
         ),
       ),
       body: SafeArea(

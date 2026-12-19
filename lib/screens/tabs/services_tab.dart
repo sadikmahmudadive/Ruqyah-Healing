@@ -23,9 +23,11 @@ import '../hijama_hub_screen.dart';
 import '../medicine_hub_screen.dart';
 import '../pathology_hub_screen.dart';
 import '../ruqyah_hub_screen.dart';
+import '../therapist_marketplace_screen.dart';
 import '../unani_hub_screen.dart';
 import 'learn_tab.dart';
 import '../../widgets/islamic_pattern.dart';
+import '../../widgets/app_background.dart';
 
 /// Modern Services tab.
 ///
@@ -129,6 +131,14 @@ class _ServicesTabState extends State<ServicesTab> {
         target: const WellnessHubScreen.psychology(),
       ),
       _ServiceEntry(
+        title: context.tr('doctors_title'),
+        description: context.tr('doctors_sub'),
+        icon: Icons.medical_services_outlined,
+        iconBg: AppColors.tintMint,
+        iconColor: AppColors.primaryGreen,
+        target: const TherapistMarketplaceScreen.doctors(),
+      ),
+      _ServiceEntry(
         title: context.tr('courses_title'),
         description: context.tr('courses_sub'),
         icon: Icons.menu_book_rounded,
@@ -148,10 +158,8 @@ class _ServicesTabState extends State<ServicesTab> {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: context.systemOverlayStyle,
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         appBar: AppBar(
-          backgroundColor: context.pageBg,
           elevation: 0,
           titleSpacing: 20,
           automaticallyImplyLeading: false,
@@ -162,7 +170,7 @@ class _ServicesTabState extends State<ServicesTab> {
               fontSize: 24,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.5,
-              color: context.textPrimary,
+              color: context.headerInk,
             ),
           ),
           actions: [
@@ -479,19 +487,7 @@ class _ServicesTabState extends State<ServicesTab> {
               ],
             ),
             const SizedBox(height: 14),
-            Text(
-              s.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'Cinzel',
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.9,
-                height: 1.2,
-                color: context.textPrimary,
-              ),
-            ),
+            _tileTitle(s.title),
             const SizedBox(height: 5),
             Text(
               s.description,
@@ -507,6 +503,31 @@ class _ServicesTabState extends State<ServicesTab> {
           ],
         ),
       ),
+    );
+  }
+
+  /// A square tile's title. A single long word shrinks to fit rather than
+  /// breaking in the middle.
+  Widget _tileTitle(String title) {
+    final oneWord = !title.trim().contains(' ');
+    final text = Text(
+      title,
+      maxLines: oneWord ? 1 : 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: 'Cinzel',
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.9,
+        height: 1.2,
+        color: context.textPrimary,
+      ),
+    );
+    if (!oneWord) return text;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: text,
     );
   }
 

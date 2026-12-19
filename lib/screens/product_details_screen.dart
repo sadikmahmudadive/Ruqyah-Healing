@@ -5,6 +5,7 @@ import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_toast.dart';
 import 'equipment_store_screen.dart';
+import '../widgets/app_background.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final StoreProduct product;
@@ -64,10 +65,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: context.systemOverlayStyle,
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         appBar: AppBar(
-          backgroundColor: context.pageBg,
           elevation: 0,
           leading: Padding(
             padding: const EdgeInsets.only(left: 16.0, top: 8.0, bottom: 8.0),
@@ -94,7 +93,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               fontFamily: 'PlusJakartaSans',
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: context.textPrimary,
+              color: context.headerInk,
             ),
           ),
           actions: [

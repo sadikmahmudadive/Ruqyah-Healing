@@ -6,6 +6,7 @@ import '../../admin/admin_resources.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/modern_card.dart';
 import 'admin_list_screen.dart';
+import '../../widgets/app_background.dart';
 
 /// The in-app admin panel: how much there is of everything, and a way into
 /// each collection. Only reachable for accounts with the `admin` claim (the
@@ -67,16 +68,14 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final failed = _counts.values.any((c) => c == -1);
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: context.pageBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         title: Text(
           'Admin panel',
-          style: AppType.title.copyWith(color: context.textPrimary),
+          style: AppType.title.copyWith(color: context.headerInk),
         ),
         actions: [
           IconButton(

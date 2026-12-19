@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../widgets/app_toast.dart';
 import 'secure_messages_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_background.dart';
 
 class OrderTrackingScreen extends StatefulWidget {
   final String orderId;
@@ -36,8 +37,8 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: AppColors.lightBackground,
+      child: AppScaffold(
+        alwaysLight: true,
         body: Column(
           children: [
             // 1. Top Dark Green Header Area
@@ -124,7 +125,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         left: 20,
         right: 20,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Color(0xFF0B4632),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
       ),
@@ -134,15 +135,15 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           Container(
             width: 44,
             height: 44,
-            margin: const EdgeInsets.only(right: 14),
+            margin: EdgeInsets.only(right: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -157,7 +158,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: context.headerInk,
               ),
             ),
           ),

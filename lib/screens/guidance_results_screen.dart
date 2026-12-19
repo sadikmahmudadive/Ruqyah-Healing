@@ -6,8 +6,8 @@ import '../theme/app_theme.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/medicine_icon.dart';
 import '../widgets/ruqyah_dua_icon.dart';
-import '../widgets/islamic_pattern.dart';
 import 'medicine_hub_screen.dart';
+import '../widgets/app_background.dart';
 
 class GuidanceResultsScreen extends StatefulWidget {
   const GuidanceResultsScreen({super.key});
@@ -43,8 +43,7 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             // 1. Top Dark Green Header Area
@@ -119,26 +118,21 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
       child: Row(
         children: [
           // Back Button
           Container(
             width: 44,
             height: 44,
-            margin: const EdgeInsets.only(right: 14),
+            margin: EdgeInsets.only(right: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -150,25 +144,25 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'YOUR RESULTS',
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.0,
-                    color: Color(0xFF81C784),
+                    color: context.headerMint,
                   ),
                 ),
-                const SizedBox(height: 4),
-                const Text(
+                SizedBox(height: 4),
+                Text(
                   'GUIDANCE RESULTS',
                   style: TextStyle(
                     fontFamily: 'Cinzel',
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
-                    color: Color(0xFFD49E35),
+                    color: context.headerGold,
                   ),
                 ),
               ],

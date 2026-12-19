@@ -16,6 +16,7 @@ import '../widgets/learn/learn_thumbnail.dart';
 import '../widgets/learn/purchase_sheet.dart';
 import '../widgets/modern_card.dart';
 import 'learn/course_player_screen.dart';
+import '../widgets/app_background.dart';
 
 enum _DetailTab { curriculum, overview, instructor }
 
@@ -134,10 +135,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     final owned = _owned;
     final resume = _resumeLesson;
 
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: context.pageBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
@@ -145,7 +144,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           learnCategoryById(course.categoryId)?.title ?? '',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppType.title.copyWith(color: context.textPrimary),
+          style: AppType.title.copyWith(color: context.headerInk),
         ),
       ),
       body: Column(

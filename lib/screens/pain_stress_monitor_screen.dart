@@ -7,6 +7,7 @@ import '../theme/app_gradients.dart';
 import '../widgets/app_toast.dart';
 import 'secure_messages_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_background.dart';
 
 class PainStressMonitorScreen extends StatefulWidget {
   const PainStressMonitorScreen({super.key});
@@ -150,19 +151,18 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: AppColors.lightBackground,
+      child: AppScaffold(
+        alwaysLight: true,
         appBar: AppBar(
-          backgroundColor: AppColors.lightBackground,
           elevation: 0,
           leading: Padding(
-            padding: const EdgeInsets.only(left: 16.0, top: 8.0, bottom: 8.0),
+            padding: EdgeInsets.only(left: 16.0, top: 8.0, bottom: 8.0),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.headerInk,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: AppColors.lightCardBorder,
@@ -170,7 +170,7 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
                 ),
               ),
               child: IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_rounded,
                   color: AppColors.lightTextPrimary,
                   size: 20,
@@ -182,14 +182,14 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
           ),
           centerTitle: true,
           title: Column(
-            children: const [
+            children: [
               Text(
                 'Pain & Stress Monitor',
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.lightTextPrimary,
+                  color: context.headerInk,
                 ),
               ),
               SizedBox(height: 2),
@@ -198,14 +198,14 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 12,
-                  color: AppColors.lightTextSecondary,
+                  color: context.headerInkSoft,
                 ),
               ),
             ],
           ),
           actions: [
             Padding(
-              padding: const EdgeInsets.only(
+              padding: EdgeInsets.only(
                 right: 16.0,
                 top: 8.0,
                 bottom: 8.0,
@@ -214,7 +214,7 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.headerInk,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: AppColors.lightCardBorder,
@@ -222,7 +222,7 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
                   ),
                 ),
                 child: IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.settings_outlined,
                     color: AppColors.lightTextPrimary,
                     size: 20,

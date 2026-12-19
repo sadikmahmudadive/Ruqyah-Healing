@@ -9,6 +9,7 @@ import '../widgets/community/post_card.dart';
 import '../widgets/community/post_composer_bar.dart';
 import '../widgets/community/stories_carousel_bar.dart';
 import '../widgets/community/create_story_sheet.dart';
+import '../widgets/app_background.dart';
 
 // Re-export models for backward compatibility
 export '../models/community_models.dart';
@@ -326,11 +327,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: SafeArea(
           child: Column(
             children: [
@@ -476,9 +476,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
   // 1. Top Header
   Widget _buildTopHeader() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+      padding: EdgeInsets.fromLTRB(20, 10, 20, 10),
       decoration: BoxDecoration(
-        color: context.pageBg,
         border: Border(
           bottom: BorderSide(
             color: context.cardBorder.withValues(alpha: 0.5),
@@ -493,13 +492,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
               IconButton(
                 icon: Icon(
                   Icons.arrow_back_rounded,
-                  color: context.textPrimary,
+                  color: context.headerInk,
                 ),
                 onPressed: () => Navigator.of(context).pop(),
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
+                constraints: BoxConstraints(),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -510,7 +509,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: context.textPrimary,
+                        color: context.headerInk,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -520,7 +519,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12,
-                        color: context.textSecondary,
+                        color: context.headerInkSoft,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -528,13 +527,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
 
               // Search Button
               IconButton(
                 icon: Icon(
                   _isSearching ? Icons.close_rounded : Icons.search_rounded,
-                  color: context.textPrimary,
+                  color: context.headerInk,
                 ),
                 onPressed: () {
                   HapticFeedback.selectionClick();
@@ -570,7 +569,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         child: Container(
                           width: 8,
                           height: 8,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: Color(0xFF0B4632),
                             shape: BoxShape.circle,
                           ),
@@ -585,7 +584,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
           // Search Field if active
           if (_isSearching) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Container(
               height: 42,
               decoration: BoxDecoration(
@@ -610,8 +609,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     fontSize: 12.5,
                     color: context.textSecondary.withValues(alpha: 0.6),
                   ),
-                  prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                  prefixIcon: Icon(Icons.search_rounded, size: 20),
+                  contentPadding: EdgeInsets.symmetric(vertical: 10),
                   border: InputBorder.none,
                 ),
               ),

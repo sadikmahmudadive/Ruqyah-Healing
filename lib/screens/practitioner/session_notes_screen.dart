@@ -4,9 +4,9 @@ import '../../localization/app_localizations.dart';
 import '../../models/appointment_model.dart';
 import '../../services/booking_service.dart';
 import '../../services/practitioner_appointments.dart';
-import '../../theme/app_theme.dart';
 import 'practitioner_buttons.dart';
 import 'practitioner_ui.dart';
+import '../../widgets/app_background.dart';
 
 const _maxNotes = 1000;
 
@@ -110,13 +110,11 @@ class _SessionNotesScreenState extends State<SessionNotesScreen> {
   Widget build(BuildContext context) {
     return Theme(
       data: practitionerFormTheme(context),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         appBar: AppBar(
-          backgroundColor: context.pageBg,
           title: Text(
             patientLabel(widget.appointment),
-            style: TextStyle(color: context.textPrimary),
+            style: TextStyle(color: context.headerInk),
           ),
         ),
         body: ListView(

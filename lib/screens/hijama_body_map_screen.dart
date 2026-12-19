@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../localization/phrases.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_background.dart';
 
 class HijamaPoint {
   final String code;
@@ -287,19 +288,18 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: AppColors.lightBackground,
+      child: AppScaffold(
+        alwaysLight: true,
         appBar: AppBar(
-          backgroundColor: AppColors.lightBackground,
           elevation: 0,
           leading: Padding(
-            padding: const EdgeInsets.only(left: 16.0, top: 8.0, bottom: 8.0),
+            padding: EdgeInsets.only(left: 16.0, top: 8.0, bottom: 8.0),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.headerInk,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: AppColors.lightCardBorder,
@@ -307,7 +307,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                 ),
               ),
               child: IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_rounded,
                   color: AppColors.lightTextPrimary,
                   size: 20,
@@ -329,7 +329,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
           ),
           actions: [
             Padding(
-              padding: const EdgeInsets.only(
+              padding: EdgeInsets.only(
                 right: 16.0,
                 top: 8.0,
                 bottom: 8.0,
@@ -338,7 +338,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.headerInk,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: AppColors.lightCardBorder,
@@ -346,7 +346,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                   ),
                 ),
                 child: IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.info_outline_rounded,
                     color: Color(0xFF0B4632),
                     size: 20,
@@ -1403,7 +1403,7 @@ class _FullScreen3DAnatomyViewerState
         backgroundColor: const Color(0xFF0B1411),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.close_rounded, color: Colors.white, size: 24),
+          icon: Icon(Icons.close_rounded, color: context.headerInk, size: 24),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -1412,7 +1412,7 @@ class _FullScreen3DAnatomyViewerState
             fontFamily: 'PlusJakartaSans',
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: context.headerInk,
           ),
         ),
         centerTitle: true,

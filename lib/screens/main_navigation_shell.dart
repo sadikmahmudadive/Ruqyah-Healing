@@ -13,6 +13,7 @@ import 'tabs/learn_tab.dart';
 import 'tabs/profile_tab.dart';
 import 'practitioner/practitioner_shell.dart';
 import 'tabs/services_tab.dart';
+import '../widgets/app_background.dart';
 
 /// The authenticated app's home: the practitioner tabs for practitioner
 /// accounts, the patient tabs for everyone else (and for a practitioner who
@@ -132,7 +133,7 @@ class _PatientShellState extends State<PatientShell> {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlayStyle,
-      child: Scaffold(
+      child: AppScaffold(
         extendBody: true,
         body: AnimatedSwitcher(
           duration: AppMotion.base,

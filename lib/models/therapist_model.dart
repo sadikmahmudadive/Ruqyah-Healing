@@ -12,6 +12,10 @@ class TherapistModel {
   final double pricePerSession;
   final DateTime createdAt;
 
+  /// The owner's account role ('raki', 'doctor', ...); empty on listings
+  /// saved before this was stored.
+  final String practitionerType;
+
   const TherapistModel({
     required this.therapistId,
     required this.name,
@@ -25,6 +29,7 @@ class TherapistModel {
     required this.scheduling,
     required this.pricePerSession,
     required this.createdAt,
+    this.practitionerType = '',
   });
 
   Map<String, dynamic> toFirestore() {
@@ -41,11 +46,13 @@ class TherapistModel {
       'scheduling': scheduling.toMap(),
       'price_per_session': pricePerSession,
       'created_at': createdAt.toIso8601String(),
+      'practitioner_type': practitionerType,
     };
   }
 
   factory TherapistModel.fromMap(Map<String, dynamic> map, String docId) {
     return TherapistModel(
+      practitionerType: map['practitioner_type'] ?? '',
       therapistId: map['therapist_id'] ?? docId,
       name: map['name'] ?? '',
       profileImageUrl: map['profile_image_url'] ?? '',

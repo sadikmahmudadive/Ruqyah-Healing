@@ -5,9 +5,9 @@ import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/animations.dart';
 import '../widgets/illustrations/ruqyah_illustrations.dart';
-import '../widgets/islamic_pattern.dart';
 import 'equipment_store_screen.dart';
 import 'therapist_marketplace_screen.dart';
+import '../widgets/app_background.dart';
 
 class MedicineHubScreen extends StatefulWidget {
   const MedicineHubScreen({super.key});
@@ -25,8 +25,7 @@ class _MedicineHubScreenState extends State<MedicineHubScreen> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             _buildTopHeader(),
@@ -83,25 +82,20 @@ class _MedicineHubScreenState extends State<MedicineHubScreen> {
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
-            margin: const EdgeInsets.only(right: 14),
+            margin: EdgeInsets.only(right: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -112,23 +106,23 @@ class _MedicineHubScreenState extends State<MedicineHubScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'MEDICINE HUB',
                   style: TextStyle(
                     fontFamily: 'Cinzel',
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
-                    color: Color(0xFFD49E35),
+                    color: context.headerGold,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   'Prophetic medicine (Tibb an-Nabawi) & natural remedies',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.8),
+                    color: context.headerInkSoft,
                   ),
                 ),
               ],

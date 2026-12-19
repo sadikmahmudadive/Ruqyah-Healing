@@ -3,13 +3,12 @@ import 'package:flutter/services.dart';
 
 import '../services/notification_inbox.dart';
 import '../services/push_notification_service.dart';
-import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
 import '../widgets/illustrations/ruqyah_illustrations.dart';
 import 'order_tracking_screen.dart';
 import 'secure_messages_screen.dart';
 import 'settings_screen.dart';
-import '../widgets/islamic_pattern.dart';
+import '../widgets/app_background.dart';
 
 class NotificationItem {
   final String id;
@@ -88,8 +87,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.dark,
       ),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: Column(
           children: [
             // 1. Top Dark Green Header Area
@@ -230,26 +228,21 @@ class _NotificationScreenState extends State<NotificationScreen> {
         left: 20,
         right: 20,
       ),
-      foregroundDecoration: IslamicPatternDecoration(),
-      decoration: const BoxDecoration(
-        gradient: AppGradients.greenHeaderGradient,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
       child: Row(
         children: [
           // Back Button
           Container(
             width: 44,
             height: 44,
-            margin: const EdgeInsets.only(right: 14),
+            margin: EdgeInsets.only(right: 14),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -260,7 +253,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
                   'NOTIFICATION CENTER',
                   style: TextStyle(
@@ -268,7 +261,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.0,
-                    color: Color(0xFF81C784),
+                    color: context.headerMint,
                   ),
                 ),
                 SizedBox(height: 4),
@@ -278,7 +271,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: context.headerInk,
                   ),
                 ),
               ],
@@ -294,16 +287,16 @@ class _NotificationScreenState extends State<NotificationScreen> {
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.settings_outlined,
-                color: Colors.white,
+                color: context.headerInk,
                 size: 20,
               ),
               onPressed: () {
                 HapticFeedback.selectionClick();
                 Navigator.of(context).push(
                   PageRouteBuilder(
-                    pageBuilder: (_, __, ___) => const SettingsScreen(),
+                    pageBuilder: (_, __, ___) => SettingsScreen(),
                     transitionsBuilder:
                         (context, animation, secondaryAnimation, child) {
                           return FadeTransition(
@@ -314,7 +307,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                             child: child,
                           );
                         },
-                    transitionDuration: const Duration(milliseconds: 300),
+                    transitionDuration: Duration(milliseconds: 300),
                   ),
                 );
               },

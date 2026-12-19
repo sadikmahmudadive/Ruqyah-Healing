@@ -12,12 +12,12 @@ import '../services/salah_schedule.dart';
 import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animations/animations.dart';
-import '../widgets/islamic_pattern.dart';
 import '../widgets/modern_card.dart';
 import '../widgets/prayer_location_sheet.dart';
 import '../widgets/prayer_time_icon.dart';
 import '../widgets/qibla_compass.dart';
 import 'notification_settings_screen.dart';
+import '../widgets/app_background.dart';
 
 const Color _goldSoft = Color(0xFFE9C26F);
 
@@ -83,8 +83,7 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: context.darkHeaderOverlayStyle,
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         body: FutureBuilder<PrayerTimesModel>(
           future: _future,
           builder: (context, snap) {
@@ -110,15 +109,6 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
             left: 20,
             right: 20,
             bottom: 24,
-          ),
-          foregroundDecoration: const IslamicPatternDecoration(
-            radius: BorderRadius.vertical(bottom: Radius.circular(32)),
-          ),
-          decoration: BoxDecoration(
-            gradient: AppGradients.headerGradient(context),
-            borderRadius: const BorderRadius.vertical(
-              bottom: Radius.circular(32),
-            ),
           ),
           child: Row(
             children: [
@@ -264,6 +254,11 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
         ? 'begins in ${SalahSchedule.describeWait(schedule.minutesUntil(upcoming!, nowMin))}'
         : 'for the day shown below';
 
+    // The countdown sits where the light background has turned pale.
+    final dark = context.isDarkMode;
+    final ink = dark ? context.headerInk : AppColors.lightTextPrimary;
+    final accent = dark ? _goldSoft : Color(0xFF6B4A0A);
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.only(
@@ -272,13 +267,6 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
         right: 20,
         bottom: 26,
       ),
-      foregroundDecoration: const IslamicPatternDecoration(
-        radius: BorderRadius.vertical(bottom: Radius.circular(32)),
-      ),
-      decoration: BoxDecoration(
-        gradient: AppGradients.headerGradient(context),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
-      ),
       child: Column(
         children: [
           Row(
@@ -286,7 +274,7 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
               _headerButton(Icons.arrow_back_rounded, 'Back', () {
                 Navigator.of(context).pop();
               }),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Daily Salah',
                   textAlign: TextAlign.center,
@@ -294,16 +282,16 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: context.headerInk,
                   ),
                 ),
               ),
-              const SizedBox(width: 44),
+              SizedBox(width: 44),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           _locationChip(context),
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
           LayoutBuilder(
             builder: (context, c) {
               final w = c.maxWidth.clamp(0.0, 340.0);
@@ -315,32 +303,36 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
                   duration: AppMotion.extra,
                   curve: AppMotion.standard,
                   builder: (context, p, child) => CustomPaint(
-                    painter: _ArchPainter(progress: p, showDot: isToday),
+                    painter: _ArchPainter(
+                      progress: p,
+                      showDot: isToday,
+                      ink: ink,
+                    ),
                     child: child,
                   ),
                   child: Align(
-                    alignment: const Alignment(0, 0.45),
+                    alignment: Alignment(0, 0.45),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 36,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: ink,
                             height: 1.1,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4),
                         Text(
                           subtitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: _goldSoft,
+                            color: accent,
                           ),
                         ),
                       ],
@@ -350,14 +342,14 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
               );
             },
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           LayoutBuilder(
             builder: (context, c) {
               final w = c.maxWidth.clamp(0.0, 340.0);
               final style = TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 12.5,
-                color: Colors.white.withValues(alpha: 0.75),
+                color: ink.withValues(alpha: 0.75),
               );
               return SizedBox(
                 width: w,
@@ -382,7 +374,7 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
       label: label,
       child: InkWell(
         onTap: onTap,
-        customBorder: const CircleBorder(),
+        customBorder: CircleBorder(),
         child: Container(
           width: 44,
           height: 44,
@@ -390,7 +382,7 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
             color: Colors.white.withValues(alpha: 0.15),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, color: Colors.white, size: 20),
+          child: Icon(icon, color: context.headerInk, size: 20),
         ),
       ),
     );
@@ -404,7 +396,7 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
       },
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(20),
@@ -415,22 +407,22 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
           builder: (context, _) => Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.location_on_rounded, size: 15, color: _goldSoft),
-              const SizedBox(width: 6),
+              Icon(Icons.location_on_rounded, size: 15, color: _goldSoft),
+              SizedBox(width: 6),
               Text(
                 PrayerLocationService.instance.current.label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: context.headerInk,
                 ),
               ),
-              const SizedBox(width: 2),
-              const Icon(
+              SizedBox(width: 2),
+              Icon(
                 Icons.keyboard_arrow_down_rounded,
                 size: 18,
-                color: Colors.white70,
+                color: context.headerInkSoft,
               ),
             ],
           ),
@@ -973,7 +965,12 @@ class _DailySalahScreenState extends State<DailySalahScreen> {
 class _ArchPainter extends CustomPainter {
   final double progress;
   final bool showDot;
-  const _ArchPainter({required this.progress, required this.showDot});
+  final Color ink;
+  const _ArchPainter({
+    required this.progress,
+    required this.showDot,
+    required this.ink,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -986,7 +983,7 @@ class _ArchPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round
-      ..color = Colors.white.withValues(alpha: 0.14);
+      ..color = ink.withValues(alpha: 0.14);
     canvas.drawArc(rect, math.pi, math.pi, false, track);
 
     if (!showDot) return;
@@ -1029,5 +1026,7 @@ class _ArchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ArchPainter old) =>
-      old.progress != progress || old.showDot != showDot;
+      old.progress != progress ||
+      old.showDot != showDot ||
+      old.ink != ink;
 }

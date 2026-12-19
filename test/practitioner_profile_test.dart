@@ -156,6 +156,7 @@ void main() {
       await save(tester);
       expect(listings.created, isEmpty);
       expect(listings.updated.single.fee, 950);
+      expect(listings.updated.single.practitionerType, 'raki');
     });
   });
 

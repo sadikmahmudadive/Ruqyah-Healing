@@ -11,6 +11,7 @@ import '../../widgets/modern_card.dart';
 import 'weekly_hours_editor.dart';
 import 'practitioner_buttons.dart';
 import 'practitioner_ui.dart';
+import '../../widgets/app_background.dart';
 
 /// The times a new listing starts with.
 const _defaultHours = {
@@ -116,6 +117,7 @@ class _ListingSetupScreenState extends State<ListingSetupScreen> {
       address: _address.text,
       imageUrl: _image.text,
       weeklyHours: _hours,
+      practitionerType: widget.role,
     );
     final errors = validateListing(draft);
     setState(() {
@@ -171,10 +173,8 @@ class _ListingSetupScreenState extends State<ListingSetupScreen> {
   Widget build(BuildContext context) {
     return Theme(
       data: practitionerFormTheme(context),
-      child: Scaffold(
-        backgroundColor: context.pageBg,
+      child: AppScaffold(
         appBar: AppBar(
-          backgroundColor: context.pageBg,
           title: Text(
             context.tr(
               widget.existing == null

@@ -7,6 +7,7 @@ import '../widgets/animations/page_transitions.dart';
 import '../widgets/modern_card.dart';
 import '../widgets/skeletons.dart';
 import 'symptom_journal_screen.dart';
+import '../widgets/app_background.dart';
 
 /// A practitioner's view: their own code, and the patients who shared a
 /// journal with them.
@@ -54,10 +55,8 @@ class _PatientJournalsScreenState extends State<PatientJournalsScreen> {
   @override
   Widget build(BuildContext context) {
     final muted = TextStyle(color: context.textSecondary);
-    return Scaffold(
-      backgroundColor: context.pageBg,
+    return AppScaffold(
       appBar: AppBar(
-        backgroundColor: context.pageBg,
         title: const Text('Patient journals'),
       ),
       body: ListView(
