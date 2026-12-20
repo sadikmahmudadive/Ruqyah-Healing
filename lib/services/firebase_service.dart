@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../data/daily_ruqyah_guide.dart';
 import '../firebase_options.dart';
 import '../models/appointment_model.dart';
 import '../models/course_model.dart';
@@ -363,6 +364,18 @@ class FirebaseService {
         LearnLesson.fromMap,
         label: 'learn_lessons',
       )..sort(LearnLesson.compareByOrder);
+    });
+  }
+
+  // Ruqyah guide topics from the admin site (/ruqyah_topics/{id}). Merged
+  // over the built-in guide by RuqyahTopicSource; a malformed doc is skipped.
+  static Stream<List<RuqyahGuideTopic>> getRuqyahTopicsStream() {
+    return _firestore.collection('ruqyah_topics').snapshots().map((snapshot) {
+      return parseDocs(
+        snapshot.docs.map((doc) => (id: doc.id, data: doc.data())),
+        RuqyahGuideTopic.fromMap,
+        label: 'ruqyah_topics',
+      );
     });
   }
 

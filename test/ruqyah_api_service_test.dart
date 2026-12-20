@@ -51,7 +51,8 @@ void main() {
       final jibrilDua = duas.firstWhere((d) => d.reference?.contains('Muslim 2186') ?? false);
       expect(jibrilDua.arabic, contains('بِسْمِ اللَّهِ أَرْقِيكَ'));
       expect(jibrilDua.isDua, isTrue);
-      expect(jibrilDua.audioUrl.isNotEmpty, isTrue);
+      // No published recording of this dua: it is read along, not played.
+      expect(jibrilDua.hasAudio, isFalse);
 
       // Verify Prophet's Dua for Healing
       final healingDua = duas.firstWhere((d) => d.reference?.contains('5743') ?? false);

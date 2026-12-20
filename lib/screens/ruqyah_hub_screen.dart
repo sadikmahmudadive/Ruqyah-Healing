@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 
 import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_toast.dart';
 import '../widgets/illustrations/ruqyah_illustrations.dart';
+import '../data/daily_ruqyah_guide.dart';
+import '../services/ruqyah_topic_source.dart';
 import 'audio_library_screen.dart';
+import 'daily_ruqyah_guide_screen.dart';
 import 'full_audio_player_screen.dart';
 import 'ruqyah_progress_screen.dart';
 import 'video_consultation_screen.dart';
@@ -22,6 +24,11 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
   String _selectedTopic = 'Protection';
   bool _isReminded = false;
   final TextEditingController _searchController = TextEditingController();
+
+  /// The guide's topics, for the Guides card's count. Made once, not per build.
+  final Stream<List<RuqyahGuideTopic>> _guideTopics = RuqyahTopicSource
+      .instance
+      .topics();
 
   final List<String> _topics = const [
     'Protection',
@@ -755,14 +762,28 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
     );
   }
 
-  // 7. PDF Guides Section
+  void _openGuide() {
+    HapticFeedback.selectionClick();
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        pageBuilder: (_, _, _) => const DailyRuqyahGuideScreen(),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
+          child: child,
+        ),
+        transitionDuration: const Duration(milliseconds: 350),
+      ),
+    );
+  }
+
+  // 7. Guides Section
   Widget _buildPdfGuidesSection() {
     return Column(
       children: [
         Row(
           children: [
             Text(
-              'PDF Guides',
+              'Guides',
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 18,
@@ -772,9 +793,7 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
             ),
             const Spacer(),
             InkWell(
-              onTap: () {
-                HapticFeedback.selectionClick();
-              },
+              onTap: _openGuide,
               child: Text(
                 'View all',
                 style: TextStyle(
@@ -790,85 +809,80 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
 
         const SizedBox(height: 12),
 
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: context.cardBg,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            children: [
-              // Red Book Icon Container
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3E8),
-                  borderRadius: BorderRadius.circular(14),
+        GestureDetector(
+          onTap: _openGuide,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: context.cardBg,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              children: [
+                // Red Book Icon Container
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF3E8),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.menu_book_rounded,
+                      color: Color(0xFFB8862B),
+                      size: 24,
+                    ),
+                  ),
                 ),
-                child: const Center(
+
+                const SizedBox(width: 14),
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Daily Ruqyah Guide',
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: context.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      StreamBuilder<List<RuqyahGuideTopic>>(
+                        stream: _guideTopics,
+                        initialData: kDailyRuqyahGuide,
+                        builder: (context, snap) => Text(
+                          '${snap.data!.length} topics • Read & listen',
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 12.5,
+                            color: context.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: context.containerBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   child: Icon(
-                    Icons.menu_book_rounded,
-                    color: Color(0xFFB8862B),
-                    size: 24,
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 14),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Daily Ruqyah Guide',
-                      style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        color: context.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'For protection & healing • 15 pages',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 12.5,
-                        color: context.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEBF7F0),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: IconButton(
-                  icon: Icon(
-                    Icons.download_rounded,
+                    Icons.chevron_right_rounded,
                     color: context.greenInk,
-                    size: 20,
+                    size: 22,
                   ),
-                  onPressed: () {
-                    HapticFeedback.selectionClick();
-                    AppToast.show(
-                      context,
-                      title: 'Downloading Guide',
-                      message: 'Daily Ruqyah Guide PDF is downloading.',
-                      type: ToastType.success,
-                    );
-                  },
-                  padding: EdgeInsets.zero,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

@@ -1,4 +1,5 @@
 import { FieldMeta } from './meta';
+import { isRuqyahRef } from './ruqyah-refs';
 
 export type Mode = 'create' | 'update';
 
@@ -111,6 +112,15 @@ function coerce(
       const kept = (items as string[]).filter((x) => x !== '');
       if (kept.length > 200 || kept.some((x) => x.length > 500)) {
         return fail(errors, at, 'Too many or too long entries.');
+      }
+      if (f.minItems !== undefined && kept.length < f.minItems) {
+        return fail(errors, at, `Add at least ${f.minItems}.`);
+      }
+      if (f.itemRule === 'ruqyah_ref') {
+        const bad = kept.filter((x) => !isRuqyahRef(x));
+        if (bad.length > 0) {
+          return fail(errors, at, `Not a Quran verse or a dua the app has: ${bad.join(', ')}.`);
+        }
       }
       return kept;
     }

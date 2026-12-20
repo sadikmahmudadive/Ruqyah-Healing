@@ -2,7 +2,18 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/recitation.dart';
+
+/// Thrown by [RuqyahApiService.resolveRefs] when some verses are neither in
+/// the app nor saved on the phone, and could not be fetched.
+class MissingVersesException implements Exception {
+  final List<String> refs;
+  const MissingVersesException(this.refs);
+
+  @override
+  String toString() => 'MissingVersesException(${refs.join(', ')})';
+}
 
 /// Service to fetch and manage Quranic Ayats and Prophetic Duas for Ruqyah
 /// with their online audio streams, Arabic texts, transliterations, and translations.
@@ -10,7 +21,17 @@ import '../models/recitation.dart';
 /// Integrates with the public Al-Quran Cloud API (api.alquran.cloud) and
 /// EveryAyah CDN (everyayah.com) with complete offline fallback data.
 class RuqyahApiService {
+  /// Where verses fetched from the API are kept between launches.
+  static const String _savedAyahsKey = 'ruqyah_fetched_ayahs_v1';
+  static final RegExp _quranRef = RegExp(r'^(\d+):(\d+)$');
+  static bool _savedLoaded = false;
+
   static const String _apiAuthority = 'api.alquran.cloud';
+
+  /// Dua recordings from Hisn al-Muslim (hisnmuslim.com, which offers its
+  /// content to developers), streamed from there, one file per dua, matched
+  /// to the app's duas by their Arabic text.
+  static const String _hisn = 'https://www.hisnmuslim.com/audio/ar';
   static final Map<String, Ayah> _cachedAyahs = {};
   static final Map<String, RecitationContent> _playlistRegistry = {};
   static bool _initialized = false;
@@ -219,6 +240,92 @@ class RuqyahApiService {
   static List<RecitationContent> getAllPlaylists() {
     initialize();
     return _playlistRegistry.values.toList();
+  }
+
+  /// The ayah or dua with this [Ayah.ref] ("2:255", "Sahih Muslim 2186"),
+  /// from the app's own catalogue (or anything fetched since), else null.
+  static Ayah? findByRef(String ref) {
+    initialize();
+    return _cachedAyahs[ref];
+  }
+
+  /// The ayahs and duas for [refs], in order. Each comes from the app's own
+  /// catalogue, else from verses saved on the phone, else from the API (and
+  /// is then saved). Throws [MissingVersesException] for any still missing.
+  static Future<List<Ayah>> resolveRefs(
+    List<String> refs, {
+    http.Client? client,
+  }) async {
+    initialize();
+    if (refs.every(_cachedAyahs.containsKey)) {
+      return [for (final r in refs) _cachedAyahs[r]!];
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    if (!_savedLoaded) {
+      _savedLoaded = true;
+      final saved = _readSaved(prefs);
+      for (final entry in saved.entries) {
+        _cachedAyahs.putIfAbsent(
+          entry.key,
+          () => Ayah.fromJson(entry.value as Map<String, dynamic>),
+        );
+      }
+    }
+
+    final toFetch = [
+      for (final r in refs.toSet())
+        if (!_cachedAyahs.containsKey(r) && _quranRef.hasMatch(r)) r,
+    ];
+    if (toFetch.isNotEmpty) {
+      final httpClient = client ?? http.Client();
+      try {
+        final fetched = await Future.wait([
+          for (final r in toFetch)
+            fetchAyahFromApi(
+              int.parse(_quranRef.firstMatch(r)![1]!),
+              int.parse(_quranRef.firstMatch(r)![2]!),
+              client: httpClient,
+            ),
+        ]);
+        final newlySaved = [for (final a in fetched) ?a];
+        if (newlySaved.isNotEmpty) {
+          final saved = _readSaved(prefs);
+          for (final a in newlySaved) {
+            saved[a.ref] = a.toJson();
+          }
+          await prefs.setString(_savedAyahsKey, json.encode(saved));
+        }
+      } finally {
+        if (client == null) httpClient.close();
+      }
+    }
+
+    final missing = [
+      for (final r in refs)
+        if (!_cachedAyahs.containsKey(r)) r,
+    ];
+    if (missing.isNotEmpty) throw MissingVersesException(missing);
+    return [for (final r in refs) _cachedAyahs[r]!];
+  }
+
+  static Map<String, dynamic> _readSaved(SharedPreferences prefs) {
+    try {
+      final raw = prefs.getString(_savedAyahsKey);
+      if (raw == null) return {};
+      return Map<String, dynamic>.from(json.decode(raw) as Map);
+    } catch (_) {
+      return {}; // A damaged store is refetched, not fatal.
+    }
+  }
+
+  /// Forgets everything held in memory, as a fresh launch would.
+  @visibleForTesting
+  static void resetForTest() {
+    _cachedAyahs.clear();
+    _playlistRegistry.clear();
+    _initialized = false;
+    _savedLoaded = false;
   }
 
   /// Returns all individual Quran Ayats for Ruqyah.
@@ -719,7 +826,7 @@ class RuqyahApiService {
         transliteration: 'Bismillahi arqeek, min kulli shay\'in yu\'dheek, min sharri kulli nafsin aw \'ayni haasid, Allahu yashfeek, bismillahi arqeek.',
         meaning: 'In the Name of Allah I recite over you (for healing), from everything that harms you, from the evil of every soul or envious eye. May Allah cure you; in the Name of Allah I recite over you.',
         reference: 'Sahih Muslim 2186',
-        customAudioUrl: 'https://everyayah.com/data/quran_dua/dua_jibril.mp3',
+        // No recording of this wording: read along (see Ayah.readAlongTime).
       ),
       const Ayah(
         surah: 0,
@@ -729,7 +836,7 @@ class RuqyahApiService {
         transliteration: 'Allahumma Rabban-naas, adh-hibil-ba\'s, ishfi Antash-Shaafi, laa shifaa\'a illaa shifaa\'uk, shifaa\'an laa yughaadiru saqama.',
         meaning: 'O Allah, Lord of mankind, remove the illness and heal, for You are the Healer. There is no cure except Your cure, a cure that leaves behind no disease.',
         reference: 'Sahih Al-Bukhari 5743',
-        customAudioUrl: 'https://everyayah.com/data/quran_dua/dua_shifa.mp3',
+        // No recording of this wording: read along (see Ayah.readAlongTime).
       ),
       const Ayah(
         surah: 0,
@@ -739,17 +846,19 @@ class RuqyahApiService {
         transliteration: 'Bismillah (3x), A\'udhu billahi wa qudratihi min sharri ma ajidu wa uhadhir (7x).',
         meaning: 'In the name of Allah (3 times). I seek refuge in Allah and His omnipotence from the evil of what I feel and fear (7 times).',
         reference: 'Sahih Muslim 2202',
-        customAudioUrl: 'https://everyayah.com/data/quran_dua/dua_pain.mp3',
+        customAudioUrl: '$_hisn/243.mp3',
       ),
       const Ayah(
         surah: 0,
         number: 4,
         surahName: 'Dua Against Evil Eye & Poison',
-        arabic: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ',
-        transliteration: 'A\'udhu bi kalimatillahit-tammati min kulli shaytanin wa hammah, wa min kulli \'aynin lammah.',
-        meaning: 'I seek refuge in the perfect words of Allah from every devil and poisonous creature, and from every evil envious eye.',
+        // The hadith's own wording, as the Prophet ﷺ said it over Hasan and
+        // Husayn, so the text matches the Hisn al-Muslim recording.
+        arabic: 'أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ',
+        transliteration: 'U\'idhukuma bi kalimatillahit-tammati min kulli shaytanin wa hammah, wa min kulli \'aynin lammah.',
+        meaning: 'I place you both under the protection of Allah\'s perfect words, from every devil and poisonous creature, and from every harmful eye. (The Prophet ﷺ said this over Hasan and Husayn.)',
         reference: 'Sahih Al-Bukhari 3371',
-        customAudioUrl: 'https://everyayah.com/data/quran_dua/dua_evil_eye.mp3',
+        customAudioUrl: '$_hisn/146.mp3',
       ),
       const Ayah(
         surah: 0,
@@ -759,7 +868,7 @@ class RuqyahApiService {
         transliteration: 'Bismillahil-ladhee la yadurru ma\'asmihi shay\'un fil-ardi wa la fis-samaa\'i wa Huwas-Samee\'ul-\'Aleem.',
         meaning: 'In the Name of Allah with whose Name nothing can cause harm on earth nor in the heavens, and He is the All-Hearing, the All-Knowing.',
         reference: 'Sunan Abi Dawood 5088',
-        customAudioUrl: 'https://everyayah.com/data/quran_dua/dua_protection.mp3',
+        customAudioUrl: '$_hisn/86.mp3',
       ),
       const Ayah(
         surah: 0,
@@ -769,7 +878,7 @@ class RuqyahApiService {
         transliteration: 'A\'udhu bi kalimatillahit-tammati min sharri ma khalaq.',
         meaning: 'I seek refuge in the perfect words of Allah from the evil of that which He has created.',
         reference: 'Sahih Muslim 2708',
-        customAudioUrl: 'https://everyayah.com/data/quran_dua/dua_refuge.mp3',
+        customAudioUrl: '$_hisn/216.mp3',
       ),
       const Ayah(
         surah: 0,
@@ -779,7 +888,7 @@ class RuqyahApiService {
         transliteration: 'As\'alullahal-\'Azeema Rabbal-\'Arshil-\'Azeemi an yashfiyak.',
         meaning: 'I ask Allah the Almighty, Lord of the Magnificent Throne, to cure you.',
         reference: 'Jami\' at-Tirmidhi 2083',
-        customAudioUrl: 'https://everyayah.com/data/quran_dua/dua_cure_seven.mp3',
+        customAudioUrl: '$_hisn/148.mp3',
       ),
       const Ayah(
         surah: 21,
@@ -807,7 +916,7 @@ class RuqyahApiService {
         transliteration: 'Laa ilaaha illallaahul-\'Azeemul-Haleem, laa ilaaha illallaahu Rabbul-\'Arshil-\'Azeem, laa ilaaha illallaahu Rabbus-samaawaati wa Rabbul-ardi wa Rabbul-\'Arshil-Kareem.',
         meaning: 'There is no deity except Allah, the Magnificent, the Forbearing. There is no deity except Allah, Lord of the Magnificent Throne. There is no deity except Allah, Lord of the heavens and Lord of the earth, and Lord of the Noble Throne.',
         reference: 'Sahih Al-Bukhari 6345',
-        customAudioUrl: 'https://everyayah.com/data/quran_dua/dua_calamity.mp3',
+        customAudioUrl: '$_hisn/122.mp3',
       ),
     ];
 

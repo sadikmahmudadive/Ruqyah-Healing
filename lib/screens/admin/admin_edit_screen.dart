@@ -140,8 +140,8 @@ class _AdminEditScreenState extends State<AdminEditScreen> {
       final v = data[f.key];
       switch (f.type) {
         case AdminFieldType.boolean:
-          // A new wallpaper starts visible.
-          _choices[f.key] = _editing ? v == true : f.key == 'active';
+          // Some flags start on (a new wallpaper or topic is visible).
+          _choices[f.key] = _editing ? v == true : f.startsOn;
         case AdminFieldType.select:
           _choices[f.key] = v is String && v.isNotEmpty
               ? v

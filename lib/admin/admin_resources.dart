@@ -11,6 +11,7 @@ class AdminField {
     this.options = const [],
     this.required = false,
     this.help,
+    this.startsOn = false,
   });
 
   final String key;
@@ -19,6 +20,9 @@ class AdminField {
   final List<String> options;
   final bool required;
   final String? help;
+
+  /// boolean: switched on in a new document's form.
+  final bool startsOn;
 }
 
 /// A collection the admin screens manage. Documents hold more than appears
@@ -214,6 +218,49 @@ const List<AdminResource> kAdminResources = [
     ],
   ),
   AdminResource(
+    key: 'ruqyah_topics',
+    label: 'Ruqyah guide',
+    singular: 'topic',
+    icon: Icons.menu_book_outlined,
+    collection: 'ruqyah_topics',
+    titleKey: 'title',
+    subtitleKeys: ['arabic_title'],
+    sortKey: 'order',
+    canCreate: true,
+    canDelete: true,
+    note:
+        'These are added to the Daily Ruqyah Guide\'s built-in topics. To '
+        'change or hide a built-in topic, use the web dashboard with that '
+        'topic\'s id.',
+    fields: [
+      AdminField('title', 'Title', AdminFieldType.text, required: true),
+      AdminField('arabic_title', 'Arabic title', AdminFieldType.text),
+      AdminField('summary', 'Summary', AdminFieldType.multiline),
+      AdminField(
+        'refs',
+        'Verses and duas',
+        AdminFieldType.list,
+        required: true,
+        help:
+            'One per line, in reading order: a verse as surah:ayah (2:255), '
+            'or a dua by its hadith reference (Sahih Muslim 2186). The app '
+            'skips any it cannot open.',
+      ),
+      AdminField(
+        'order',
+        'Order',
+        AdminFieldType.integer,
+        help: 'Built-in topics sit at 10, 20, 30… Smaller numbers come first.',
+      ),
+      AdminField(
+        'published',
+        'Shown in the app',
+        AdminFieldType.boolean,
+        startsOn: true,
+      ),
+    ],
+  ),
+  AdminResource(
     key: 'therapists',
     label: 'Therapists',
     singular: 'therapist',
@@ -319,7 +366,12 @@ const List<AdminResource> kAdminResources = [
       AdminField('image_url', 'Image URL', AdminFieldType.text, required: true),
       AdminField('thumb_url', 'Thumbnail URL', AdminFieldType.text),
       AdminField('category', 'Category', AdminFieldType.text),
-      AdminField('active', 'Visible in the app', AdminFieldType.boolean),
+      AdminField(
+        'active',
+        'Visible in the app',
+        AdminFieldType.boolean,
+        startsOn: true,
+      ),
     ],
   ),
   AdminResource(

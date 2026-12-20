@@ -254,6 +254,14 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ----------------------------------------------------------- ruqyah_topics
+    // Daily Ruqyah Guide topics from the admin site, merged over the app's
+    // built-in topics. Public to read, admin-only to write.
+    match /ruqyah_topics/{topicId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Everything else is closed.
     match /{document=**} {
       allow read, write: if false;

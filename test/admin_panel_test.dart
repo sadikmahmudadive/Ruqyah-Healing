@@ -215,6 +215,20 @@ void main() {
       }
     });
 
+    testWidgets('a new Ruqyah topic starts shown in the app', (tester) async {
+      await _pump(tester, AdminEditScreen(resource: _res('ruqyah_topics'), repository: repo));
+      await tester.enterText(find.widgetWithText(TextField, 'Title *'), 'Morning adhkar');
+      await tester.enterText(find.widgetWithText(TextField, 'Verses and duas *'), '2:255\n113:1');
+      await tester.tap(find.text('Create'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(repo.created.single['published'], true);
+      expect(repo.created.single['refs'], ['2:255', '113:1']);
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+    });
+
     testWidgets('delete asks first, then removes', (tester) async {
       repo.seed('wallpapers', 'w1', {'title': 'Mosque'});
       await _pump(tester, AdminListScreen(resource: _res('wallpapers'), repository: repo));

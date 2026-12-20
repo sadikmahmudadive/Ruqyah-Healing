@@ -1,4 +1,5 @@
 import { FieldMeta, ResourceMeta } from './meta';
+import { BUILT_IN_TOPIC_IDS, DUA_REFS } from './ruqyah-refs';
 
 /** The ten Learn / Course categories of the mobile app (lib/models/learn_category.dart). */
 export const CATEGORY_IDS = [
@@ -192,6 +193,53 @@ export const RESOURCES: ResourceMeta[] = [
       num('duration_minutes', 'Duration (minutes)', { integer: true }),
       { key: 'thumbnail_url', label: 'Thumbnail URL', type: 'url' },
       num('order', 'Order', { integer: true, help: 'Smaller numbers come first.' }),
+    ],
+  },
+  {
+    key: 'ruqyah-topics',
+    label: 'Ruqyah guide',
+    singular: 'topic',
+    collection: 'ruqyah_topics',
+    titleField: 'title',
+    columns: ['title', 'arabic_title', 'order', 'published'],
+    searchFields: ['title'],
+    sort: { field: 'order', direction: 'asc' },
+    canCreate: true,
+    canUpdate: true,
+    canDelete: true,
+    idFrom: 'topic_id',
+    fields: [
+      text('topic_id', 'Topic id', {
+        required: true,
+        maxLength: 60,
+        help:
+          'Used as the document id. Cannot be changed after creating. To change or hide one of the ' +
+          "app's built-in topics, use its id: " +
+          BUILT_IN_TOPIC_IDS.join(', ') +
+          '.',
+      }),
+      text('title', 'Title', { required: true, maxLength: 80 }),
+      text('arabic_title', 'Arabic title', { maxLength: 80 }),
+      { key: 'summary', label: 'Summary', type: 'text', maxLength: 300 },
+      {
+        key: 'refs',
+        label: 'Verses and duas',
+        type: 'strings',
+        required: true,
+        minItems: 1,
+        itemRule: 'ruqyah_ref',
+        help:
+          'One per line, in reading order. A verse as surah:ayah (2:255), or a dua by its reference: ' +
+          DUA_REFS.join(', ') +
+          '.',
+      },
+      num('order', 'Order', { integer: true, help: 'Smaller numbers come first.' }),
+      {
+        key: 'published',
+        label: 'Shown in the app',
+        type: 'boolean',
+        defaultValue: true,
+      },
     ],
   },
   {

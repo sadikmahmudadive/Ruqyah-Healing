@@ -26,6 +26,9 @@ export interface FieldMeta {
   maxLength?: number;
   help?: string;
   defaultValue?: unknown;
+  /** strings: fewest entries, and a check each must pass (the API enforces both). */
+  minItems?: number;
+  itemRule?: 'ruqyah_ref';
   fields?: FieldMeta[];
 }
 

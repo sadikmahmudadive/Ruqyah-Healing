@@ -28,6 +28,7 @@ import 'package:ruqyahhealing/screens/order_tracking_screen.dart';
 import 'package:ruqyahhealing/screens/pain_stress_monitor_screen.dart';
 import 'package:ruqyahhealing/screens/pathology_hub_screen.dart';
 import 'package:ruqyahhealing/screens/quiz_certificate_screen.dart';
+import 'package:ruqyahhealing/screens/daily_ruqyah_guide_screen.dart';
 import 'package:ruqyahhealing/screens/ruqyah_hub_screen.dart';
 import 'package:ruqyahhealing/screens/ruqyah_progress_screen.dart';
 import 'package:ruqyahhealing/screens/secure_messages_screen.dart';
@@ -99,6 +100,7 @@ final Map<String, Widget Function()> _screens = {
     course: kSampleCourses.first,
     access: CourseAccessService(uid: () => null),
   ),
+  'DailyRuqyahGuide': () => const DailyRuqyahGuideScreen(),
   'RuqyahHub': () => const RuqyahHubScreen(),
   'RuqyahProgress': () => const RuqyahProgressScreen(),
   'SecureMessages': () => const SecureMessagesScreen(),

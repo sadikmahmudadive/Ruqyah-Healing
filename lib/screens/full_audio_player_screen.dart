@@ -9,6 +9,7 @@ import '../models/recitation.dart';
 import '../services/recitation_downloads.dart';
 import '../services/recitation_playback.dart';
 import '../services/recitation_player_controller.dart';
+import '../services/verse_bookmarks.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/islamic_pattern.dart';
 
@@ -78,6 +79,19 @@ class _FullAudioPlayerScreenState extends State<FullAudioPlayerScreen> {
   bool _showTransliteration = true;
   bool _showMeaning = true;
 
+  /// Arabic text size, as a multiple of the default; saved on the phone.
+  double _arabicScale = 1.0;
+  static const String _kArabicScale = 'recitation_arabic_scale';
+  static const Map<String, double> _arabicSizes = {
+    'Small': 0.85,
+    'Medium': 1.0,
+    'Large': 1.2,
+    'X-Large': 1.4,
+  };
+
+  /// Refs of bookmarked verses (see [VerseBookmarks]).
+  Set<String> _bookmarks = {};
+
   /// 2-second button action feedback state
   String? _activeActionMessage;
   IconData? _activeActionIcon;
@@ -108,6 +122,7 @@ class _FullAudioPlayerScreenState extends State<FullAudioPlayerScreen> {
     _lastError = _controller.error;
     _controller.addListener(_onControllerChanged);
     _loadFavourite();
+    _loadReaderPrefs();
     _checkDownloaded();
   }
 
@@ -262,6 +277,52 @@ class _FullAudioPlayerScreenState extends State<FullAudioPlayerScreen> {
           ? Icons.pause_circle_filled_rounded
           : Icons.play_circle_fill_rounded,
     );
+  }
+
+  // ───────────────────────── text size + bookmarks ─────────────────────────
+
+  Future<void> _loadReaderPrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final scale = prefs.getDouble(_kArabicScale);
+      final bookmarks = await VerseBookmarks.load();
+      if (!mounted) return;
+      setState(() {
+        if (scale != null && _arabicSizes.containsValue(scale)) {
+          _arabicScale = scale;
+        }
+        _bookmarks = bookmarks.toSet();
+      });
+    } catch (e) {
+      debugPrint('Could not read reader settings: $e');
+    }
+  }
+
+  Future<void> _setArabicScale(double scale) async {
+    setState(() => _arabicScale = scale);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble(_kArabicScale, scale);
+    } catch (e) {
+      debugPrint('Could not save text size: $e');
+    }
+  }
+
+  Future<void> _toggleBookmark(Ayah ayah) async {
+    HapticFeedback.selectionClick();
+    final ref = ayah.ref;
+    final now = !_bookmarks.contains(ref);
+    setState(() => now ? _bookmarks.add(ref) : _bookmarks.remove(ref));
+    _showButtonAction(
+      buttonId: 'bookmark_$ref',
+      message: now ? 'Verse bookmarked' : 'Bookmark removed',
+      icon: now ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+    );
+    try {
+      await VerseBookmarks.toggle(ref);
+    } catch (e) {
+      debugPrint('Could not save bookmark: $e');
+    }
   }
 
   // ───────────────────────── favourite + offline ─────────────────────────
@@ -465,26 +526,30 @@ class _FullAudioPlayerScreenState extends State<FullAudioPlayerScreen> {
                     onTap();
                   },
                   borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    constraints: const BoxConstraints(
-                      minHeight: 40,
-                      minWidth: 52,
-                    ),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? _gold
-                          : Colors.white.withValues(alpha: 0.09),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: selected ? _deepGreen : Colors.white,
+                  // Sized to its label; the centring alone would stretch it
+                  // across the whole sheet.
+                  child: IntrinsicWidth(
+                    child: Container(
+                      constraints: const BoxConstraints(
+                        minHeight: 40,
+                        minWidth: 52,
+                      ),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? _gold
+                            : Colors.white.withValues(alpha: 0.09),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: selected ? _deepGreen : Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -589,6 +654,39 @@ class _FullAudioPlayerScreenState extends State<FullAudioPlayerScreen> {
                               _sleepTimerMinutes == m,
                               () {
                                 _setSleepTimer(m);
+                                setSheet(() {});
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+                    section(
+                      'ARABIC TEXT SIZE',
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final e in _arabicSizes.entries)
+                            choice(e.key, _arabicScale == e.value, () {
+                              _setArabicScale(e.value);
+                              setSheet(() {});
+                            }),
+                        ],
+                      ),
+                    ),
+                    section(
+                      'REPEAT EACH VERSE',
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final n
+                              in RecitationPlayerController.repeatChoices)
+                            choice(
+                              n == 1 ? 'Once' : '$n×',
+                              _controller.repeatEach == n,
+                              () {
+                                _controller.setRepeatEach(n);
                                 setSheet(() {});
                               },
                             ),
@@ -1579,6 +1677,7 @@ class _FullAudioPlayerScreenState extends State<FullAudioPlayerScreen> {
   Widget _buildVerse(int i) {
     final ayah = _content.ayahs[i];
     final isCurrent = i == _controller.index;
+    final bookmarked = _bookmarks.contains(ayah.ref);
 
     return Padding(
       key: _tileKeys[i],
@@ -1649,8 +1748,54 @@ class _FullAudioPlayerScreenState extends State<FullAudioPlayerScreen> {
                         color: _goldSoft,
                       ),
                     ],
+                    const Spacer(),
+                    IconButton(
+                      tooltip: bookmarked
+                          ? 'Remove bookmark'
+                          : 'Bookmark verse',
+                      onPressed: () => _toggleBookmark(ayah),
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 40,
+                      ),
+                      icon: Icon(
+                        bookmarked
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        size: 20,
+                        color: bookmarked ? _goldSoft : Colors.white54,
+                      ),
+                    ),
                   ],
                 ),
+                // No recording exists for this wording; the player pauses
+                // quietly for about as long as it takes to read it.
+                if (!ayah.hasAudio)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.menu_book_rounded,
+                          size: 14,
+                          color: Colors.white54,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'Read along · no recording',
+                            style: TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white.withValues(alpha: 0.6),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
@@ -1658,8 +1803,10 @@ class _FullAudioPlayerScreenState extends State<FullAudioPlayerScreen> {
                     duration: const Duration(milliseconds: 300),
                     textAlign: TextAlign.right,
                     style: TextStyle(
-                      fontSize: isCurrent ? 26 : 21,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: 'AmiriQuran',
+                      fontSize: (isCurrent ? 26 : 21) * _arabicScale,
+                      // The font has one weight; a faked bold smudges it.
+                      fontWeight: FontWeight.w400,
                       height: 1.9,
                       color: isCurrent ? _goldSoft : Colors.white,
                     ),
@@ -1667,7 +1814,8 @@ class _FullAudioPlayerScreenState extends State<FullAudioPlayerScreen> {
                   ),
                 ),
                 if (_showTransliteration) ...[
-                  const SizedBox(height: 4),
+                  // Room for the Quran font's deep descenders.
+                  const SizedBox(height: 10),
                   Text(
                     ayah.transliteration,
                     style: TextStyle(

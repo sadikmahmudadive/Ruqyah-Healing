@@ -32,6 +32,13 @@ export interface FieldMeta {
   help?: string;
   /** What a new document starts with. */
   defaultValue?: unknown;
+  /** strings: fewest entries allowed. */
+  minItems?: number;
+  /**
+   * strings: a check every entry must pass. 'ruqyah_ref' is a Quran verse
+   * (surah:ayah) or a dua the app has (see ruqyah-refs.ts).
+   */
+  itemRule?: 'ruqyah_ref';
   /** object and array: the fields of one nested item. */
   fields?: FieldMeta[];
 }

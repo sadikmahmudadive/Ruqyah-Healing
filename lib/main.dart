@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'widgets/app_background.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -12,6 +14,13 @@ import 'widgets/app_toast.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The Arabic Quran font's licence, shown in the app's licences page.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      const ['Amiri Quran font'],
+      await rootBundle.loadString('assets/fonts/AmiriQuran-OFL.txt'),
+    );
+  });
   try {
     // Playback notification + lock-screen controls for the recitation player.
     await JustAudioBackground.init(

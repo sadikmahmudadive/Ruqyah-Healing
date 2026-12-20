@@ -39,12 +39,22 @@ class Ayah {
                 '${surah.toString().padLeft(3, '0')}${number.toString().padLeft(3, '0')}.mp3'
           : '');
 
-  /// What the player loads: [audioUrl], or a placeholder when there is none
-  /// so the player never gets an empty address.
-  String get playbackUrl => audioUrl.isNotEmpty ? audioUrl : fallbackAudioUrl;
+  /// Whether there is a recording to play. A dua without one is read along
+  /// instead (see [readAlongTime]).
+  bool get hasAudio => audioUrl.isNotEmpty;
 
-  static const String fallbackAudioUrl =
-      'https://everyayah.com/data/Alafasy_128kbps/001001.mp3';
+  /// What the player loads: [audioUrl], or empty when there is no recording
+  /// (never another recording in its place).
+  String get playbackUrl => audioUrl;
+
+  /// How long the player pauses on an item with no recording, so it stays
+  /// highlighted while it is recited: about 0.7s a word, 5 to 40 seconds.
+  Duration get readAlongTime {
+    final text = transliteration.trim().isNotEmpty ? transliteration : meaning;
+    final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+    final seconds = (words * 0.7).round().clamp(5, 40);
+    return Duration(seconds: seconds);
+  }
 
   factory Ayah.fromJson(Map<String, dynamic> json) {
     return Ayah(

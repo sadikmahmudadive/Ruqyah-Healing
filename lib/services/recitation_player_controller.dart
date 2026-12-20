@@ -30,6 +30,10 @@ class RecitationPlayerController extends ChangeNotifier {
 
   final RecitationContent content;
   final Future<String?> Function(String url)? localPath;
+
+  /// 45 s of silence; read-along pauses are clipped from it (all under 45 s,
+  /// see Ayah.readAlongTime).
+  static const _silenceAsset = 'assets/audio/silence_45s.mp3';
   final AudioPlayer _player;
   final bool _ownsPlayer;
 
@@ -52,6 +56,31 @@ class RecitationPlayerController extends ChangeNotifier {
   double _speed = 1.0;
   int _listenedSeconds = 0;
   String? _error;
+
+  /// How many times each ayah is recited before moving on (see
+  /// [repeatChoices]), and how many times the current one has finished.
+  int _repeatEach = 1;
+  int _repeatsDone = 0;
+
+  /// The ayah a seek of ours is moving to, so the index change it causes is
+  /// not taken for the engine moving on by itself.
+  int? _jumpTarget;
+
+  /// True from a repeat's seek back until it lands; events still showing the
+  /// next ayah in the meantime are stale.
+  bool _returning = false;
+
+  /// Off, ×3 and ×7: the counts ruqyah is commonly recited in.
+  static const List<int> repeatChoices = [1, 3, 7];
+
+  int get repeatEach => _repeatEach;
+  int get repeatsDone => _repeatsDone;
+
+  void setRepeatEach(int times) {
+    _repeatEach = times < 1 ? 1 : times;
+    _repeatsDone = 0;
+    _notify();
+  }
 
   int get index => _index;
   Ayah get currentAyah => content.ayahs[_index];
@@ -113,6 +142,7 @@ class RecitationPlayerController extends ChangeNotifier {
       // does not wait on them one by one.
       final saved = await Future.wait(
         content.ayahs.map((a) async {
+          if (!a.hasAudio) return null;
           try {
             return await localPath?.call(a.playbackUrl);
           } catch (_) {
@@ -130,6 +160,21 @@ class RecitationPlayerController extends ChangeNotifier {
           album: content.title,
           artist: a.isDua ? 'Prophetic Dua' : content.reciter,
         );
+        // A dua with no recording gets a quiet pause long enough to read
+        // it, so the playlist (and repeat, skip, autoplay) still moves on.
+        // It is clipped from a bundled silent file rather than made with
+        // SilenceAudioSource, whose message to the player drops the tag
+        // that just_audio_background requires on every item.
+        if (!a.hasAudio) {
+          sources.add(
+            ClippingAudioSource(
+              child: AudioSource.asset(_silenceAsset),
+              end: a.readAlongTime,
+              tag: tag,
+            ),
+          );
+          continue;
+        }
         // A saved copy plays with no connection.
         final path = saved[i];
         sources.add(
@@ -183,7 +228,30 @@ class RecitationPlayerController extends ChangeNotifier {
           final i = e.currentIndex;
           if (i == null || i < 0 || i >= _durations.length) return;
           var changed = false;
+          if (i != _index && _returning) return;
           if (i != _index) {
+            final jumped = i == _jumpTarget;
+            _jumpTarget = null;
+            // The engine moved on by itself, but this ayah still has
+            // repeats to go: send it back to the ayah's start.
+            if (!jumped && i == _index + 1 && _repeatsDone + 1 < _repeatEach) {
+              _repeatsDone++;
+              final back = _index;
+              _returning = true;
+              // Not from inside the player's own event: it would fire
+              // another event while this one is still being delivered.
+              scheduleMicrotask(
+                () => unawaited(
+                  _player
+                      .seek(Duration.zero, index: back)
+                      .catchError((Object _) {})
+                      .whenComplete(() => _returning = false),
+                ),
+              );
+              _notify();
+              return;
+            }
+            _repeatsDone = 0;
             _index = i;
             position.value = Duration.zero;
             changed = true;
@@ -216,7 +284,14 @@ class RecitationPlayerController extends ChangeNotifier {
     if (_completing) return;
     _completing = true;
     try {
-      await _player.seek(Duration.zero, index: 0);
+      if (_repeatsDone + 1 < _repeatEach) {
+        _repeatsDone++;
+        await _player.seek(Duration.zero, index: _index);
+        unawaited(_player.play());
+        _notify();
+        return;
+      }
+      await _jump(Duration.zero, 0);
       if (_looping) {
         unawaited(_player.play());
       } else {
@@ -239,9 +314,17 @@ class RecitationPlayerController extends ChangeNotifier {
     }
   }
 
+  /// A seek the user asked for: the target ayah starts its repeat count
+  /// afresh, and the index change is not mistaken for the engine moving on.
+  Future<void> _jump(Duration position, int i) async {
+    _repeatsDone = 0;
+    if (i != _index) _jumpTarget = i;
+    await _player.seek(position, index: i);
+  }
+
   Future<void> playAyah(int i) async {
     if (!_loaded || i < 0 || i >= content.ayahs.length) return;
-    await _player.seek(Duration.zero, index: i);
+    await _jump(Duration.zero, i);
     if (!_player.playing) unawaited(_player.play());
   }
 
@@ -257,7 +340,7 @@ class RecitationPlayerController extends ChangeNotifier {
     final target = (d == null || within <= 0)
         ? Duration.zero
         : Duration(milliseconds: (d.inMilliseconds * within).round());
-    await _player.seek(target, index: i);
+    await _jump(target, i);
   }
 
   Future<void> nextAyah() => playAyah(_index + 1);
@@ -266,7 +349,7 @@ class RecitationPlayerController extends ChangeNotifier {
   /// goes back one ayah.
   Future<void> previousAyah() {
     if (position.value > const Duration(seconds: 3) || _index == 0) {
-      return _loaded ? _player.seek(Duration.zero) : Future.value();
+      return _loaded ? _jump(Duration.zero, _index) : Future.value();
     }
     return playAyah(_index - 1);
   }
@@ -293,7 +376,7 @@ class RecitationPlayerController extends ChangeNotifier {
     );
     final target = elapsed + by;
     if (target <= Duration.zero) {
-      await _player.seek(Duration.zero, index: 0);
+      await _jump(Duration.zero, 0);
       return;
     }
 
@@ -312,7 +395,7 @@ class RecitationPlayerController extends ChangeNotifier {
         if (within < Duration.zero || (cap == null && i != _index)) {
           within = Duration.zero;
         }
-        await _player.seek(within, index: i);
+        await _jump(within, i);
         return;
       }
       start += len;

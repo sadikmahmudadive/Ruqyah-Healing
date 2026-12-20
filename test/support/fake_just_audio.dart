@@ -49,11 +49,31 @@ class FakePlayer extends AudioPlayerPlatform {
     );
   }
 
+  /// Every seek made, in order, as (index, position).
+  final seekLog = <(int, Duration)>[];
+
+  /// The current ayah plays to its end and the engine moves on by itself.
+  void finishAyah() {
+    index++;
+    position = Duration.zero;
+    _emit(ProcessingStateMessage.ready);
+  }
+
+  /// The last ayah plays to its end: the whole recitation is complete.
+  void finishAll() {
+    position = const Duration(seconds: 10);
+    _emit(ProcessingStateMessage.completed);
+  }
+
   @override
   Stream<PlaybackEventMessage> get playbackEventMessageStream => _events.stream;
 
+  /// What the player was last asked to play.
+  LoadRequest? lastLoad;
+
   @override
   Future<LoadResponse> load(LoadRequest request) async {
+    lastLoad = request;
     index = request.initialIndex ?? 0;
     position = request.initialPosition ?? Duration.zero;
     scheduleMicrotask(() => _emit(ProcessingStateMessage.ready));
@@ -76,6 +96,7 @@ class FakePlayer extends AudioPlayerPlatform {
   Future<SeekResponse> seek(SeekRequest request) async {
     position = request.position ?? Duration.zero;
     index = request.index ?? index;
+    seekLog.add((index, position));
     _emit(ProcessingStateMessage.ready);
     return SeekResponse();
   }

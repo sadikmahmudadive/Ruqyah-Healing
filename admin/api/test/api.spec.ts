@@ -404,6 +404,46 @@ describe('admin API', () => {
       expect(ok.body.id).toBeDefined();
     });
 
+    it('adds a Ruqyah guide topic, keyed by its id', async () => {
+      const res = await http()
+        .post('/api/ruqyah-topics')
+        .set(as('admin'))
+        .send({
+          topic_id: 'morning',
+          title: 'Morning adhkar',
+          refs: ['2:255', ' 113:1 ', 'Sahih Muslim 2186', ''],
+          order: 10,
+          published: true,
+        })
+        .expect(201);
+      expect(res.body.id).toBe('morning');
+      expect(store.data.get('ruqyah_topics')?.get('morning')?.refs).toEqual([
+        '2:255',
+        '113:1',
+        'Sahih Muslim 2186',
+      ]);
+    });
+
+    it('refuses a topic verse that is not a real verse or a dua the app has', async () => {
+      const res = await http()
+        .post('/api/ruqyah-topics')
+        .set(as('admin'))
+        .send({ topic_id: 'bad', title: 'Bad', refs: ['2:255', '115:1', '2:0', 'Sahih Muslim 9999'] })
+        .expect(400);
+      expect(res.body.errors.refs).toContain('115:1');
+      expect(res.body.errors.refs).toContain('2:0');
+      expect(res.body.errors.refs).toContain('Sahih Muslim 9999');
+      expect(res.body.errors.refs).not.toContain('2:255');
+    });
+
+    it('needs at least one verse in a topic', async () => {
+      await http()
+        .post('/api/ruqyah-topics')
+        .set(as('admin'))
+        .send({ topic_id: 'empty', title: 'Empty', refs: [] })
+        .expect(400);
+    });
+
     it('revoking a practitioner code clears it from the profile', async () => {
       store.seed('users', 'dr1', { name: 'Dr', role: 'doctor', share_code: 'ABCD2345' });
       store.seed('doctor_codes', 'ABCD2345', { uid: 'dr1', name: 'Dr', role: 'doctor' });

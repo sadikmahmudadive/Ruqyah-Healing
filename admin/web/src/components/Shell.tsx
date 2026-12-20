@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  BookMarked,
   BookOpen,
   CalendarCheck,
   Image as ImageIcon,
@@ -31,6 +32,7 @@ export const ICONS: Record<string, React.ReactNode> = {
   orders: <ShoppingBag size={18} />,
   wallpapers: <ImageIcon size={18} />,
   'doctor-codes': <KeyRound size={18} />,
+  'ruqyah-topics': <BookMarked size={18} />,
 };
 
 const GROUPS: { label: string; items: { href: string; label: string; icon: React.ReactNode }[] }[] = [
@@ -59,7 +61,10 @@ const GROUPS: { label: string; items: { href: string; label: string; icon: React
   },
   {
     label: 'Content',
-    items: [{ href: '/wallpapers', label: 'Wallpapers', icon: ICONS.wallpapers }],
+    items: [
+      { href: '/ruqyah-topics', label: 'Ruqyah guide', icon: ICONS['ruqyah-topics'] },
+      { href: '/wallpapers', label: 'Wallpapers', icon: ICONS.wallpapers },
+    ],
   },
   { label: 'System', items: [{ href: '/audit', label: 'Activity log', icon: <ScrollText size={18} /> }] },
 ];
