@@ -170,13 +170,13 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
             color: AppColors.tintMint,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Text(
+          child: Text(
             '7–13 May 2024',
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF0B4632),
+              color: context.greenInk,
             ),
           ),
         ),
@@ -208,13 +208,13 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   '112',
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -283,11 +283,11 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF0B4632),
+              color: const Color(0xFF1F4D2E),
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF0B4632).withValues(alpha: 0.05),
+                  color: const Color(0xFF1F4D2E).withValues(alpha: 0.05),
                   blurRadius: 26,
                   offset: const Offset(0, 8),
                 ),
@@ -369,7 +369,7 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                 ),
               ),
@@ -396,7 +396,7 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
                     decoration: BoxDecoration(
                       color: isHighlighted
                           ? const Color(0xFFD49E35)
-                          : const Color(0xFF0B4632),
+                          : const Color(0xFF1F4D2E),
                       borderRadius: BorderRadius.circular(6),
                     ),
                   ),
@@ -486,12 +486,12 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
                           color: isSelected
                               ? AppColors.tintMint
                               : context.isDarkMode
-                              ? const Color(0xFF182E25)
+                              ? const Color(0xFF243026)
                               : AppColors.lightBackground,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: isSelected
-                                ? const Color(0xFF0B4632)
+                                ? const Color(0xFF1F4D2E)
                                 : context.cardBorder,
                             width: isSelected ? 2.0 : 1.0,
                           ),
@@ -598,7 +598,7 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
                 color: AppColors.tintMint,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Text(
                     'Open',
@@ -606,13 +606,13 @@ class _RuqyahProgressScreenState extends State<RuqyahProgressScreen> {
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                     ),
                   ),
                   SizedBox(width: 4),
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                     size: 16,
                   ),
                 ],

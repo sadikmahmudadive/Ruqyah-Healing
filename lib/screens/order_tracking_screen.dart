@@ -67,7 +67,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                           width: 3.5,
                           height: 14,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0B4632),
+                            color: const Color(0xFF1F4D2E),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -126,7 +126,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         right: 20,
       ),
       decoration: BoxDecoration(
-        color: Color(0xFF0B4632),
+        color: Color(0xFF1F4D2E),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
       ),
       child: Row(
@@ -172,7 +172,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -187,9 +187,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   color: AppColors.tintMint,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.description_outlined,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                   size: 22,
                 ),
               ),
@@ -233,11 +233,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                 ),
                 child: Text(
                   widget.status,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                 ),
               ),
@@ -322,7 +322,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -375,7 +375,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                 width: 22,
                 height: 22,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF0B4632),
+                  color: Color(0xFF1F4D2E),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -428,11 +428,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                             color: AppColors.tintMint,
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
                               Icon(
                                 Icons.check_rounded,
-                                color: Color(0xFF0B4632),
+                                color: context.greenInk,
                                 size: 11,
                               ),
                               SizedBox(width: 2),
@@ -442,7 +442,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                                   fontFamily: 'Inter',
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0B4632),
+                                  color: context.greenInk,
                                 ),
                               ),
                             ],
@@ -478,7 +478,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         color: AppColors.tintMint,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF0B4632).withValues(alpha: 0.20),
+          color: const Color(0xFF1F4D2E).withValues(alpha: 0.20),
           width: 1.0,
         ),
       ),
@@ -495,12 +495,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             );
           },
           borderRadius: BorderRadius.circular(16),
-          child: const Row(
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 Icons.description_outlined,
-                color: Color(0xFF0B4632),
+                color: context.greenInk,
                 size: 18,
               ),
               SizedBox(width: 8),
@@ -510,7 +510,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                 ),
               ),
             ],
@@ -525,7 +525,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -551,12 +551,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                 ),
               );
             },
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.chat_bubble_outline_rounded,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                   size: 16,
                 ),
                 SizedBox(width: 6),
@@ -566,7 +566,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                 ),
               ],
@@ -588,7 +588,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               color: AppColors.tintMint,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: const Color(0xFF0B4632).withValues(alpha: 0.20),
+                color: const Color(0xFF1F4D2E).withValues(alpha: 0.20),
                 width: 1.0,
               ),
             ),
@@ -605,12 +605,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   );
                 },
                 borderRadius: BorderRadius.circular(16),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       Icons.refresh_rounded,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                       size: 18,
                     ),
                     SizedBox(width: 6),
@@ -620,7 +620,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0B4632),
+                        color: context.greenInk,
                       ),
                     ),
                   ],

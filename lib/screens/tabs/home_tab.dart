@@ -707,11 +707,11 @@ class _HomeTabState extends State<HomeTab> {
                   children: [
                     Text(
                       content.arabicTitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Cinzel',
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryGreen,
+                        color: context.greenInk,
                       ),
                     ),
                     const SizedBox(height: 4),

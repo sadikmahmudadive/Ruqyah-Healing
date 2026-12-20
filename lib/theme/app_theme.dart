@@ -5,22 +5,22 @@ import 'package:flutter/services.dart';
 /// Brand palette + semantic surface tokens used across the app.
 class AppColors {
   // Brand Colors
-  static const Color primaryGreen = Color(0xFF0B4632);
-  static const Color primaryDarkGreen = Color(0xFF082F21);
-  static const Color secondaryGreen = Color(0xFF0F593D);
+  static const Color primaryGreen = Color(0xFF1F4D2E);
+  static const Color primaryDarkGreen = Color(0xFF16361F);
+  static const Color secondaryGreen = Color(0xFF2D5F38);
   static const Color accentGold = Color(0xFFD49E35);
   static const Color accentGoldSoft = Color(0xFFE5B860);
   static const Color lightMint = Color(0xFF81C784);
 
   // Semantic (status) colors
-  static const Color success = Color(0xFF2F7D5B);
+  static const Color success = Color(0xFF3E7A45);
   static const Color warning = Color(0xFFD9923F);
   static const Color danger = Color(0xFFC4604F);
   static const Color info = Color(0xFF4A8DB0);
 
   // Calm category tints + matching accents. Low saturation on purpose, so a
   // row of different services reads as one quiet family, not a rainbow.
-  static const Color tintMint = Color(0xFFE9F3EC);
+  static const Color tintMint = Color(0xFFEAF3DD);
   static const Color tintSand = Color(0xFFF6EEE2);
   static const Color tintMist = Color(0xFFE6EFF1);
   static const Color tintSage = Color(0xFFE8F1E4);
@@ -30,27 +30,27 @@ class AppColors {
   static const Color accentLilac = Color(0xFF7D5C93);
 
   // Light Mode Colors
-  static const Color lightBackground = Color(0xFFF1F3EF);
-  static const Color lightSurface = Color(0xFFF9FAF6);
-  static const Color lightCardBg = Color(0xFFFFFFFF);
-  static const Color lightCardBorder = Color(0xFFE5EAE3);
-  static const Color lightCardBorderStrong = Color(0xFFCFD8D0);
-  static const Color lightTextPrimary = Color(0xFF1F2D27);
-  static const Color lightTextSecondary = Color(0xFF576760);
-  static const Color lightTextMuted = Color(0xFF74847D);
-  static const Color lightContainerBg = Color(0xFFE9F3EC);
+  static const Color lightBackground = Color(0xFFF2F8E8);
+  static const Color lightSurface = Color(0xFFF1F9E4);
+  static const Color lightCardBg = Color(0xFFF6FCEC);
+  static const Color lightCardBorder = Color(0xFFD8E7C4);
+  static const Color lightCardBorderStrong = Color(0xFFC2D3AC);
+  static const Color lightTextPrimary = Color(0xFF1F2A1E);
+  static const Color lightTextSecondary = Color(0xFF55634F);
+  static const Color lightTextMuted = Color(0xFF627059);
+  static const Color lightContainerBg = Color(0xFFE3F0D0);
 
   // Dark Mode Colors (Onyx Emerald)
-  static const Color darkBackground = Color(0xFF08120E);
-  static const Color darkSurface = Color(0xFF0B1813);
-  static const Color darkCardBg = Color(0xFF0F1F1A);
-  static const Color darkCardBorder = Color(0xFF1C362C);
-  static const Color darkCardBorderStrong = Color(0xFF27493B);
-  static const Color darkTextPrimary = Color(0xFFE9F0EC);
-  static const Color darkTextSecondary = Color(0xFF9DB3AA);
-  static const Color darkTextMuted = Color(0xFF7E948B);
-  static const Color darkContainerBg = Color(0xFF162E25);
-  static const Color darkIconCircleBg = Color(0xFF132620);
+  static const Color darkBackground = Color(0xFF151916);
+  static const Color darkSurface = Color(0xFF191E1A);
+  static const Color darkCardBg = Color(0xFF1E241F);
+  static const Color darkCardBorder = Color(0xFF2B342C);
+  static const Color darkCardBorderStrong = Color(0xFF38443A);
+  static const Color darkTextPrimary = Color(0xFFEAF0E6);
+  static const Color darkTextSecondary = Color(0xFFA7B4A2);
+  static const Color darkTextMuted = Color(0xFF87947F);
+  static const Color darkContainerBg = Color(0xFF243026);
+  static const Color darkIconCircleBg = Color(0xFF222B23);
 }
 
 /// Type scale. One place for the sizes, weights, tracking and line heights so
@@ -123,8 +123,19 @@ extension AppThemeContext on BuildContext {
       isDarkMode ? AppColors.darkTextMuted : AppColors.lightTextMuted;
   Color get containerBg =>
       isDarkMode ? AppColors.darkContainerBg : AppColors.lightContainerBg;
+  /// Brand green for icons and text drawn on a surface; lighter in dark mode
+  /// so it stays readable on dark cards. Fills keep [AppColors.primaryGreen].
+  Color get greenInk =>
+      isDarkMode ? const Color(0xFF9BCF8E) : AppColors.primaryGreen;
   Color get iconCircleBg =>
       isDarkMode ? AppColors.darkIconCircleBg : AppColors.lightContainerBg;
+
+  /// Fill for a selected chip, pill or segment: pale card green, outlined
+  /// and labelled in [AppColors.primaryGreen]. Set [onCard] when it sits on
+  /// a card-coloured track, where light mode needs the deeper tint to show.
+  Color selectedFill({bool onCard = false}) => onCard && !isDarkMode
+      ? AppColors.lightContainerBg
+      : AppColors.lightCardBg;
 
   SystemUiOverlayStyle get systemOverlayStyle {
     return SystemUiOverlayStyle(
@@ -168,6 +179,34 @@ class AppTheme {
   static final ValueNotifier<ThemeMode> themeModeNotifier =
       ValueNotifier<ThemeMode>(ThemeMode.system);
 
+  /// Chips match the app's selected pills: card-coloured when off; when on,
+  /// the tint used on cards, a green outline and a green label.
+  static ChipThemeData _chipTheme({required bool dark}) {
+    bool on(Set<WidgetState> s) => s.contains(WidgetState.selected);
+    final off = dark ? AppColors.darkCardBg : AppColors.lightCardBg;
+    final picked = dark ? AppColors.lightCardBg : AppColors.lightContainerBg;
+    final text = dark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    final edge = dark ? AppColors.darkCardBorder : AppColors.lightCardBorder;
+    return ChipThemeData(
+      color: WidgetStateProperty.resolveWith((s) => on(s) ? picked : off),
+      side: WidgetStateBorderSide.resolveWith(
+        (s) => on(s)
+            ? const BorderSide(color: AppColors.primaryGreen, width: 1.5)
+            : BorderSide(color: edge),
+      ),
+      // Chips resolve a state colour inside a plain style, not a state style.
+      labelStyle: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 12.5,
+        fontWeight: FontWeight.w700,
+        color: WidgetStateColor.resolveWith(
+          (s) => on(s) ? AppColors.primaryGreen : text,
+        ),
+      ),
+      checkmarkColor: AppColors.primaryGreen,
+    );
+  }
+
   static ThemeData get lightTheme {
     final base = ThemeData(
       useMaterial3: true,
@@ -198,6 +237,7 @@ class AppTheme {
           color: AppColors.lightTextPrimary,
         ),
       ),
+      chipTheme: _chipTheme(dark: false),
       cardTheme: CardThemeData(
         color: AppColors.lightCardBg,
         elevation: 0,
@@ -252,6 +292,7 @@ class AppTheme {
           color: AppColors.darkTextPrimary,
         ),
       ),
+      chipTheme: _chipTheme(dark: true),
       cardTheme: CardThemeData(
         color: AppColors.darkCardBg,
         elevation: 0,

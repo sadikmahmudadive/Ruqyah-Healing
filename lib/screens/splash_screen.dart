@@ -12,7 +12,7 @@ import '../widgets/islamic_pattern.dart';
 
 const Color _gold = Color(0xFFD49E35);
 const Color _goldSoft = Color(0xFFE5B860);
-const Color _emerald = Color(0xFF0F593D);
+const Color _emerald = Color(0xFF2D5F38);
 const Color _mint = Color(0xFF81C784);
 const Color _ink = Color(0xFF06100C);
 

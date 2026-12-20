@@ -114,7 +114,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Material(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
@@ -158,14 +158,14 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                           ? FontWeight.w700
                           : FontWeight.w500,
                       color: isSelected
-                          ? const Color(0xFF0B4632)
+                          ? context.greenInk
                           : AppColors.lightTextPrimary,
                     ),
                   ),
                   trailing: isSelected
-                      ? const Icon(
+                      ? Icon(
                           Icons.check_circle_rounded,
-                          color: Color(0xFF0B4632),
+                          color: context.greenInk,
                         )
                       : null,
                   onTap: () {
@@ -354,7 +354,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                   width: 48,
                   height: 48,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF0B4632),
+                    color: Color(0xFF1F4D2E),
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
@@ -460,8 +460,12 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
         duration: const Duration(milliseconds: 200),
         height: 44,
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF0B4632) : Colors.transparent,
+          color: isSelected ? AppColors.lightContainerBg : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? AppColors.primaryGreen : Colors.transparent,
+            width: 1.5,
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -470,7 +474,9 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               Icon(
                 icon,
                 size: 18,
-                color: isSelected ? Colors.white : AppColors.lightTextSecondary,
+                color: isSelected
+                    ? AppColors.primaryGreen
+                    : AppColors.lightTextSecondary,
               ),
               const SizedBox(width: 8),
             ],
@@ -482,7 +488,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                   fontSize: 14,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   color: isSelected
-                      ? Colors.white
+                      ? AppColors.primaryGreen
                       : AppColors.lightTextSecondary,
                 ),
               ),
@@ -702,19 +708,16 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isSelected ? const Color(0xFF0B4632) : Colors.transparent,
-              border: isToday && !isSelected
-                  ? Border.all(color: const Color(0xFF0B4632), width: 1.5)
+              color: isSelected
+                  ? AppColors.lightContainerBg
+                  : Colors.transparent,
+              border: isSelected
+                  ? Border.all(color: AppColors.primaryGreen, width: 1.5)
+                  : isToday
+                  ? Border.all(
+                      color: AppColors.primaryGreen.withValues(alpha: 0.4),
+                    )
                   : null,
-              boxShadow: isSelected
-                  ? [
-                      BoxShadow(
-                        color: const Color(0xFF0B4632).withValues(alpha: 0.30),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ]
-                  : [],
             ),
             child: Center(
               child: Text(
@@ -726,7 +729,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                       ? FontWeight.w700
                       : FontWeight.w500,
                   color: isSelected
-                      ? Colors.white
+                      ? AppColors.primaryGreen
                       : isPast
                       ? AppColors.lightCardBorderStrong
                       : AppColors.lightTextPrimary,
@@ -800,24 +803,14 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFF0B4632) : Colors.white,
+                  color: AppColors.lightCardBg,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: isSelected
-                        ? const Color(0xFF0B4632)
+                        ? AppColors.primaryGreen
                         : AppColors.lightCardBorder,
-                    width: 1.0,
+                    width: isSelected ? 1.5 : 1.0,
                   ),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: const Color(0xFF0B4632)
-                                .withValues(alpha: 0.25),
-                            blurRadius: 10,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : [],
                 ),
                 child: Center(
                   child: Text(
@@ -829,7 +822,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                           ? FontWeight.w700
                           : FontWeight.w600,
                       color: isSelected
-                          ? Colors.white
+                          ? AppColors.primaryGreen
                           : isFree
                           ? AppColors.lightTextSecondary
                           : AppColors.lightCardBorderStrong,
@@ -935,17 +928,17 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                   children: [
                     Text(
                       _patientName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0B4632),
+                        color: context.greenInk,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(
+                    Icon(
                       Icons.arrow_forward_rounded,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                       size: 16,
                     ),
                   ],
@@ -1014,7 +1007,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF082F21).withValues(alpha: 0.30),
+            color: const Color(0xFF16361F).withValues(alpha: 0.30),
             offset: const Offset(0, 6),
             blurRadius: 18,
           ),

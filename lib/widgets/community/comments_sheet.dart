@@ -122,17 +122,17 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                     color: context.isDarkMode
-                        ? const Color(0xFF182E25)
+                        ? const Color(0xFF243026)
                         : AppColors.tintMint,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     '${widget.post.comments.length}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                     ),
                   ),
                 ),
@@ -277,17 +277,17 @@ class _CommentsSheetState extends State<CommentsSheet> {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: const Color(0xFF0B4632).withValues(alpha: 0.12),
+            color: const Color(0xFF1F4D2E).withValues(alpha: 0.12),
             shape: BoxShape.circle,
           ),
           child: Center(
             child: Text(
               comment.authorName.isNotEmpty ? comment.authorName[0] : 'U',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF0B4632),
+                color: context.greenInk,
               ),
             ),
           ),
@@ -325,9 +325,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
                         ),
                         if (comment.isVerified) ...[
                           const SizedBox(width: 4),
-                          const Icon(
+                          Icon(
                             Icons.check_circle_rounded,
-                            color: Color(0xFF0B4632),
+                            color: context.greenInk,
                             size: 14,
                           ),
                         ],
@@ -387,7 +387,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                           fontWeight:
                               comment.isLiked ? FontWeight.w800 : FontWeight.w600,
                           color: comment.isLiked
-                              ? const Color(0xFF0B4632)
+                              ? context.greenInk
                               : context.textSecondary,
                         ),
                       ),

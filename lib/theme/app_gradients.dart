@@ -7,28 +7,28 @@ class AppGradients {
 
   /// Primary hero gradient — rich forest green.  #082F21 → #0F593D
   static const LinearGradient greenHeaderGradient = LinearGradient(
-    colors: [Color(0xFF082F21), Color(0xFF0F593D)],
+    colors: [Color(0xFF16361F), Color(0xFF2D5F38)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   /// Dark-mode hero gradient (slightly deeper to stay legible on dark bg).
   static const LinearGradient darkHeaderGradient = LinearGradient(
-    colors: [Color(0xFF051C14), Color(0xFF0B3B28)],
+    colors: [Color(0xFF101A12), Color(0xFF1E3A22)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   /// Primary call-to-action button gradient.
   static const LinearGradient greenButtonGradient = LinearGradient(
-    colors: [Color(0xFF082F21), Color(0xFF0F593D)],
+    colors: [Color(0xFF16361F), Color(0xFF2D5F38)],
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
   );
 
   /// 3-stop green with a hint of teal, for feature cards.
   static const LinearGradient emeraldGradient = LinearGradient(
-    colors: [Color(0xFF082F21), Color(0xFF0F593D), Color(0xFF127A52)],
+    colors: [Color(0xFF16361F), Color(0xFF2D5F38), Color(0xFF3E7A45)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     stops: [0.0, 0.55, 1.0],

@@ -289,18 +289,18 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF0B4632) : context.cardBg,
+                color: isSelected ? const Color(0xFF1F4D2E) : context.cardBg,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF0B4632)
+                      ? const Color(0xFF1F4D2E)
                       : context.cardBorder,
                   width: 1.0,
                 ),
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: const Color(0xFF0B4632)
+                          color: const Color(0xFF1F4D2E)
                               .withValues(alpha: 0.20),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
@@ -353,13 +353,13 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
                   ),
                 );
               },
-              child: const Text(
+              child: Text(
                 'View all',
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                 ),
               ),
             ),
@@ -390,7 +390,7 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
                   width: 58,
                   height: 58,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0B4632),
+                    color: const Color(0xFF1F4D2E),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: const Center(
@@ -439,14 +439,14 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
                   height: 42,
                   decoration: BoxDecoration(
                     color: context.isDarkMode
-                        ? const Color(0xFF182E25)
+                        ? const Color(0xFF243026)
                         : const Color(0xFFEBF7F0),
                     shape: BoxShape.circle,
                   ),
                   child: IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.play_arrow_rounded,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                       size: 24,
                     ),
                     onPressed: () {
@@ -661,13 +661,13 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
                   ),
                 );
               },
-              child: const Text(
+              child: Text(
                 'View all',
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                 ),
               ),
             ),
@@ -736,15 +736,15 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
                   children: const [
                     _BarItem(height: 18, color: Color(0xFF81C784)),
                     SizedBox(width: 4),
-                    _BarItem(height: 32, color: Color(0xFF0B4632)),
+                    _BarItem(height: 32, color: Color(0xFF1F4D2E)),
                     SizedBox(width: 4),
                     _BarItem(height: 22, color: Color(0xFF81C784)),
                     SizedBox(width: 4),
                     _BarItem(height: 42, color: Color(0xFFD49E35)),
                     SizedBox(width: 4),
-                    _BarItem(height: 28, color: Color(0xFF0B4632)),
+                    _BarItem(height: 28, color: Color(0xFF1F4D2E)),
                     SizedBox(width: 4),
-                    _BarItem(height: 36, color: Color(0xFF0B4632)),
+                    _BarItem(height: 36, color: Color(0xFF1F4D2E)),
                   ],
                 ),
               ],
@@ -775,13 +775,13 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
               onTap: () {
                 HapticFeedback.selectionClick();
               },
-              child: const Text(
+              child: Text(
                 'View all',
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                 ),
               ),
             ),
@@ -851,9 +851,9 @@ class _RuqyahHubScreenState extends State<RuqyahHubScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.download_rounded,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                     size: 20,
                   ),
                   onPressed: () {

@@ -199,7 +199,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -287,9 +287,9 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               shape: BoxShape.circle,
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.phone_outlined,
-                color: Color(0xFF0B4632),
+                color: context.greenInk,
                 size: 20,
               ),
               onPressed: () {
@@ -311,7 +311,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.lightCardBg,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -348,7 +348,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.lightCardBg,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -397,7 +397,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                 ),
                 SizedBox(height: 4),
@@ -407,7 +407,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                 ),
               ],
@@ -423,7 +423,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -436,7 +436,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Center(
-              child: HijamaCuppingIcon(color: Color(0xFF0B4632), size: 24),
+              child: HijamaCuppingIcon(color: Color(0xFF1F4D2E), size: 24),
             ),
           ),
 
@@ -488,7 +488,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -525,7 +525,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
             spacing: 14,
             runSpacing: 6,
             children: [
-              _DotLegend(color: Color(0xFF0B4632), label: phrase('Primary')),
+              _DotLegend(color: Color(0xFF1F4D2E), label: phrase('Primary')),
               _DotLegend(color: Color(0xFF2ECC71), label: phrase('Secondary')),
               _DotLegend(color: Color(0xFFD49E35), label: phrase('Previous')),
             ],
@@ -555,7 +555,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                     Positioned(
                       top: 30,
                       left: 20,
-                      child: _PointDot(color: Color(0xFF0B4632)),
+                      child: _PointDot(color: Color(0xFF1F4D2E)),
                     ),
                     Positioned(
                       top: 55,
@@ -581,12 +581,12 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                     Positioned(
                       top: 25,
                       right: 22,
-                      child: _PointDot(color: Color(0xFF0B4632)),
+                      child: _PointDot(color: Color(0xFF1F4D2E)),
                     ),
                     Positioned(
                       top: 45,
                       left: 20,
-                      child: _PointDot(color: Color(0xFF0B4632)),
+                      child: _PointDot(color: Color(0xFF1F4D2E)),
                     ),
                     Positioned(
                       bottom: 50,
@@ -608,7 +608,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
             children: [
               Icon(
                 Icons.check_circle_rounded,
-                color: Color(0xFF0B4632),
+                color: context.greenInk,
                 size: 18,
               ),
               SizedBox(width: 8),
@@ -642,7 +642,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -715,7 +715,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -738,9 +738,9 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               padding: const EdgeInsets.only(bottom: 6.0),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.check_circle_rounded,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                     size: 18,
                   ),
                   const SizedBox(width: 10),
@@ -765,7 +765,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -800,7 +800,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -916,7 +916,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -961,7 +961,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                     ),
                   ),
                 ),
@@ -1059,7 +1059,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -1145,7 +1145,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -1158,7 +1158,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
               color: AppColors.tintMint,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: const Color(0xFF0B4632), size: 20),
+            child: Icon(icon, color: context.greenInk, size: 20),
           ),
           const SizedBox(height: 10),
           Text(
@@ -1192,7 +1192,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
         color: AppColors.tintMint,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFF0B4632).withValues(alpha: 0.20),
+          color: const Color(0xFF1F4D2E).withValues(alpha: 0.20),
           width: 1.0,
         ),
       ),
@@ -1202,7 +1202,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
             width: 44,
             height: 44,
             decoration: const BoxDecoration(
-              color: Color(0xFF0B4632),
+              color: Color(0xFF1F4D2E),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -1224,7 +1224,7 @@ class _HijamaSessionDetailScreenState extends State<HijamaSessionDetailScreen> {
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                 ),
                 SizedBox(height: 2),

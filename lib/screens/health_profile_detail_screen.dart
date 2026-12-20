@@ -51,12 +51,12 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0B4632).withValues(alpha: 0.12),
+                  color: const Color(0xFF1F4D2E).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.verified_user_outlined,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                   size: 20,
                 ),
               ),
@@ -398,7 +398,7 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
                 onTap: () {
                   HapticFeedback.selectionClick();
                 },
-                child: const Row(
+                child: Row(
                   children: [
                     Text(
                       'View full report',
@@ -406,13 +406,13 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0B4632),
+                        color: context.greenInk,
                       ),
                     ),
                     SizedBox(width: 4),
                     Icon(
                       Icons.arrow_forward_rounded,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                       size: 14,
                     ),
                   ],
@@ -491,7 +491,7 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
           _buildLogTile(
             icon: Icons.show_chart_rounded,
             iconBg: AppColors.tintMint,
-            iconColor: const Color(0xFF0B4632),
+            iconColor: const Color(0xFF1F4D2E),
             title: 'Medical History',
             badgeText: countOrNone(
               health.medicalHistoryCount,
@@ -499,7 +499,7 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
               'records',
             ),
             badgeBg: AppColors.tintMint,
-            badgeColor: const Color(0xFF0B4632),
+            badgeColor: const Color(0xFF1F4D2E),
           ),
           _buildDivider(),
           _buildLogTile(
@@ -527,7 +527,7 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
           _buildLogTile(
             icon: Icons.person_outline_rounded,
             iconBg: AppColors.tintMint,
-            iconColor: const Color(0xFF0B4632),
+            iconColor: const Color(0xFF1F4D2E),
             title: 'Current Concerns',
             badgeText: concerns,
             badgeBg: Colors.transparent,
@@ -535,9 +535,9 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
           ),
           _buildDivider(),
           _buildLogTile(
-            customIcon: const RuqyahDuaIcon(color: Color(0xFF0B4632), size: 20),
+            customIcon: const RuqyahDuaIcon(color: Color(0xFF1F4D2E), size: 20),
             iconBg: AppColors.tintMint,
-            iconColor: const Color(0xFF0B4632),
+            iconColor: const Color(0xFF1F4D2E),
             title: 'Ruqyah Listening Log',
             badgeText: countOrNone(
               health.ruqyahSessions,
@@ -545,7 +545,7 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
               'sessions',
             ),
             badgeBg: AppColors.tintMint,
-            badgeColor: const Color(0xFF0B4632),
+            badgeColor: const Color(0xFF1F4D2E),
           ),
           _buildDivider(),
           _buildLogTile(
@@ -610,7 +610,7 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF182E25) : iconBg,
+                  color: isDark ? const Color(0xFF243026) : iconBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
@@ -709,10 +709,10 @@ class _HealthProfileDetailScreenState extends State<HealthProfileDetailScreen> {
                   color: AppColors.tintMint,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Center(
+                child: Center(
                   child: Icon(
                     Icons.shield_outlined,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                     size: 20,
                   ),
                 ),

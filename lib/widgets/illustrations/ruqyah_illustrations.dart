@@ -24,7 +24,7 @@ class _Palette {
 
   static const lightMode = _Palette(
     tint: Color(0xFFEBF7F0),
-    deep: Color(0xFF0B4632),
+    deep: Color(0xFF1F4D2E),
     mid: Color(0xFF1E6B45),
     light: Color(0xFF81C784),
     gold: Color(0xFFD49E35),

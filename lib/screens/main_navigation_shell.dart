@@ -52,7 +52,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
             return Column(
               children: [
                 Material(
-                  color: const Color(0xFF0B4632),
+                  color: const Color(0xFF1F4D2E),
                   child: SafeArea(
                     bottom: false,
                     child: InkWell(

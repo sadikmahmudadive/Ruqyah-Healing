@@ -124,7 +124,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Material(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -163,14 +163,14 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                       fontSize: 15,
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                       color: isSelected
-                          ? const Color(0xFF0B4632)
+                          ? context.greenInk
                           : AppColors.lightTextPrimary,
                     ),
                   ),
                   trailing: isSelected
-                      ? const Icon(
+                      ? Icon(
                           Icons.check_circle_rounded,
-                          color: Color(0xFF0B4632),
+                          color: context.greenInk,
                         )
                       : null,
                   onTap: () {
@@ -194,7 +194,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Material(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -233,14 +233,14 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                       fontSize: 15,
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                       color: isSelected
-                          ? const Color(0xFF0B4632)
+                          ? context.greenInk
                           : AppColors.lightTextPrimary,
                     ),
                   ),
                   trailing: isSelected
-                      ? const Icon(
+                      ? Icon(
                           Icons.check_circle_rounded,
-                          color: Color(0xFF0B4632),
+                          color: context.greenInk,
                         )
                       : null,
                   onTap: () {
@@ -324,7 +324,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
               fontFamily: 'PlusJakartaSans',
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF0B4632),
+              color: context.headerInk,
             ),
           ),
           actions: [
@@ -348,7 +348,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                 child: IconButton(
                   icon: Icon(
                     Icons.info_outline_rounded,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                     size: 20,
                   ),
                   onPressed: () {
@@ -413,7 +413,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
         Container(
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8EEEA),
+            color: AppColors.lightContainerBg,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
@@ -443,7 +443,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
         Container(
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8EEEA),
+            color: AppColors.lightContainerBg,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
@@ -483,8 +483,12 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF0B4632) : Colors.transparent,
+          color: isSelected ? AppColors.lightCardBg : Colors.transparent,
           borderRadius: BorderRadius.circular(11),
+          border: Border.all(
+            color: isSelected ? AppColors.primaryGreen : Colors.transparent,
+            width: 1.5,
+          ),
         ),
         child: Text(
           phrase(label),
@@ -492,7 +496,9 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
             fontFamily: 'PlusJakartaSans',
             fontSize: 12.5,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-            color: isSelected ? Colors.white : AppColors.lightTextSecondary,
+            color: isSelected
+                ? AppColors.primaryGreen
+                : AppColors.lightTextSecondary,
           ),
         ),
       ),
@@ -505,7 +511,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
       height: 310,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Stack(
@@ -622,11 +628,11 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0B4632),
+                  color: const Color(0xFF1F4D2E),
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF0B4632).withValues(alpha: 0.25),
+                      color: const Color(0xFF1F4D2E).withValues(alpha: 0.25),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -679,7 +685,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _LegendItem(color: Color(0xFF0B4632), label: phrase('Active Point')),
+                  _LegendItem(color: Color(0xFF1F4D2E), label: phrase('Active Point')),
                   SizedBox(height: 4),
                   _LegendItem(
                     color: Color(0xFFD49E35),
@@ -698,7 +704,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
 
   Widget _buildPointDot(HijamaPoint pt, bool isSelected) {
     final Color dotColor = pt.status == 'Active'
-        ? const Color(0xFF0B4632)
+        ? const Color(0xFF1F4D2E)
         : pt.status == 'Treated'
         ? const Color(0xFFD49E35)
         : const Color(0xFF2ECC71);
@@ -734,7 +740,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
         width: 32,
         height: 32,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.lightCardBg,
           shape: BoxShape.rectangle,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: AppColors.lightCardBorder, width: 1.0),
@@ -783,7 +789,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.lightCardBg,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Row(
@@ -836,7 +842,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
             fontFamily: 'PlusJakartaSans',
             fontSize: 15.5,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0B4632),
+            color: context.greenInk,
           ),
         ),
         const SizedBox(height: 10),
@@ -863,7 +869,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: isSelected
-                          ? const Color(0xFF0B4632)
+                          ? const Color(0xFF1F4D2E)
                           : Colors.transparent,
                       width: 1.5,
                     ),
@@ -876,7 +882,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                       fontWeight: isSelected
                           ? FontWeight.w700
                           : FontWeight.w600,
-                      color: const Color(0xFF0B4632),
+                      color: context.greenInk,
                     ),
                   ),
                 ),
@@ -895,7 +901,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -908,18 +914,18 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
                 width: 8,
                 height: 8,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF0B4632),
+                  color: Color(0xFF1F4D2E),
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 '${pt.name} (${pt.code})',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                 ),
               ),
               const Spacer(),
@@ -1016,11 +1022,11 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
               Expanded(
                 child: Text(
                   phrase(pt.evidence),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1040,7 +1046,7 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
         color: AppColors.tintMint.withValues(alpha: 0.80),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF0B4632).withValues(alpha: 0.15),
+          color: const Color(0xFF1F4D2E).withValues(alpha: 0.15),
           width: 1.0,
         ),
       ),
@@ -1053,14 +1059,14 @@ class _HijamaBodyMapScreenState extends State<HijamaBodyMapScreen> {
               color: AppColors.lightCardBorder,
               shape: BoxShape.circle,
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 'i',
                 style: TextStyle(
                   fontFamily: 'Cinzel',
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                 ),
               ),
             ),
@@ -1531,7 +1537,7 @@ class _FullScreen3DAnatomyViewerState
               decoration: BoxDecoration(
                 color: const Color(0xFF12241F),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFF0B4632), width: 1.0),
+                border: Border.all(color: const Color(0xFF1F4D2E), width: 1.0),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1564,7 +1570,7 @@ class _FullScreen3DAnatomyViewerState
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0B4632),
+                          color: const Color(0xFF1F4D2E),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -1609,11 +1615,11 @@ class _FullScreen3DAnatomyViewerState
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF0B4632) : const Color(0xFF1A2E28),
+          color: isSelected ? AppColors.lightCardBg : const Color(0xFF1A2E28),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? const Color(0xFF81C784) : Colors.transparent,
-            width: 1.0,
+            color: isSelected ? AppColors.primaryGreen : Colors.transparent,
+            width: 1.5,
           ),
         ),
         child: Text(
@@ -1622,7 +1628,7 @@ class _FullScreen3DAnatomyViewerState
             fontFamily: 'PlusJakartaSans',
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: Colors.white,
+            color: isSelected ? AppColors.primaryGreen : Colors.white,
           ),
         ),
       ),
@@ -1631,7 +1637,7 @@ class _FullScreen3DAnatomyViewerState
 
   Widget _build3DPointMarker(HijamaPoint pt, bool isSelected) {
     final Color dotColor = pt.status == 'Active'
-        ? const Color(0xFF0B4632)
+        ? const Color(0xFF1F4D2E)
         : pt.status == 'Treated'
         ? const Color(0xFFD49E35)
         : const Color(0xFF2ECC71);

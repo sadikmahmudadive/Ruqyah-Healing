@@ -99,8 +99,8 @@ class StoriesCarouselBar extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        const Color(0xFF0B4632).withValues(alpha: 0.25),
-                        const Color(0xFF0B4632).withValues(alpha: 0.10),
+                        const Color(0xFF1F4D2E).withValues(alpha: 0.25),
+                        const Color(0xFF1F4D2E).withValues(alpha: 0.10),
                       ],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
@@ -112,16 +112,16 @@ class StoriesCarouselBar extends StatelessWidget {
                       height: 44,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFF0B4632).withValues(alpha: 0.20),
+                        color: const Color(0xFF1F4D2E).withValues(alpha: 0.20),
                         border: Border.all(
-                          color: const Color(0xFF0B4632).withValues(alpha: 0.4),
+                          color: const Color(0xFF1F4D2E).withValues(alpha: 0.4),
                           width: 1.5,
                         ),
                       ),
-                      child: const Center(
+                      child: Center(
                         child: Icon(
                           Icons.person_rounded,
-                          color: Color(0xFF0B4632),
+                          color: context.greenInk,
                           size: 24,
                         ),
                       ),
@@ -152,7 +152,7 @@ class StoriesCarouselBar extends StatelessWidget {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF0B4632).withValues(alpha: 0.35),
+                              color: const Color(0xFF1F4D2E).withValues(alpha: 0.35),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -167,7 +167,7 @@ class StoriesCarouselBar extends StatelessWidget {
                     ),
 
                     // Label
-                    const Positioned(
+                    Positioned(
                       bottom: 8,
                       child: Text(
                         'Create Story',
@@ -175,7 +175,7 @@ class StoriesCarouselBar extends StatelessWidget {
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF0B4632),
+                          color: context.greenInk,
                         ),
                       ),
                     ),
@@ -297,7 +297,7 @@ class StoriesCarouselBar extends StatelessWidget {
                     child: Container(
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Color(0xFF082F21),
+                        color: Color(0xFF16361F),
                       ),
                       child: Center(
                         child: Text(

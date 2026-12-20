@@ -4,7 +4,7 @@ import '../theme/app_gradients.dart';
 
 /// Islamic wellness reactions corresponding to Facebook-style reactions
 enum PostReactionType {
-  like('Helpful', '👍', Color(0xFF0B4632)),
+  like('Helpful', '👍', Color(0xFF1F4D2E)),
   ameen('Ameen', '🤲', Color(0xFFD49E35)),
   alhamdulillah('Alhamdulillah', '💚', Color(0xFF2F7D5B)),
   subhanallah('SubhanAllah', '✨', Color(0xFF6B4EAA)),

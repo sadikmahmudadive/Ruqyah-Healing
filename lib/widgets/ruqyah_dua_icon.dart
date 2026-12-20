@@ -8,7 +8,7 @@ class RuqyahDuaIcon extends StatelessWidget {
 
   const RuqyahDuaIcon({
     super.key,
-    this.color = const Color(0xFF0B4632),
+    this.color = const Color(0xFF1F4D2E),
     this.size = 26.0,
   });
 

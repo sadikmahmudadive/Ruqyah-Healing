@@ -337,10 +337,10 @@ class _AISymptomGuideScreenState extends State<AISymptomGuideScreen>
 
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.verified_user_outlined,
                 size: 14,
-                color: Color(0xFF0B4632),
+                color: context.greenInk,
               ),
               const SizedBox(width: 5),
               Text(
@@ -460,23 +460,14 @@ class _AISymptomGuideScreenState extends State<AISymptomGuideScreen>
             curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
             decoration: BoxDecoration(
-              color: selected ? const Color(0xFF0B4632) : context.cardBg,
+              color: selected ? context.selectedFill() : context.cardBg,
               borderRadius: BorderRadius.circular(13),
               border: Border.all(
                 color: selected
-                    ? const Color(0xFF0B4632)
+                    ? AppColors.primaryGreen
                     : context.cardBorder.withValues(alpha: 0.85),
-                width: 1,
+                width: selected ? 1.5 : 1,
               ),
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                        color: const Color(0xFF0B4632).withValues(alpha: 0.18),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : null,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -515,7 +506,9 @@ class _AISymptomGuideScreenState extends State<AISymptomGuideScreen>
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 11.5,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                    color: selected ? Colors.white : context.textPrimary,
+                    color: selected
+                        ? AppColors.primaryGreen
+                        : context.textPrimary,
                   ),
                 ),
               ],
@@ -728,7 +721,7 @@ class _AISymptomGuideScreenState extends State<AISymptomGuideScreen>
             border: Border.all(
               color: isRecording
                   ? const Color(0xFFE05245)
-                  : const Color(0xFF0B4632).withValues(alpha: 0.12),
+                  : const Color(0xFF1F4D2E).withValues(alpha: 0.12),
             ),
           ),
           child: Row(
@@ -737,7 +730,7 @@ class _AISymptomGuideScreenState extends State<AISymptomGuideScreen>
               Icon(
                 isRecording ? Icons.graphic_eq_rounded : Icons.mic_none_rounded,
                 size: 17,
-                color: isRecording ? Colors.white : const Color(0xFF0B4632),
+                color: isRecording ? Colors.white : context.greenInk,
               ),
 
               const SizedBox(width: 6),
@@ -748,7 +741,7 @@ class _AISymptomGuideScreenState extends State<AISymptomGuideScreen>
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
-                  color: isRecording ? Colors.white : const Color(0xFF0B4632),
+                  color: isRecording ? Colors.white : context.greenInk,
                 ),
               ),
             ],
@@ -826,7 +819,7 @@ class _AISymptomGuideScreenState extends State<AISymptomGuideScreen>
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0B4632).withValues(alpha: 0.24),
+            color: const Color(0xFF1F4D2E).withValues(alpha: 0.24),
             blurRadius: 18,
             offset: const Offset(0, 7),
           ),

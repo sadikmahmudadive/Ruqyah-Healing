@@ -103,7 +103,7 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
               height: 48,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0B4632),
+                  backgroundColor: const Color(0xFF1F4D2E),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -188,13 +188,13 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
                               color: AppColors.tintMint,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Edit Cart',
                               style: TextStyle(
                                 fontFamily: 'PlusJakartaSans',
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF0B4632),
+                                color: context.greenInk,
                               ),
                             ),
                           ),
@@ -386,7 +386,7 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: context.isDarkMode
-                        ? const Color(0xFF182E25)
+                        ? const Color(0xFF243026)
                         : AppColors.lightBackground,
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -426,11 +426,11 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
                           HapticFeedback.selectionClick();
                           setState(() => item.quantity++);
                         },
-                        child: const Padding(
+                        child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: 4.0),
                           child: Icon(
                             Icons.add,
-                            color: Color(0xFF0B4632),
+                            color: context.greenInk,
                             size: 16,
                           ),
                         ),
@@ -550,24 +550,24 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
                   color: AppColors.tintMint,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Text(
+                child: Text(
                   'PROMO',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'WELCOME10',
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                 ),
               ),
               const Spacer(),
@@ -653,13 +653,13 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
                     color: AppColors.tintMint,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Change',
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                     ),
                   ),
                 ),
@@ -679,9 +679,9 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
                   color: AppColors.tintMint,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.location_on_outlined,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                   size: 20,
                 ),
               ),
@@ -757,13 +757,13 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
                     color: AppColors.tintMint,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Change',
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                     ),
                   ),
                 ),
@@ -782,9 +782,9 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
                   color: AppColors.tintMint,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.radio_button_checked_rounded,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                   size: 20,
                 ),
               ),
@@ -827,15 +827,15 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
         color: AppColors.tintMint.withValues(alpha: 0.80),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF0B4632).withValues(alpha: 0.15),
+          color: const Color(0xFF1F4D2E).withValues(alpha: 0.15),
           width: 1.0,
         ),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(
             Icons.favorite_border_rounded,
-            color: Color(0xFF0B4632),
+            color: context.greenInk,
             size: 18,
           ),
           SizedBox(width: 10),
@@ -865,7 +865,7 @@ class _CartCheckoutScreenState extends State<CartCheckoutScreen> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF082F21).withValues(alpha: 0.30),
+            color: const Color(0xFF16361F).withValues(alpha: 0.30),
             offset: const Offset(0, 6),
             blurRadius: 18,
           ),

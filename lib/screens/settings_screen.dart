@@ -267,7 +267,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: context.tr('connected_devices'),
             badgeText: '2 devices',
             badgeBg: AppColors.tintMint,
-            badgeColor: const Color(0xFF0B4632),
+            badgeColor: const Color(0xFF1F4D2E),
             onTap: () {
               HapticFeedback.selectionClick();
             },
@@ -277,7 +277,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: context.tr('health_connect'),
             badgeText: 'Connected',
             badgeBg: AppColors.tintMint,
-            badgeColor: const Color(0xFF0B4632),
+            badgeColor: const Color(0xFF1F4D2E),
             onTap: () {
               HapticFeedback.selectionClick();
             },
@@ -376,7 +376,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   width: 7,
                   height: 7,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF0B4632),
+                    color: Color(0xFF1F4D2E),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -411,7 +411,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       fontFamily: 'Inter',
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: badgeColor ?? const Color(0xFF0B4632),
+                      color: badgeColor ?? const Color(0xFF1F4D2E),
                     ),
                   ),
                 ),
@@ -426,7 +426,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ? FontWeight.w700
                         : FontWeight.w500,
                     color: isTrailingActive
-                        ? const Color(0xFF0B4632)
+                        ? context.greenInk
                         : AppColors.lightTextMuted,
                   ),
                 ),
@@ -463,7 +463,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Material(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -514,12 +514,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           fontSize: 15,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           color: isSelected
-              ? const Color(0xFF0B4632)
+              ? context.greenInk
               : AppColors.lightTextPrimary,
         ),
       ),
       trailing: isSelected
-          ? const Icon(Icons.check_circle_rounded, color: Color(0xFF0B4632))
+          ? Icon(Icons.check_circle_rounded, color: context.greenInk)
           : null,
       onTap: () {
         HapticFeedback.selectionClick();
@@ -662,11 +662,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isSelected
-                    ? const Color(0xFF082F21)
+                    ? const Color(0xFF16361F)
                     : Colors.transparent,
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF082F21)
+                      ? const Color(0xFF16361F)
                       : Colors.white.withValues(alpha: 0.60),
                   width: 2.0,
                 ),

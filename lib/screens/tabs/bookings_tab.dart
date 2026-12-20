@@ -240,9 +240,9 @@ class _BookingsTabState extends State<BookingsTab> {
                                           app.sessionLog
                                               ?.practitionerRecommendations ??
                                           '',
-                                      accentColor: const Color(0xFF0B4632),
+                                      accentColor: const Color(0xFF1F4D2E),
                                       icon: const RuqyahDuaIcon(
-                                        color: Color(0xFF0B4632),
+                                        color: Color(0xFF1F4D2E),
                                         size: 22,
                                       ),
                                     );
@@ -380,9 +380,19 @@ class _BookingsTabState extends State<BookingsTab> {
           height: 40,
           decoration: BoxDecoration(
             color: isSelected
-                ? Colors.white
-                : const Color(0xFF0B4632).withValues(alpha: 0.7),
+                ? AppColors.lightCardBg
+                : context.isDarkMode
+                ? AppColors.darkCardBg.withValues(alpha: 0.8)
+                : AppColors.lightCardBg.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isSelected
+                  ? AppColors.primaryGreen.withValues(alpha: 0.55)
+                  : context.isDarkMode
+                  ? AppColors.darkCardBorder
+                  : AppColors.lightCardBg.withValues(alpha: 0.7),
+              width: isSelected ? 1.5 : 1,
+            ),
           ),
           child: Center(
             child: Text(
@@ -392,8 +402,10 @@ class _BookingsTabState extends State<BookingsTab> {
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 color: isSelected
-                    ? const Color(0xFF0B4632)
-                    : Colors.white.withValues(alpha: 0.90),
+                    ? AppColors.primaryGreen
+                    : context.isDarkMode
+                    ? AppColors.darkTextPrimary
+                    : AppColors.primaryGreen,
               ),
             ),
           ),
@@ -543,9 +555,9 @@ class _BookingsTabState extends State<BookingsTab> {
                           value: 'join',
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.videocam_rounded,
-                                color: Color(0xFF0B4632),
+                                color: context.greenInk,
                                 size: 18,
                               ),
                               const SizedBox(width: 8),
@@ -653,7 +665,7 @@ class _BookingsTabState extends State<BookingsTab> {
           Icon(
             isConfirmed ? Icons.check_rounded : Icons.hourglass_top_rounded,
             color: isConfirmed
-                ? const Color(0xFF0B4632)
+                ? context.greenInk
                 : const Color(0xFFD49E35),
             size: 12,
           ),
@@ -665,7 +677,7 @@ class _BookingsTabState extends State<BookingsTab> {
               fontSize: 11,
               fontWeight: FontWeight.w700,
               color: isConfirmed
-                  ? const Color(0xFF0B4632)
+                  ? context.greenInk
                   : const Color(0xFFD49E35),
             ),
           ),
@@ -682,15 +694,15 @@ class _BookingsTabState extends State<BookingsTab> {
         color: context.containerBg.withValues(alpha: 0.80),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF0B4632).withValues(alpha: 0.15),
+          color: const Color(0xFF1F4D2E).withValues(alpha: 0.15),
           width: 1.0,
         ),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.info_outline_rounded,
-            color: Color(0xFF0B4632),
+            color: context.greenInk,
             size: 20,
           ),
           const SizedBox(width: 10),
@@ -729,9 +741,9 @@ class _BookingsTabState extends State<BookingsTab> {
           padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.calendar_month_rounded,
-                color: Color(0xFF0B4632),
+                color: context.greenInk,
                 size: 20,
               ),
               const SizedBox(width: 10),
@@ -798,7 +810,7 @@ class _BookingsTabState extends State<BookingsTab> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF082F21).withValues(alpha: 0.18),
+            color: const Color(0xFF16361F).withValues(alpha: 0.18),
             offset: const Offset(0, 8),
             blurRadius: 24,
           ),

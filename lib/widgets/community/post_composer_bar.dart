@@ -51,21 +51,21 @@ class PostComposerBar extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0B4632).withValues(alpha: 0.15),
+                  color: const Color(0xFF1F4D2E).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: const Color(0xFF0B4632).withValues(alpha: 0.3),
+                    color: const Color(0xFF1F4D2E).withValues(alpha: 0.3),
                     width: 1.5,
                   ),
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
                     'Y',
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                     ),
                   ),
                 ),
@@ -122,7 +122,7 @@ class PostComposerBar extends StatelessWidget {
                 child: _buildQuickAction(
                   context,
                   icon: Icons.auto_awesome_rounded,
-                  iconColor: const Color(0xFF0B4632),
+                  iconColor: const Color(0xFF1F4D2E),
                   label: 'Milestone',
                   onTap: () => _openComposer(context, 'Healing Story'),
                 ),

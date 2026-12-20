@@ -200,7 +200,7 @@ class _ContinueCard extends StatelessWidget {
                 lesson.kind == LearnLessonKind.video
                     ? Icons.play_arrow_rounded
                     : Icons.menu_book_rounded,
-                color: dark ? AppColors.primaryGreen : Colors.white,
+                color: dark ? context.greenInk : Colors.white,
                 size: 24,
               ),
             ),

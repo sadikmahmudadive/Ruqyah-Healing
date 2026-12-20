@@ -531,7 +531,7 @@ class AppToastWidget extends StatelessWidget {
     switch (type) {
       case ToastType.success:
         return const ToastStyle(
-          accent: Color(0xFF0B4632),
+          accent: Color(0xFF1F4D2E),
           darkAccent: Color(0xFF81C784),
           iconBg: Color(0xFFEBF7F0),
           icon: Icons.check_rounded,

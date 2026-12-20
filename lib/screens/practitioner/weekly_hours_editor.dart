@@ -51,7 +51,7 @@ class WeeklyHoursEditor extends StatelessWidget {
   Widget _slot(BuildContext context, String day, String slot, double width) {
     final on = value[day]?.contains(slot) ?? false;
     final fill = context.isDarkMode
-        ? const Color(0xFF1A7F5A)
+        ? const Color(0xFF3A7744)
         : AppColors.primaryGreen;
     return Semantics(
       button: true,

@@ -301,7 +301,7 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
                   child: Container(
                     padding: EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: Color(0xFF0B4632),
+                      color: Color(0xFF1F4D2E),
                       shape: BoxShape.circle,
                     ),
                     child: Text(
@@ -363,7 +363,7 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: context.isDarkMode
-                  ? const Color(0xFF182E25)
+                  ? const Color(0xFF243026)
                   : AppColors.lightBackground,
               borderRadius: BorderRadius.circular(8),
             ),
@@ -407,18 +407,18 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF0B4632) : context.cardBg,
+                color: isSelected ? const Color(0xFF1F4D2E) : context.cardBg,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF0B4632)
+                      ? const Color(0xFF1F4D2E)
                       : context.cardBorder,
                   width: 1.0,
                 ),
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: const Color(0xFF0B4632)
+                          color: const Color(0xFF1F4D2E)
                               .withValues(alpha: 0.20),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
@@ -466,7 +466,7 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
               onTap: () {
                 HapticFeedback.selectionClick();
               },
-              child: const Row(
+              child: Row(
                 children: [
                   Text(
                     'See all',
@@ -474,13 +474,13 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                     ),
                   ),
                   SizedBox(width: 4),
                   Icon(
                     Icons.arrow_forward_rounded,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                     size: 14,
                   ),
                 ],
@@ -675,7 +675,7 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
                         width: 42,
                         height: 42,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF0B4632),
+                          color: Color(0xFF1F4D2E),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -715,7 +715,7 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
               onTap: () {
                 HapticFeedback.selectionClick();
               },
-              child: const Row(
+              child: Row(
                 children: [
                   Text(
                     'See all',
@@ -723,13 +723,13 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                     ),
                   ),
                   SizedBox(width: 4),
                   Icon(
                     Icons.arrow_forward_rounded,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                     size: 14,
                   ),
                 ],
@@ -896,7 +896,7 @@ class _EquipmentStoreScreenState extends State<EquipmentStoreScreen> {
                           width: 34,
                           height: 34,
                           decoration: const BoxDecoration(
-                            color: Color(0xFF0B4632),
+                            color: Color(0xFF1F4D2E),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(

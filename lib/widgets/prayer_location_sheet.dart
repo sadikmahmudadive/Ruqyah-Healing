@@ -228,9 +228,9 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
                       color: AppColors.primaryGreen,
                     ),
                   )
-                : const Icon(
+                : Icon(
                     Icons.my_location_rounded,
-                    color: AppColors.primaryGreen,
+                    color: context.greenInk,
                     size: 21,
                   ),
           ),
@@ -268,11 +268,11 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
                         actionLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryGreen,
+                          color: context.greenInk,
                         ),
                       ),
                     ),
@@ -424,10 +424,10 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
                   ),
                 ),
                 if (selected)
-                  const Icon(
+                  Icon(
                     Icons.check_circle_rounded,
                     size: 20,
-                    color: AppColors.primaryGreen,
+                    color: context.greenInk,
                   ),
               ],
             ),

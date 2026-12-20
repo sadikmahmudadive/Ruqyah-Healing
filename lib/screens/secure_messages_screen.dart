@@ -257,10 +257,10 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
       color: AppColors.tintMint,
-      child: const Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.lock_outline_rounded, color: Color(0xFF0B4632), size: 16),
+          Icon(Icons.lock_outline_rounded, color: context.greenInk, size: 16),
           SizedBox(width: 8),
           Flexible(
             child: Text(
@@ -269,7 +269,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
                 fontFamily: 'Inter',
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF0B4632),
+                color: context.greenInk,
                 height: 1.35,
               ),
               textAlign: TextAlign.center,
@@ -289,7 +289,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
             height: 46,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.lightCardBg,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -332,9 +332,9 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
             borderRadius: BorderRadius.circular(14),
           ),
           child: IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.tune_rounded,
-              color: Color(0xFF0B4632),
+              color: context.greenInk,
               size: 20,
             ),
             onPressed: () {
@@ -351,7 +351,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -367,11 +367,11 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
             child: Center(
               child: Text(
                 widget.practitionerInitials,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                 ),
               ),
             ),
@@ -398,9 +398,9 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Icon(
+                    Icon(
                       Icons.check_circle_rounded,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                       size: 16,
                     ),
                   ],
@@ -417,13 +417,13 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Text(
+                    Text(
                       'Active Now',
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF0B4632),
+                        color: context.greenInk,
                       ),
                     ),
                   ],
@@ -441,9 +441,9 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
               borderRadius: BorderRadius.circular(14),
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.videocam_outlined,
-                color: Color(0xFF0B4632),
+                color: context.greenInk,
                 size: 22,
               ),
               onPressed: () {
@@ -484,7 +484,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: isUser ? const Color(0xFF0B4632) : Colors.white,
+          color: isUser ? const Color(0xFF1F4D2E) : Colors.white,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(18),
             topRight: const Radius.circular(18),
@@ -544,7 +544,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
         width: MediaQuery.of(context).size.width * 0.72,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.lightCardBg,
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(18),
             topRight: Radius.circular(18),
@@ -565,7 +565,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
                 width: 40,
                 height: 40,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF0B4632),
+                  color: Color(0xFF1F4D2E),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -610,7 +610,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
                         height: barHeight,
                         decoration: BoxDecoration(
                           color: index < 6
-                              ? const Color(0xFF0B4632)
+                              ? const Color(0xFF1F4D2E)
                               : AppColors.lightCardBorderStrong,
                           borderRadius: BorderRadius.circular(2),
                         ),
@@ -643,7 +643,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
         width: MediaQuery.of(context).size.width * 0.75,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.lightCardBg,
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(18),
             topRight: Radius.circular(18),
@@ -701,9 +701,9 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.download_rounded,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                   size: 20,
                 ),
                 onPressed: () {
@@ -734,7 +734,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF082F21).withValues(alpha: 0.25),
+            color: const Color(0xFF16361F).withValues(alpha: 0.25),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -785,7 +785,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
         right: 20,
       ),
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [
           BoxShadow(
@@ -806,9 +806,9 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
               borderRadius: BorderRadius.circular(14),
             ),
             child: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.add_rounded,
-                color: Color(0xFF0B4632),
+                color: context.greenInk,
                 size: 22,
               ),
               onPressed: () {
@@ -882,7 +882,7 @@ class _SecureMessagesScreenState extends State<SecureMessagesScreen> {
               width: 44,
               height: 44,
               decoration: const BoxDecoration(
-                color: Color(0xFF0B4632),
+                color: Color(0xFF1F4D2E),
                 shape: BoxShape.circle,
               ),
               child: const Icon(

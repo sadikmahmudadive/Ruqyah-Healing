@@ -240,7 +240,7 @@ class _PostCardState extends State<PostCard> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.copy_rounded, color: Color(0xFF0B4632)),
+                leading: Icon(Icons.copy_rounded, color: context.greenInk),
                 title: Text(
                   'Copy Post Text',
                   style: TextStyle(
@@ -332,12 +332,12 @@ class _PostCardState extends State<PostCard> {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0B4632).withValues(alpha: 0.12),
+                    color: const Color(0xFF1F4D2E).withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: widget.post.isVerified
                           ? AppColors.accentGold
-                          : const Color(0xFF0B4632).withValues(alpha: 0.2),
+                          : const Color(0xFF1F4D2E).withValues(alpha: 0.2),
                       width: widget.post.isVerified ? 1.8 : 1.0,
                     ),
                   ),
@@ -346,11 +346,11 @@ class _PostCardState extends State<PostCard> {
                       widget.post.authorName.isNotEmpty
                           ? widget.post.authorName[0]
                           : 'U',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0B4632),
+                        color: context.greenInk,
                       ),
                     ),
                   ),
@@ -379,9 +379,9 @@ class _PostCardState extends State<PostCard> {
                           ),
                           if (widget.post.isVerified) ...[
                             const SizedBox(width: 4),
-                            const Icon(
+                            Icon(
                               Icons.verified_rounded,
-                              color: Color(0xFF0B4632),
+                              color: context.greenInk,
                               size: 16,
                             ),
                           ],
@@ -424,22 +424,22 @@ class _PostCardState extends State<PostCard> {
                     ),
                     decoration: BoxDecoration(
                       color: context.isDarkMode
-                          ? const Color(0xFF182E25)
+                          ? const Color(0xFF243026)
                           : AppColors.tintMint,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: const Color(0xFF0B4632).withValues(alpha: 0.2),
+                        color: const Color(0xFF1F4D2E).withValues(alpha: 0.2),
                       ),
                     ),
                     child: Text(
                       widget.post.category,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0B4632),
+                        color: context.greenInk,
                       ),
                     ),
                   ),
@@ -548,11 +548,11 @@ class _PostCardState extends State<PostCard> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: context.isDarkMode
-                    ? const Color(0xFF182E25)
+                    ? const Color(0xFF243026)
                     : AppColors.tintMint.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: const Color(0xFF0B4632).withValues(alpha: 0.2),
+                  color: const Color(0xFF1F4D2E).withValues(alpha: 0.2),
                 ),
               ),
               child: Column(
@@ -562,12 +562,12 @@ class _PostCardState extends State<PostCard> {
                     widget.post.arabicVerse!,
                     textDirection: TextDirection.rtl,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Amiri',
                       fontSize: 18,
                       height: 1.7,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                     ),
                   ),
                   if (widget.post.verseTranslation != null) ...[
@@ -599,11 +599,11 @@ class _PostCardState extends State<PostCard> {
                 children: widget.post.tags.map((tag) {
                   return Text(
                     tag,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                     ),
                   );
                 }).toList(),
@@ -866,7 +866,7 @@ class _PostCardState extends State<PostCard> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: context.isDarkMode
-                          ? const Color(0xFF182E25)
+                          ? const Color(0xFF243026)
                           : AppColors.lightBackground,
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -925,7 +925,7 @@ class _PostCardState extends State<PostCard> {
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF0B4632),
+                          color: context.greenInk,
                         ),
                       ),
                     ),
@@ -983,20 +983,20 @@ class _PostCardState extends State<PostCard> {
                     ),
                     decoration: BoxDecoration(
                       color: context.isDarkMode
-                          ? const Color(0xFF182E25)
+                          ? const Color(0xFF243026)
                           : AppColors.tintMint,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: const Color(0xFF0B4632).withValues(alpha: 0.3),
+                        color: const Color(0xFF1F4D2E).withValues(alpha: 0.3),
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       '🤲 Ameen',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0B4632),
+                        color: context.greenInk,
                       ),
                     ),
                   ),

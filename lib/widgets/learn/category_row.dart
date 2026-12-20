@@ -39,7 +39,7 @@ class CategoryRow extends StatelessWidget {
               Icons.apps_rounded,
               size: 20,
               color: selectedId == null
-                  ? AppColors.primaryGreen
+                  ? context.greenInk
                   : context.textSecondary,
             ),
             tint: AppColors.tintMint,

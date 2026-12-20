@@ -362,7 +362,7 @@ class _StoryViewerModalState extends State<StoryViewerModal>
                                 fontFamily: 'PlusJakartaSans',
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF082F21),
+                                color: Color(0xFF16361F),
                               ),
                             ),
                           ),

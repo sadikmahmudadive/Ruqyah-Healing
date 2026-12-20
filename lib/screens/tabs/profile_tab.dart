@@ -355,7 +355,7 @@ class _ProfileTabState extends State<ProfileTab> {
               number: healthIndex,
               label: 'Health index',
               subtitle: 'Your wellbeing',
-              subtitleColor: AppColors.success,
+              subtitleColor: context.greenInk,
             ),
           ),
         ),
@@ -593,7 +593,7 @@ class _ProfileTabState extends State<ProfileTab> {
                 height: 40,
                 decoration: BoxDecoration(
                   color: context.isDarkMode
-                      ? const Color(0xFF182E25)
+                      ? const Color(0xFF243026)
                       : AppColors.tintMint,
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -602,7 +602,7 @@ class _ProfileTabState extends State<ProfileTab> {
                     icon,
                     color: context.isDarkMode
                         ? const Color(0xFF81C784)
-                        : const Color(0xFF0B4632),
+                        : const Color(0xFF1F4D2E),
                     size: 20,
                   ),
                 ),

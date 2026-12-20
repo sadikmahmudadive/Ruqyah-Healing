@@ -239,7 +239,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 height: 7,
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? const Color(0xFF0B4632)
+                      ? const Color(0xFF1F4D2E)
                       : AppColors.lightCardBorderStrong,
                   borderRadius: BorderRadius.circular(4),
                 ),
@@ -391,7 +391,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 onTap: () {
                   HapticFeedback.selectionClick();
                 },
-                child: const Row(
+                child: Row(
                   children: [
                     Text(
                       'See all reviews',
@@ -399,13 +399,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0B4632),
+                        color: context.greenInk,
                       ),
                     ),
                     SizedBox(width: 4),
                     Icon(
                       Icons.arrow_forward_rounded,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                       size: 14,
                     ),
                   ],
@@ -457,9 +457,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               padding: const EdgeInsets.only(bottom: 8.0),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.check_rounded,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                     size: 18,
                   ),
                   const SizedBox(width: 10),
@@ -507,11 +507,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 ),
                 child: Text(
                   item,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                 ),
               );
@@ -549,7 +549,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             decoration: BoxDecoration(
               color: context.isDarkMode
-                  ? const Color(0xFF182E25)
+                  ? const Color(0xFF243026)
                   : AppColors.lightBackground,
               borderRadius: BorderRadius.circular(24),
             ),
@@ -568,7 +568,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     width: 32,
                     height: 32,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF0B4632),
+                      color: Color(0xFF1F4D2E),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -604,7 +604,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     width: 32,
                     height: 32,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF0B4632),
+                      color: Color(0xFF1F4D2E),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -629,7 +629,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 borderRadius: BorderRadius.circular(18),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF082F21).withValues(alpha: 0.30),
+                    color: const Color(0xFF16361F).withValues(alpha: 0.30),
                     offset: const Offset(0, 6),
                     blurRadius: 18,
                   ),

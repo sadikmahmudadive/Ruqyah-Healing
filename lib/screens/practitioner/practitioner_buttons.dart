@@ -10,7 +10,7 @@ ButtonStyle practitionerFilledStyle(
   Size? minimumSize,
 }) => FilledButton.styleFrom(
   backgroundColor: context.isDarkMode
-      ? const Color(0xFF1A7F5A)
+      ? const Color(0xFF3A7744)
       : AppColors.primaryGreen,
   foregroundColor: Colors.white,
   minimumSize: minimumSize,

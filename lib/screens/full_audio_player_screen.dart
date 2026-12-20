@@ -55,7 +55,7 @@ class _FullAudioPlayerScreenState extends State<FullAudioPlayerScreen> {
   static const Color _gold = Color(0xFFD49E35);
   static const Color _goldSoft = Color(0xFFF3C06B);
   static const Color _mint = Color(0xFF81C784);
-  static const Color _deepGreen = Color(0xFF082F21);
+  static const Color _deepGreen = Color(0xFF16361F);
   static const List<double> _speeds = [1.0, 1.25, 1.5, 0.75];
 
   // Shared with the Home mini player, so it is not created or disposed here.

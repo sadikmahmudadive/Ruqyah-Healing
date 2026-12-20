@@ -200,7 +200,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
               height: 48,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0B4632),
+                  backgroundColor: const Color(0xFF1F4D2E),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -296,9 +296,9 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                   ),
                 ),
                 child: IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.access_time_rounded,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                     size: 20,
                   ),
                   onPressed: () {
@@ -451,7 +451,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                     children: [
                       Icon(
                         Icons.calendar_today_rounded,
-                        color: Color(0xFF0B4632),
+                        color: context.greenInk,
                         size: 13,
                       ),
                       SizedBox(width: 4),
@@ -461,7 +461,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF0B4632),
+                          color: context.greenInk,
                         ),
                       ),
                     ],
@@ -516,11 +516,11 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                       ),
                       child: Text(
                         widget.serviceName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF0B4632),
+                          color: context.greenInk,
                         ),
                       ),
                     ),
@@ -568,7 +568,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
             color: AppColors.tintMint,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: const Color(0xFF0B4632), size: 16),
+          child: Icon(icon, color: context.greenInk, size: 16),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -607,7 +607,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF0B4632)
+                ? const Color(0xFF1F4D2E)
                 : AppColors.lightCardBorder,
             width: isSelected ? 1.8 : 1.0,
           ),
@@ -622,7 +622,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF0B4632)
+                      ? const Color(0xFF1F4D2E)
                       : AppColors.lightCardBorderStrong,
                   width: 2.0,
                 ),
@@ -634,7 +634,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                         height: 10,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFF0B4632),
+                          color: Color(0xFF1F4D2E),
                         ),
                       ),
                     )
@@ -693,7 +693,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF0B4632)
+                ? const Color(0xFF1F4D2E)
                 : AppColors.lightCardBorder,
             width: isSelected ? 1.8 : 1.0,
           ),
@@ -707,7 +707,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF0B4632)
+                      ? const Color(0xFF1F4D2E)
                       : AppColors.lightCardBorderStrong,
                   width: 2.0,
                 ),
@@ -719,7 +719,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                         height: 10,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFF0B4632),
+                          color: Color(0xFF1F4D2E),
                         ),
                       ),
                     )
@@ -777,7 +777,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF0B4632)
+                ? const Color(0xFF1F4D2E)
                 : AppColors.lightCardBorder,
             width: isSelected ? 1.8 : 1.0,
           ),
@@ -791,7 +791,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF0B4632)
+                      ? const Color(0xFF1F4D2E)
                       : AppColors.lightCardBorderStrong,
                   width: 2.0,
                 ),
@@ -803,7 +803,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                         height: 10,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFF0B4632),
+                          color: Color(0xFF1F4D2E),
                         ),
                       ),
                     )
@@ -927,7 +927,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
               height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               decoration: BoxDecoration(
-                color: const Color(0xFF0B4632),
+                color: const Color(0xFF1F4D2E),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Material(
@@ -1057,11 +1057,11 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
               const Spacer(),
               Text(
                 '৳$total',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                 ),
               ),
             ],
@@ -1089,12 +1089,12 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
             margin: const EdgeInsets.only(top: 2),
             decoration: BoxDecoration(
               color: _agreedToTerms
-                  ? const Color(0xFF0B4632)
+                  ? const Color(0xFF1F4D2E)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(5),
               border: Border.all(
                 color: _agreedToTerms
-                    ? const Color(0xFF0B4632)
+                    ? const Color(0xFF1F4D2E)
                     : AppColors.lightTextMuted,
                 width: 1.5,
               ),
@@ -1152,7 +1152,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF082F21).withValues(alpha: 0.30),
+            color: const Color(0xFF16361F).withValues(alpha: 0.30),
             offset: const Offset(0, 6),
             blurRadius: 18,
           ),

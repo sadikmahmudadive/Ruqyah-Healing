@@ -37,7 +37,7 @@ class LearnCategory {
   }
 }
 
-const Color _brandGreen = Color(0xFF0B4632);
+const Color _brandGreen = Color(0xFF1F4D2E);
 
 Widget _ruqyahIcon(double size) =>
     RuqyahDuaIcon(color: _brandGreen, size: size);

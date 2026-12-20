@@ -150,7 +150,7 @@ class _ResourceTile extends StatelessWidget {
               color: AppColors.primaryGreen.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(resource.icon, color: AppColors.primaryGreen),
+            child: Icon(resource.icon, color: context.greenInk),
           ),
           const SizedBox(width: 14),
           Expanded(

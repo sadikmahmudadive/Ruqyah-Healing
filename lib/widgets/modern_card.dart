@@ -95,15 +95,11 @@ class ModernChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sel = selectedColor ?? const Color(0xFF0B4632);
-    final bg = selected
-        ? sel
-        : (context.isDarkMode
-            ? Colors.white.withValues(alpha: 0.04)
-            : Colors.white);
-    final fg = selected ? Colors.white : context.textPrimary;
-    final borderColor =
-        selected ? sel : context.cardBorder;
+    // Selected: pale card green with an outline and label in [selectedColor].
+    final sel = selectedColor ?? AppColors.primaryGreen;
+    final bg = selected ? context.selectedFill() : context.cardBg;
+    final fg = selected ? sel : context.textPrimary;
+    final borderColor = selected ? sel : context.cardBorder;
 
     return PressScale(
       onTap: onTap,
@@ -117,7 +113,7 @@ class ModernChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(100),
-          border: Border.all(color: borderColor, width: 1),
+          border: Border.all(color: borderColor, width: selected ? 1.5 : 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

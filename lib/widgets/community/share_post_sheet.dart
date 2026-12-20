@@ -61,7 +61,7 @@ class SharePostSheet extends StatelessWidget {
           _buildShareOption(
             context,
             icon: Icons.link_rounded,
-            iconColor: const Color(0xFF0B4632),
+            iconColor: const Color(0xFF1F4D2E),
             title: 'Copy Link',
             subtitle: 'Copy link to clipboard',
             onTap: () {

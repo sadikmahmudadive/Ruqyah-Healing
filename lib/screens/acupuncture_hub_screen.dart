@@ -225,7 +225,7 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
                     fontWeight: FontWeight.w700,
                     color: context.isDarkMode
                         ? const Color(0xFF81C784)
-                        : const Color(0xFF0B4632),
+                        : const Color(0xFF1F4D2E),
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -252,7 +252,7 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: context.isDarkMode
-                          ? const Color(0xFF182E25)
+                          ? const Color(0xFF243026)
                           : const Color(0xFFEBF7F0),
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -265,7 +265,7 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
                         letterSpacing: 0.5,
                         color: context.isDarkMode
                             ? const Color(0xFF81C784)
-                            : const Color(0xFF0B4632),
+                            : const Color(0xFF1F4D2E),
                       ),
                     ),
                   ),
@@ -348,11 +348,11 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
                 height: 44,
                 decoration: BoxDecoration(
                   color: context.isDarkMode
-                      ? const Color(0xFF182E25)
+                      ? const Color(0xFF243026)
                       : const Color(0xFFEBF7F0),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(icon, color: const Color(0xFF0B4632), size: 20),
+                child: Icon(icon, color: const Color(0xFF1F4D2E), size: 20),
               ),
 
               const SizedBox(width: 14),
@@ -388,7 +388,7 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
                 height: 36,
                 decoration: BoxDecoration(
                   color: context.isDarkMode
-                      ? const Color(0xFF182E25)
+                      ? const Color(0xFF243026)
                       : const Color(0xFFF5F7F6),
                   shape: BoxShape.circle,
                 ),
@@ -431,13 +431,13 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
                   height: 44,
                   decoration: BoxDecoration(
                     color: context.isDarkMode
-                        ? const Color(0xFF182E25)
+                        ? const Color(0xFF243026)
                         : const Color(0xFFEBF7F0),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.show_chart_rounded,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                     size: 22,
                   ),
                 ),
@@ -475,7 +475,7 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
                   height: 36,
                   decoration: BoxDecoration(
                     color: context.isDarkMode
-                        ? const Color(0xFF182E25)
+                        ? const Color(0xFF243026)
                         : const Color(0xFFF5F7F6),
                     shape: BoxShape.circle,
                   ),
@@ -522,7 +522,7 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
               child: LinearProgressIndicator(
                 value: 6 / 10.0,
                 backgroundColor: context.isDarkMode
-                    ? const Color(0xFF182E25)
+                    ? const Color(0xFF243026)
                     : const Color(0xFFF5F7F6),
                 color: const Color(0xFFC98A5E),
                 minHeight: 6,
@@ -543,13 +543,13 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
                   ),
                 ),
                 const Spacer(),
-                const Text(
+                Text(
                   '4 / 10',
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                 ),
               ],
@@ -563,9 +563,9 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
               child: LinearProgressIndicator(
                 value: 4 / 10.0,
                 backgroundColor: context.isDarkMode
-                    ? const Color(0xFF182E25)
+                    ? const Color(0xFF243026)
                     : const Color(0xFFF5F7F6),
-                color: const Color(0xFF0B4632),
+                color: const Color(0xFF1F4D2E),
                 minHeight: 6,
               ),
             ),
@@ -581,11 +581,11 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: context.isDarkMode
-            ? const Color(0xFF182E25)
+            ? const Color(0xFF243026)
             : const Color(0xFFEBF7F0),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFF0B4632).withValues(alpha: 0.20),
+          color: const Color(0xFF1F4D2E).withValues(alpha: 0.20),
           width: 1.0,
         ),
       ),
@@ -595,7 +595,7 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFF0B4632),
+              color: const Color(0xFF1F4D2E),
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(
@@ -619,7 +619,7 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
                     fontWeight: FontWeight.w700,
                     color: context.isDarkMode
                         ? Colors.white
-                        : const Color(0xFF0B4632),
+                        : const Color(0xFF1F4D2E),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -650,7 +650,7 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
               Icons.chevron_right_rounded,
               color: context.isDarkMode
                   ? Colors.white
-                  : const Color(0xFF0B4632),
+                  : const Color(0xFF1F4D2E),
               size: 20,
             ),
           ),
@@ -739,11 +739,11 @@ class _AcupunctureHubScreenState extends State<AcupunctureHubScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF0B4632),
+        color: const Color(0xFF1F4D2E),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0B4632).withValues(alpha: 0.30),
+            color: const Color(0xFF1F4D2E).withValues(alpha: 0.30),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),

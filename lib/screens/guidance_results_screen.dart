@@ -181,7 +181,7 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
         color: AppColors.tintMint,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFF0B4632).withValues(alpha: 0.15),
+          color: const Color(0xFF1F4D2E).withValues(alpha: 0.15),
           width: 1.0,
         ),
       ),
@@ -192,7 +192,7 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
             width: 32,
             height: 32,
             decoration: const BoxDecoration(
-              color: Color(0xFF0B4632),
+              color: Color(0xFF1F4D2E),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -237,7 +237,7 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
                 width: 3.5,
                 height: 14,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0B4632),
+                  color: const Color(0xFF1F4D2E),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -264,13 +264,13 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
                   color: AppColors.tintMint,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
+                child: Text(
                   'Quran',
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                 ),
               ),
@@ -286,13 +286,13 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
                 height: 48,
                 decoration: BoxDecoration(
                   color: context.isDarkMode
-                      ? const Color(0xFF182E25)
+                      ? const Color(0xFF243026)
                       : AppColors.tintMint,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.menu_book_rounded,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                   size: 22,
                 ),
               ),
@@ -330,13 +330,13 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
                 height: 36,
                 decoration: BoxDecoration(
                   color: context.isDarkMode
-                      ? const Color(0xFF182E25)
+                      ? const Color(0xFF243026)
                       : AppColors.tintMint,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                   size: 20,
                 ),
               ),
@@ -876,9 +876,9 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
             color: AppColors.tintMint,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              Icon(Icons.check_rounded, color: Color(0xFF0B4632), size: 12),
+              Icon(Icons.check_rounded, color: context.greenInk, size: 12),
               SizedBox(width: 3),
               Text(
                 'Verified',
@@ -886,7 +886,7 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
                   fontFamily: 'Inter',
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                 ),
               ),
             ],
@@ -906,7 +906,7 @@ class _GuidanceResultsScreenState extends State<GuidanceResultsScreen> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF082F21).withValues(alpha: 0.30),
+            color: const Color(0xFF16361F).withValues(alpha: 0.30),
             offset: const Offset(0, 6),
             blurRadius: 18,
           ),

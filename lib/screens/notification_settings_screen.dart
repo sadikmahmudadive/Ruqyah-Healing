@@ -422,15 +422,6 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 ChoiceChip(
                   label: Text(m == 0 ? 'At prayer time' : '$m min before'),
                   selected: _prefs.prayerLeadMinutes == m,
-                  selectedColor: AppColors.primaryGreen,
-                  labelStyle: TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: _prefs.prayerLeadMinutes == m
-                        ? Colors.white
-                        : context.textPrimary,
-                  ),
                   showCheckmark: false,
                   onSelected: (_) {
                     HapticFeedback.selectionClick();

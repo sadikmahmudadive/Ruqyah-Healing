@@ -23,7 +23,7 @@ class FloatingNavBar extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onSelected;
 
-  static const Color activeColor = Color(0xFF0B4632);
+  static const Color activeColor = Color(0xFF1F4D2E);
 
   const FloatingNavBar({
     super.key,

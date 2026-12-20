@@ -176,7 +176,7 @@ class PushNotificationService {
         return (
           Icons.calendar_today_outlined,
           const Color(0xFFEBF7F0),
-          const Color(0xFF0B4632),
+          const Color(0xFF1F4D2E),
         );
       case 'Messages':
         return (
@@ -194,7 +194,7 @@ class PushNotificationService {
         return (
           Icons.notifications_none_rounded,
           const Color(0xFFEBF7F0),
-          const Color(0xFF0B4632),
+          const Color(0xFF1F4D2E),
         );
     }
   }

@@ -94,16 +94,16 @@ class ToastShowcaseScreen extends StatelessWidget {
                         color: AppColors.tintMint,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: const Color(0xFF0B4632)
+                          color: const Color(0xFF1F4D2E)
                               .withValues(alpha: 0.15),
                           width: 1.0,
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(
                             Icons.touch_app_rounded,
-                            color: Color(0xFF0B4632),
+                            color: context.greenInk,
                             size: 22,
                           ),
                           SizedBox(width: 12),

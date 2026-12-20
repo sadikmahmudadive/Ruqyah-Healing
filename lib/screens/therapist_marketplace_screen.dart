@@ -63,14 +63,11 @@ class _TherapistMarketplaceScreenState
     try {
       _listingsSub = (widget.listings ?? const FirestoreListingRepository())
           .approved()
-          .listen(
-            (models) {
-              if (mounted) {
-                setState(() => _real = models.map(toMarketplace).toList());
-              }
-            },
-            onError: (_) {},
-          );
+          .listen((models) {
+            if (mounted) {
+              setState(() => _real = models.map(toMarketplace).toList());
+            }
+          }, onError: (_) {});
     } catch (_) {}
   }
 
@@ -306,7 +303,9 @@ class _TherapistMarketplaceScreenState
                       EmptyState(
                         kind: FlatIllustrationKind.emptySearch,
                         title: phrase('No specialists found'),
-                        message: phrase('Try another category or loosen the filters.'),
+                        message: phrase(
+                          'Try another category or loosen the filters.',
+                        ),
                       )
                     else if (_viewMode == 'Map')
                       _buildMapView(filteredTherapists)
@@ -483,7 +482,7 @@ class _TherapistMarketplaceScreenState
                   height: 36,
                   decoration: BoxDecoration(
                     color: context.isDarkMode
-                        ? Color(0xFF182E25)
+                        ? Color(0xFF243026)
                         : AppColors.tintMint,
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -491,7 +490,7 @@ class _TherapistMarketplaceScreenState
                     Icons.tune_rounded,
                     color: context.isDarkMode
                         ? context.headerMint
-                        : Color(0xFF0B4632),
+                        : Color(0xFF1F4D2E),
                     size: 20,
                   ),
                 ),
@@ -528,24 +527,14 @@ class _TherapistMarketplaceScreenState
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF0B4632) : context.cardBg,
+                color: isSelected ? AppColors.lightCardBg : context.cardBg,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF0B4632)
+                      ? AppColors.primaryGreen
                       : context.cardBorder,
-                  width: 1.0,
+                  width: isSelected ? 1.5 : 1.0,
                 ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: const Color(0xFF0B4632)
-                              .withValues(alpha: 0.20),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
-                        ),
-                      ]
-                    : [],
               ),
               child: Text(
                 kProviderTypes.contains(cat) ? context.tr(cat) : phrase(cat),
@@ -553,7 +542,9 @@ class _TherapistMarketplaceScreenState
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13.5,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  color: isSelected ? Colors.white : context.textPrimary,
+                  color: isSelected
+                      ? AppColors.primaryGreen
+                      : context.textPrimary,
                 ),
               ),
             ),
@@ -585,10 +576,10 @@ class _TherapistMarketplaceScreenState
             child: Switch(
               value: _verifiedOnly,
               activeThumbColor: Colors.white,
-              activeTrackColor: const Color(0xFF0B4632),
+              activeTrackColor: const Color(0xFF1F4D2E),
               inactiveThumbColor: Colors.white,
               inactiveTrackColor: context.isDarkMode
-                  ? const Color(0xFF182E25)
+                  ? const Color(0xFF243026)
                   : AppColors.lightCardBorder,
               onChanged: (val) {
                 HapticFeedback.selectionClick();
@@ -602,16 +593,9 @@ class _TherapistMarketplaceScreenState
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: context.isDarkMode
-                  ? const Color(0xFF182E25)
-                  : Colors.white,
+              color: context.cardBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: context.isDarkMode
-                    ? const Color(0xFF233F33)
-                    : AppColors.lightCardBorder,
-                width: 1.0,
-              ),
+              border: Border.all(color: context.cardBorder, width: 1.0),
             ),
             child: Row(
               children: [
@@ -640,11 +624,13 @@ class _TherapistMarketplaceScreenState
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
           color: isSelected
-              ? (context.isDarkMode
-                    ? const Color(0xFF182E25)
-                    : AppColors.tintMint)
+              ? context.selectedFill(onCard: true)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
+          border: Border.all(
+            color: isSelected ? AppColors.primaryGreen : Colors.transparent,
+            width: 1.5,
+          ),
         ),
         child: Text(
           phrase(mode),
@@ -653,9 +639,7 @@ class _TherapistMarketplaceScreenState
             fontSize: 12.5,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected
-                ? (context.isDarkMode
-                      ? const Color(0xFF81C784)
-                      : const Color(0xFF0B4632))
+                ? AppColors.primaryGreen
                 : context.textSecondary,
           ),
         ),
@@ -825,7 +809,10 @@ class _TherapistMarketplaceScreenState
                               ),
                               Flexible(
                                 child: Text(
-                                  phrase('({n} reviews) • ', therapist.reviewsCount),
+                                  phrase(
+                                    '({n} reviews) • ',
+                                    therapist.reviewsCount,
+                                  ),
                                   style: TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 12,

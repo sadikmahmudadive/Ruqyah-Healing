@@ -27,7 +27,7 @@ class _CreateStorySheetState extends State<CreateStorySheet> {
     (
       name: 'Emerald Shifa',
       gradient: const LinearGradient(
-        colors: [Color(0xFF082F21), Color(0xFF0F593D), Color(0xFF1B7A54)],
+        colors: [Color(0xFF16361F), Color(0xFF2D5F38), Color(0xFF1B7A54)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
@@ -361,7 +361,7 @@ class _CreateStorySheetState extends State<CreateStorySheet> {
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: const BorderSide(
-                          color: Color(0xFF0B4632),
+                          color: Color(0xFF1F4D2E),
                           width: 1.5,
                         ),
                       ),
@@ -422,13 +422,13 @@ class _CreateStorySheetState extends State<CreateStorySheet> {
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? (context.isDarkMode
-                                    ? const Color(0xFF182E25)
+                                    ? const Color(0xFF243026)
                                     : AppColors.tintMint)
                                 : context.cardBg,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: isSelected
-                                  ? const Color(0xFF0B4632)
+                                  ? const Color(0xFF1F4D2E)
                                   : context.cardBorder,
                               width: isSelected ? 1.5 : 1.0,
                             ),
@@ -445,7 +445,7 @@ class _CreateStorySheetState extends State<CreateStorySheet> {
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
                                   color: isSelected
-                                      ? const Color(0xFF0B4632)
+                                      ? context.greenInk
                                       : context.textPrimary,
                                 ),
                               ),
@@ -476,7 +476,7 @@ class _CreateStorySheetState extends State<CreateStorySheet> {
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF082F21).withValues(alpha: 0.25),
+                            color: const Color(0xFF16361F).withValues(alpha: 0.25),
                             blurRadius: 16,
                             offset: const Offset(0, 6),
                           ),

@@ -12,12 +12,12 @@ class HijamaTypeLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = context.isDarkMode;
-    final color = dark ? const Color(0xFF81C784) : const Color(0xFF0B4632);
+    final color = dark ? const Color(0xFF81C784) : const Color(0xFF1F4D2E);
     return Container(
       width: 52,
       height: 52,
       decoration: BoxDecoration(
-        color: dark ? const Color(0xFF182E25) : const Color(0xFFEBF7F0),
+        color: dark ? const Color(0xFF243026) : const Color(0xFFEBF7F0),
         borderRadius: BorderRadius.circular(16),
       ),
       child: CustomPaint(

@@ -72,8 +72,8 @@ class _NextPrayerTileState extends State<NextPrayerTile> {
             borderRadius: BorderRadius.circular(28),
             child: FlowingGradient(
               colors: const [
-                Color(0xFF082F21),
-                Color(0xFF0F593D),
+                Color(0xFF16361F),
+                Color(0xFF2D5F38),
                 Color(0xFF14704B),
               ],
               child: Container(

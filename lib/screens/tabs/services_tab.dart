@@ -378,7 +378,7 @@ class _ServicesTabState extends State<ServicesTab> {
       decoration: BoxDecoration(
         color: onDark
             ? Colors.white.withValues(alpha: 0.94)
-            : (context.isDarkMode ? const Color(0xFF182E25) : s.iconBg),
+            : (context.isDarkMode ? const Color(0xFF243026) : s.iconBg),
         borderRadius: BorderRadius.circular(size * 0.34),
       ),
       alignment: Alignment.center,
@@ -394,9 +394,9 @@ class _ServicesTabState extends State<ServicesTab> {
         borderRadius: BorderRadius.circular(28),
         child: FlowingGradient(
           colors: const [
-            Color(0xFF082F21),
-            Color(0xFF0F593D),
-            Color(0xFF127A52),
+            Color(0xFF16361F),
+            Color(0xFF2D5F38),
+            Color(0xFF3E7A45),
           ],
           child: Container(
             padding: const EdgeInsets.all(22),

@@ -591,7 +591,7 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
-        backgroundColor: const Color(0xFF0B4632),
+        backgroundColor: const Color(0xFF1F4D2E),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -1018,17 +1018,14 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(vertical: 9),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF0B4632) : Colors.transparent,
+            color: isSelected
+                ? context.selectedFill(onCard: true)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: const Color(0xFF0B4632).withValues(alpha: 0.28),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
+            border: Border.all(
+              color: isSelected ? AppColors.primaryGreen : Colors.transparent,
+              width: 1.5,
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1037,7 +1034,9 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
               Icon(
                 icon,
                 size: 15,
-                color: isSelected ? Colors.white : context.textSecondary,
+                color: isSelected
+                    ? AppColors.primaryGreen
+                    : context.textSecondary,
               ),
               const SizedBox(width: 4),
               Flexible(
@@ -1049,7 +1048,9 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 11.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? Colors.white : context.textSecondary,
+                    color: isSelected
+                        ? AppColors.primaryGreen
+                        : context.textSecondary,
                   ),
                 ),
               ),
@@ -1101,14 +1102,14 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFFD49E35)
+                    ? AppColors.lightCardBg
                     : context.cardBg.withValues(alpha: 0.90),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFFD49E35)
+                      ? AppColors.primaryGreen
                       : context.cardBorder,
-                  width: 1.0,
+                  width: isSelected ? 1.5 : 1.0,
                 ),
               ),
               child: Center(
@@ -1118,7 +1119,9 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 11.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? Colors.white : context.textPrimary,
+                    color: isSelected
+                        ? AppColors.primaryGreen
+                        : context.textPrimary,
                   ),
                 ),
               ),
@@ -1164,12 +1167,12 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0B4632).withValues(alpha: 0.10),
+                  color: const Color(0xFF1F4D2E).withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.location_on_rounded,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                   size: 20,
                 ),
               ),
@@ -1304,7 +1307,7 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF0B4632).withValues(alpha: 0.28),
+                  color: const Color(0xFF1F4D2E).withValues(alpha: 0.28),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -1417,7 +1420,7 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
                               ? const Color(0xFFB4503F)
                               : _painSeverity >= 4
                               ? const Color(0xFFD49E35)
-                              : const Color(0xFF0B4632),
+                              : context.greenInk,
                         ),
                       ),
                       Text(
@@ -1440,8 +1443,8 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
                           ? const Color(0xFFB4503F)
                           : _painSeverity >= 4
                           ? const Color(0xFFD49E35)
-                          : const Color(0xFF0B4632),
-                      thumbColor: const Color(0xFF0B4632),
+                          : const Color(0xFF1F4D2E),
+                      thumbColor: const Color(0xFF1F4D2E),
                     ),
                     child: Slider(
                       value: _painSeverity.toDouble(),
@@ -1493,17 +1496,19 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: isSelected
-                                  ? Colors.white
+                                  ? AppColors.primaryGreen
                                   : context.textPrimary,
                             ),
-                            selectedColor: const Color(0xFF0B4632),
+                            selectedColor: AppColors.lightCardBg,
+                            checkmarkColor: AppColors.primaryGreen,
                             backgroundColor: context.cardBg,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                               side: BorderSide(
                                 color: isSelected
-                                    ? const Color(0xFF0B4632)
+                                    ? AppColors.primaryGreen
                                     : context.cardBorder,
+                                width: isSelected ? 1.5 : 1.0,
                               ),
                             ),
                             onSelected: (selected) {
@@ -1524,20 +1529,20 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0B4632).withValues(alpha: 0.08),
+                      color: const Color(0xFF1F4D2E).withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                        color: const Color(0xFF0B4632).withValues(alpha: 0.20),
+                        color: const Color(0xFF1F4D2E).withValues(alpha: 0.20),
                       ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
                             Icon(
                               Icons.auto_awesome_rounded,
-                              color: Color(0xFF0B4632),
+                              color: context.greenInk,
                               size: 16,
                             ),
                             SizedBox(width: 8),
@@ -1547,7 +1552,7 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
                                 fontFamily: 'PlusJakartaSans',
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF0B4632),
+                                color: context.greenInk,
                               ),
                             ),
                           ],
@@ -1576,7 +1581,7 @@ class _AcupuncturePointMapScreenState extends State<AcupuncturePointMapScreen> {
                       borderRadius: BorderRadius.circular(18),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF0B4632)
+                          color: const Color(0xFF1F4D2E)
                               .withValues(alpha: 0.30),
                           blurRadius: 14,
                           offset: const Offset(0, 4),

@@ -284,7 +284,7 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -326,13 +326,13 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
                   color: AppColors.tintMint,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
+                child: Text(
                   'Today',
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0B4632),
+                    color: context.greenInk,
                   ),
                 ),
               ),
@@ -499,7 +499,7 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -610,7 +610,7 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
                 width: 10,
                 height: 10,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF0B4632),
+                  color: Color(0xFF1F4D2E),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -630,11 +630,11 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
                   children: [
                     TextSpan(
                       text: '${_stressLevel.toInt()}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0B4632),
+                        color: context.greenInk,
                       ),
                     ),
                     const TextSpan(
@@ -653,10 +653,10 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
 
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              activeTrackColor: const Color(0xFF0B4632),
+              activeTrackColor: const Color(0xFF1F4D2E),
               inactiveTrackColor: AppColors.lightBackground,
-              thumbColor: const Color(0xFF0B4632),
-              overlayColor: const Color(0xFF0B4632).withValues(alpha: 0.15),
+              thumbColor: const Color(0xFF1F4D2E),
+              overlayColor: const Color(0xFF1F4D2E).withValues(alpha: 0.15),
               trackHeight: 6,
             ),
             child: Slider(
@@ -750,7 +750,7 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -783,17 +783,17 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
                   children: [
                     Text(
                       _trendFilter,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0B4632),
+                        color: context.greenInk,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(
+                    Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                       size: 16,
                     ),
                   ],
@@ -850,7 +850,7 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.lightCardBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -1019,9 +1019,9 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
           child: Container(
             height: 52,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.lightCardBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF0B4632), width: 1.5),
+              border: Border.all(color: const Color(0xFF1F4D2E), width: 1.5),
             ),
             child: Material(
               color: Colors.transparent,
@@ -1035,14 +1035,14 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
                   );
                 },
                 borderRadius: BorderRadius.circular(16),
-                child: const Center(
+                child: Center(
                   child: Text(
                     'Ask Therapist',
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B4632),
+                      color: context.greenInk,
                     ),
                   ),
                 ),
@@ -1062,7 +1062,7 @@ class _PainStressMonitorScreenState extends State<PainStressMonitorScreen> {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF082F21).withValues(alpha: 0.30),
+                  color: const Color(0xFF16361F).withValues(alpha: 0.30),
                   offset: const Offset(0, 4),
                   blurRadius: 14,
                 ),
@@ -1193,13 +1193,13 @@ class _TrendLineChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final linePaint = Paint()
-      ..color = const Color(0xFF0B4632)
+      ..color = const Color(0xFF1F4D2E)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round;
 
     final dotPaint = Paint()
-      ..color = const Color(0xFF0B4632)
+      ..color = const Color(0xFF1F4D2E)
       ..style = PaintingStyle.fill;
 
     final gridLinePaint = Paint()

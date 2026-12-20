@@ -124,24 +124,17 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFF0B4632)
+                            ? AppColors.lightCardBg
                             : context.cardBg,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: isSelected
-                              ? const Color(0xFF0B4632)
+                              ? AppColors.primaryGreen
                               : context.cardBorder,
-                          width: 1.0,
+                          width: isSelected ? 1.5 : 1.0,
                         ),
                         boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: const Color(0xFF0B4632)
-                                      .withValues(alpha: 0.20),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ]
+                            ? []
                             : [
                                 BoxShadow(
                                   color: Colors.black.withValues(alpha: 0.02),
@@ -159,7 +152,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                               ? FontWeight.w700
                               : FontWeight.w500,
                           color: isSelected
-                              ? Colors.white
+                              ? AppColors.primaryGreen
                               : context.textPrimary,
                         ),
                       ),
@@ -364,7 +357,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF182E25) : item.iconBgColor,
+                    color: isDark ? const Color(0xFF243026) : item.iconBgColor,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Center(

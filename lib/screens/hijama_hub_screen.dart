@@ -338,13 +338,13 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
                 height: 36,
                 decoration: BoxDecoration(
                   color: context.isDarkMode
-                      ? const Color(0xFF182E25)
+                      ? const Color(0xFF243026)
                       : const Color(0xFFEBF7F0),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                   size: 20,
                 ),
               ),
@@ -509,7 +509,7 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF082F21).withValues(alpha: 0.30),
+            color: const Color(0xFF16361F).withValues(alpha: 0.30),
             offset: const Offset(0, 6),
             blurRadius: 18,
           ),
@@ -634,12 +634,12 @@ class _HijamaHubScreenState extends State<HijamaHubScreen> {
                 height: 40,
                 decoration: BoxDecoration(
                   color: context.isDarkMode
-                      ? const Color(0xFF182E25)
+                      ? const Color(0xFF243026)
                       : const Color(0xFFEBF7F0),
                   shape: BoxShape.circle,
                 ),
                 child: Center(
-                  child: Icon(icon, color: const Color(0xFF0B4632), size: 20),
+                  child: Icon(icon, color: const Color(0xFF1F4D2E), size: 20),
                 ),
               ),
               const SizedBox(height: 10),

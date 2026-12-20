@@ -106,11 +106,11 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
                       period: '/month',
                       tagLabel: 'Most Popular',
                       tagColor: context.isDarkMode
-                          ? const Color(0xFF182E25)
+                          ? const Color(0xFF243026)
                           : AppColors.tintMint,
                       tagTextColor: context.isDarkMode
                           ? const Color(0xFF81C784)
-                          : const Color(0xFF0B4632),
+                          : const Color(0xFF1F4D2E),
                       features: [
                         'Offline audio',
                         'Premium playlists',
@@ -166,13 +166,13 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
                             type: ToastType.info,
                           );
                         },
-                        child: const Text(
+                        child: Text(
                           'Restore Purchase',
                           style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0B4632),
+                            color: context.greenInk,
                             decoration: TextDecoration.underline,
                           ),
                         ),
@@ -190,7 +190,7 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
                         borderRadius: BorderRadius.circular(18),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF0B4632)
+                            color: const Color(0xFF1F4D2E)
                                 .withValues(alpha: 0.30),
                             offset: const Offset(0, 6),
                             blurRadius: 18,
@@ -356,7 +356,7 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
           color: context.cardBg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? const Color(0xFF0B4632) : context.cardBorder,
+            color: isSelected ? const Color(0xFF1F4D2E) : context.cardBorder,
             width: isSelected ? 2.0 : 1.0,
           ),
         ),
@@ -380,7 +380,7 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
                           color: isPremium
                               ? (context.isDarkMode
                                     ? const Color(0xFF81C784)
-                                    : const Color(0xFF0B4632))
+                                    : const Color(0xFF1F4D2E))
                               : context.textPrimary,
                         ),
                       ),
@@ -399,7 +399,7 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
                                 color: isPremium
                                     ? (context.isDarkMode
                                           ? const Color(0xFF81C784)
-                                          : const Color(0xFF0B4632))
+                                          : const Color(0xFF1F4D2E))
                                     : context.textPrimary,
                               ),
                             ),
@@ -463,12 +463,12 @@ class _SubscriptionPlansScreenState extends State<SubscriptionPlansScreen> {
                       height: 24,
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFF0B4632)
+                            ? const Color(0xFF1F4D2E)
                             : Colors.transparent,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isSelected
-                              ? const Color(0xFF0B4632)
+                              ? const Color(0xFF1F4D2E)
                               : AppColors.lightTextMuted,
                           width: 2.0,
                         ),

@@ -44,7 +44,7 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
     (
       name: 'Emerald Forest',
       gradient: const LinearGradient(
-        colors: [Color(0xFF082F21), Color(0xFF0F593D)],
+        colors: [Color(0xFF16361F), Color(0xFF2D5F38)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
@@ -204,17 +204,17 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0B4632).withValues(alpha: 0.15),
+                          color: const Color(0xFF1F4D2E).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: Center(
                           child: Text(
                             _isAnonymous ? 'A' : 'Y',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'PlusJakartaSans',
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF0B4632),
+                              color: context.greenInk,
                             ),
                           ),
                         ),
@@ -268,12 +268,12 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                               horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
                             color: _isAnonymous
-                                ? const Color(0xFF0B4632)
+                                ? const Color(0xFF1F4D2E)
                                 : context.cardBg,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: _isAnonymous
-                                  ? const Color(0xFF0B4632)
+                                  ? const Color(0xFF1F4D2E)
                                   : context.cardBorder,
                             ),
                           ),
@@ -342,13 +342,13 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? (context.isDarkMode
-                                        ? const Color(0xFF182E25)
+                                        ? const Color(0xFF243026)
                                         : AppColors.tintMint)
                                     : context.cardBg,
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
                                   color: isSelected
-                                      ? const Color(0xFF0B4632)
+                                      ? const Color(0xFF1F4D2E)
                                       : context.cardBorder,
                                   width: isSelected ? 1.5 : 1.0,
                                 ),
@@ -362,7 +362,7 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                                       ? FontWeight.w700
                                       : FontWeight.w500,
                                   color: isSelected
-                                      ? const Color(0xFF0B4632)
+                                      ? context.greenInk
                                       : context.textPrimary,
                                 ),
                               ),
@@ -407,7 +407,7 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: const BorderSide(
-                          color: Color(0xFF0B4632),
+                          color: Color(0xFF1F4D2E),
                           width: 1.5,
                         ),
                       ),
@@ -500,7 +500,7 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(18),
                           borderSide: const BorderSide(
-                            color: Color(0xFF0B4632),
+                            color: Color(0xFF1F4D2E),
                             width: 1.5,
                           ),
                         ),
@@ -546,7 +546,7 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: isSelected
-                                    ? const Color(0xFF0B4632)
+                                    ? const Color(0xFF1F4D2E)
                                     : context.cardBorder,
                                 width: isSelected ? 2.5 : 1.0,
                               ),
@@ -557,7 +557,7 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                                     size: 20,
                                     color: opt.gradient != null
                                         ? Colors.white
-                                        : const Color(0xFF0B4632),
+                                        : context.greenInk,
                                   )
                                 : (opt.gradient == null
                                     ? const Icon(Icons.palette_outlined,
@@ -581,7 +581,7 @@ class _CreatePostSheetState extends State<CreatePostSheet> {
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF082F21).withValues(alpha: 0.25),
+                            color: const Color(0xFF16361F).withValues(alpha: 0.25),
                             blurRadius: 16,
                             offset: const Offset(0, 6),
                           ),

@@ -454,7 +454,7 @@ class _AudioLibraryScreenState extends State<AudioLibraryScreen> {
           borderRadius: BorderRadius.circular(28),
           child: FlowingGradient(
             colors: const [
-              Color(0xFF0B4632),
+              Color(0xFF1F4D2E),
               Color(0xFF14704B),
               Color(0xFF1B8A5E),
             ],
@@ -688,14 +688,13 @@ class _AudioLibraryScreenState extends State<AudioLibraryScreen> {
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? (context.isDarkMode
-                          ? AppColors.accentGold
-                          : AppColors.primaryGreen)
-                    : context.cardBg,
+                color: isSelected ? AppColors.lightCardBg : context.cardBg,
                 borderRadius: BorderRadius.circular(17),
                 border: Border.all(
-                  color: isSelected ? Colors.transparent : context.cardBorder,
+                  color: isSelected
+                      ? AppColors.primaryGreen
+                      : context.cardBorder,
+                  width: isSelected ? 1.5 : 1.0,
                 ),
               ),
               child: Center(
@@ -706,9 +705,7 @@ class _AudioLibraryScreenState extends State<AudioLibraryScreen> {
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: isSelected
-                        ? (context.isDarkMode
-                              ? const Color(0xFF1A1405)
-                              : Colors.white)
+                        ? AppColors.primaryGreen
                         : context.textSecondary,
                   ),
                 ),
@@ -757,7 +754,7 @@ class _AudioLibraryScreenState extends State<AudioLibraryScreen> {
   // ──────────────────────────── Playlist shelf ────────────────────────────
 
   static const List<List<Color>> _coverPalettes = [
-    [Color(0xFF0B4632), Color(0xFF1B6A4C)],
+    [Color(0xFF1F4D2E), Color(0xFF1B6A4C)],
     [Color(0xFF0F3D3E), Color(0xFF1F7A74)],
     [Color(0xFF3B2F12), Color(0xFF8A6420)],
     [Color(0xFF1C2E4A), Color(0xFF2F5D7C)],

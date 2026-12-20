@@ -198,7 +198,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF0B4632), width: 2.0),
+              border: Border.all(color: const Color(0xFF1F4D2E), width: 2.0),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(40),
@@ -297,7 +297,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF0B4632),
+                color: context.greenInk,
               ),
             ),
           ),
@@ -412,10 +412,10 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
             _buildServiceChip(
               label: 'Ruqyah',
               customIcon: const RuqyahDuaIcon(
-                color: Color(0xFF0B4632),
+                color: Color(0xFF1F4D2E),
                 size: 18,
               ),
-              iconColor: const Color(0xFF0B4632),
+              iconColor: const Color(0xFF1F4D2E),
             ),
             _buildServiceChip(
               label: 'Hijama',
@@ -550,7 +550,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0B4632),
+                        color: context.greenInk,
                       ),
                     ),
                   ),
@@ -612,7 +612,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isSelected
-              ? const Color(0xFF0B4632)
+              ? const Color(0xFF1F4D2E)
               : AppColors.lightCardBorder,
           width: isSelected ? 1.8 : 1.0,
         ),
@@ -634,7 +634,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
-                    child: Icon(icon, color: const Color(0xFF0B4632), size: 22),
+                    child: Icon(icon, color: context.greenInk, size: 22),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -714,19 +714,19 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? const Color(0xFF0B4632)
+                          ? const Color(0xFF1F4D2E)
                           : Colors.white,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isSelected
-                            ? const Color(0xFF0B4632)
+                            ? const Color(0xFF1F4D2E)
                             : AppColors.lightCardBorder,
                         width: 1.0,
                       ),
                       boxShadow: isSelected
                           ? [
                               BoxShadow(
-                                color: const Color(0xFF0B4632)
+                                color: const Color(0xFF1F4D2E)
                                     .withValues(alpha: 0.20),
                                 blurRadius: 10,
                                 offset: const Offset(0, 2),
@@ -787,13 +787,13 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B4632),
+                  color: context.greenInk,
                 ),
               ),
               SizedBox(width: 4),
               Icon(
                 Icons.arrow_forward_rounded,
-                color: Color(0xFF0B4632),
+                color: context.greenInk,
                 size: 16,
               ),
             ],
@@ -813,7 +813,7 @@ class _TherapistProfileScreenState extends State<TherapistProfileScreen> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF082F21).withValues(alpha: 0.30),
+            color: const Color(0xFF16361F).withValues(alpha: 0.30),
             offset: const Offset(0, 6),
             blurRadius: 18,
           ),

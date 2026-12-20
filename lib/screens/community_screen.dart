@@ -52,7 +52,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           arabicVerse: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
           verseReference: 'Ali \'Imran 3:173',
           bgGradient: const LinearGradient(
-            colors: [Color(0xFF082F21), Color(0xFF0F593D), Color(0xFF1B7A54)],
+            colors: [Color(0xFF16361F), Color(0xFF2D5F38), Color(0xFF1B7A54)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -194,7 +194,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       title: 'Alhamdulillah: 21 Days of Ruqyah & Complete Peace',
       content: 'After weeks of severe insomnia and panic attacks, I committed to the daily protection playlist and listening to Surah Al-Baqarah. Today I slept 7 continuous hours with zero nightmares. Never lose hope in Allah\'s Shifa!',
       bgGradient: const LinearGradient(
-        colors: [Color(0xFF082F21), Color(0xFF0F593D)],
+        colors: [Color(0xFF16361F), Color(0xFF2D5F38)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
@@ -340,7 +340,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               // 2. Main Scrollable Community Feed
               Expanded(
                 child: RefreshIndicator(
-                  color: const Color(0xFF0B4632),
+                  color: const Color(0xFF1F4D2E),
                   onRefresh: () async {
                     HapticFeedback.lightImpact();
                     await Future.delayed(const Duration(milliseconds: 600));
@@ -394,12 +394,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
                                     ),
                                   );
                                 },
-                                child: const Row(
+                                child: Row(
                                   children: [
                                     Icon(
                                       Icons.add_circle_outline_rounded,
                                       size: 16,
-                                      color: Color(0xFF0B4632),
+                                      color: context.greenInk,
                                     ),
                                     SizedBox(width: 4),
                                     Text(
@@ -408,7 +408,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                                         fontFamily: 'PlusJakartaSans',
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF0B4632),
+                                        color: context.greenInk,
                                       ),
                                     ),
                                   ],
@@ -490,10 +490,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           Row(
             children: [
               IconButton(
-                icon: Icon(
-                  Icons.arrow_back_rounded,
-                  color: context.headerInk,
-                ),
+                icon: Icon(Icons.arrow_back_rounded, color: context.headerInk),
                 onPressed: () => Navigator.of(context).pop(),
                 padding: EdgeInsets.zero,
                 constraints: BoxConstraints(),
@@ -570,7 +567,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                           width: 8,
                           height: 8,
                           decoration: BoxDecoration(
-                            color: Color(0xFF0B4632),
+                            color: Color(0xFF1F4D2E),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -645,15 +642,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? (context.isDarkMode
-                          ? const Color(0xFF182E25)
-                          : AppColors.tintMint)
-                    : context.cardBg,
+                color: isSelected ? AppColors.lightCardBg : context.cardBg,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF0B4632)
+                      ? AppColors.primaryGreen
                       : context.cardBorder,
                   width: isSelected ? 1.5 : 1.0,
                 ),
@@ -665,7 +658,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   fontSize: 12.5,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   color: isSelected
-                      ? const Color(0xFF0B4632)
+                      ? AppColors.primaryGreen
                       : context.textPrimary,
                 ),
               ),
@@ -699,11 +692,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: context.isDarkMode
-            ? const Color(0xFF182E25)
+            ? const Color(0xFF243026)
             : AppColors.tintMint.withValues(alpha: 0.80),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: const Color(0xFF0B4632).withValues(alpha: 0.20),
+          color: const Color(0xFF1F4D2E).withValues(alpha: 0.20),
           width: 1.0,
         ),
       ),
@@ -712,7 +705,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.circle, color: Color(0xFF0B4632), size: 8),
+              Icon(Icons.circle, color: context.greenInk, size: 8),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
@@ -723,7 +716,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     fontWeight: FontWeight.w700,
                     color: context.isDarkMode
                         ? const Color(0xFF81C784)
-                        : const Color(0xFF0B4632),
+                        : const Color(0xFF1F4D2E),
                   ),
                 ),
               ),
@@ -748,7 +741,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       padding: const EdgeInsets.only(bottom: 6.0),
       child: Row(
         children: [
-          const Icon(Icons.check_rounded, color: Color(0xFF0B4632), size: 16),
+          Icon(Icons.check_rounded, color: context.greenInk, size: 16),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
