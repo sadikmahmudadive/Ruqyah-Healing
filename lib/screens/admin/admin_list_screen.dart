@@ -9,6 +9,7 @@ import '../../widgets/modern_card.dart';
 import 'admin_edit_screen.dart';
 import '../../widgets/skeletons.dart';
 import '../../widgets/app_background.dart';
+import '../practitioner/practitioner_ui.dart';
 
 /// The documents of one collection, searchable, with a way to open, add and
 /// (where allowed) delete them.
@@ -165,43 +166,45 @@ class _AdminListScreenState extends State<AdminListScreen> {
   @override
   Widget build(BuildContext context) {
     final docs = _visible;
-    return AppScaffold(
-      appBar: AppBar(
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        title: Text(
-          _r.label,
-          style: AppType.title.copyWith(color: context.headerInk),
+    return Theme(
+      data: practitionerFormTheme(context),
+      child: AppScaffold(
+        appBar: AppBar(
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+          title: Text(
+            _r.label,
+            style: AppType.title.copyWith(color: context.headerInk),
+          ),
         ),
-      ),
-      floatingActionButton: _r.canCreate
-          ? FloatingActionButton.extended(
-              onPressed: _open,
-              backgroundColor: AppColors.primaryGreen,
-              foregroundColor: Colors.white,
-              icon: const Icon(Icons.add_rounded),
-              label: Text('New ${_r.singular}'),
-            )
-          : null,
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: TextField(
-              onChanged: (v) => setState(() => _query = v),
-              decoration: InputDecoration(
-                hintText: 'Search ${_r.label.toLowerCase()}',
-                prefixIcon: const Icon(Icons.search_rounded),
-                isDense: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+        floatingActionButton: _r.canCreate
+            ? FloatingActionButton.extended(
+                onPressed: _open,
+                backgroundColor: AppColors.primaryGreen,
+                foregroundColor: Colors.white,
+                elevation: 2,
+                highlightElevation: 2,
+                icon: const Icon(Icons.add_rounded),
+                label: Text('New ${_r.singular}'),
+              )
+            : null,
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: TextField(
+                onChanged: (v) => setState(() => _query = v),
+                decoration: InputDecoration(
+                  hintText: 'Search ${_r.label.toLowerCase()}',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  isDense: true,
                 ),
               ),
             ),
-          ),
-          Expanded(child: _body(docs)),
-        ],
+            Expanded(child: _body(docs)),
+          ],
+        ),
       ),
     );
   }
@@ -220,10 +223,7 @@ class _AdminListScreenState extends State<AdminListScreen> {
           ),
           const SizedBox(height: 16),
           Center(
-            child: OutlinedButton(
-              onPressed: _load,
-              child: const Text('Retry'),
-            ),
+            child: OutlinedButton(onPressed: _load, child: const Text('Retry')),
           ),
         ],
       );

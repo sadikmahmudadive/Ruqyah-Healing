@@ -139,11 +139,7 @@ class PersonAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trimmed = name.trim();
-    final accent = onHeader
-        ? Colors.white
-        : context.isDarkMode
-        ? const Color(0xFF81C784)
-        : AppColors.primaryGreen;
+    final accent = onHeader ? Colors.white : context.greenInk;
     return ExcludeSemantics(
       child: Container(
         width: size,
@@ -151,7 +147,9 @@ class PersonAvatar extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: accent.withValues(alpha: 0.14),
+          color: onHeader
+              ? Colors.white.withValues(alpha: 0.14)
+              : context.containerBg,
         ),
         child: Text(
           trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase(),

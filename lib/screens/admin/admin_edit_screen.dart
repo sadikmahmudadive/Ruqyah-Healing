@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/modern_card.dart';
 import '../../widgets/app_background.dart';
+import '../practitioner/practitioner_ui.dart';
 
 /// The result of reading a form: what to write, or what is wrong.
 class AdminFormResult {
@@ -42,7 +43,9 @@ AdminFormResult collectAdminForm(
       case AdminFieldType.multiline:
         value = raw;
         final isUrl = f.key.endsWith('_url');
-        if (isUrl && raw.isNotEmpty && !RegExp(r'^https?://\S+$').hasMatch(raw)) {
+        if (isUrl &&
+            raw.isNotEmpty &&
+            !RegExp(r'^https?://\S+$').hasMatch(raw)) {
           errors[f.key] = 'Enter a full http(s) address.';
         }
       case AdminFieldType.integer:
@@ -83,7 +86,8 @@ AdminFormResult collectAdminForm(
     if (editing) {
       // An emptied number is written as null, not as zero.
       final before = f.type == AdminFieldType.boolean
-          ? original[f.key] == true // a missing flag reads as off
+          ? original[f.key] ==
+                true // a missing flag reads as off
           : original[f.key];
       if (!_same(before, value)) changes[f.key] = value;
     } else if (!empty || f.type == AdminFieldType.boolean) {
@@ -187,7 +191,9 @@ class _AdminEditScreenState extends State<AdminEditScreen> {
         await widget.repository.update(_r.collection, widget.doc!.id, data);
       } else {
         final createdAt = _r.createdAtKey;
-        if (createdAt != null) data[createdAt] = DateTime.now().toIso8601String();
+        if (createdAt != null) {
+          data[createdAt] = DateTime.now().toIso8601String();
+        }
         await widget.repository.create(_r.collection, data);
       }
       if (!mounted) return;
@@ -214,39 +220,42 @@ class _AdminEditScreenState extends State<AdminEditScreen> {
   @override
   Widget build(BuildContext context) {
     final data = widget.doc?.data ?? const <String, dynamic>{};
-    return AppScaffold(
-      appBar: AppBar(
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        title: Text(
-          _editing ? 'Edit ${_r.singular}' : 'New ${_r.singular}',
-          style: AppType.title.copyWith(color: context.headerInk),
+    return Theme(
+      data: practitionerFormTheme(context),
+      child: AppScaffold(
+        appBar: AppBar(
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+          title: Text(
+            _editing ? 'Edit ${_r.singular}' : 'New ${_r.singular}',
+            style: AppType.title.copyWith(color: context.headerInk),
+          ),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-        children: [
-          for (final f in _r.fields) ...[
-            _field(f, data[f.key]),
-            const SizedBox(height: 14),
-          ],
-          const SizedBox(height: 6),
-          FilledButton(
-            onPressed: _saving ? null : _save,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryGreen,
-              foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+          children: [
+            for (final f in _r.fields) ...[
+              _field(f, data[f.key]),
+              const SizedBox(height: 14),
+            ],
+            const SizedBox(height: 6),
+            FilledButton(
+              onPressed: _saving ? null : _save,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primaryGreen,
+                foregroundColor: Colors.white,
+                minimumSize: const Size.fromHeight(52),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: Text(
+                _saving ? 'Saving…' : (_editing ? 'Save changes' : 'Create'),
               ),
             ),
-            child: Text(
-              _saving ? 'Saving…' : (_editing ? 'Save changes' : 'Create'),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -330,6 +339,5 @@ class _AdminEditScreenState extends State<AdminEditScreen> {
     labelText: label,
     helperText: f.help,
     errorText: _errors[f.key],
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
   );
 }

@@ -50,9 +50,6 @@ class WeeklyHoursEditor extends StatelessWidget {
 
   Widget _slot(BuildContext context, String day, String slot, double width) {
     final on = value[day]?.contains(slot) ?? false;
-    final fill = context.isDarkMode
-        ? const Color(0xFF3A7744)
-        : AppColors.primaryGreen;
     return Semantics(
       button: true,
       selected: on,
@@ -67,10 +64,13 @@ class WeeklyHoursEditor extends StatelessWidget {
           height: 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: on ? fill : Colors.transparent,
+            color: on ? context.selectedFill(onCard: true) : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: on ? fill : context.textSecondary.withValues(alpha: 0.28),
+              color: on
+                  ? AppColors.primaryGreen
+                  : context.textSecondary.withValues(alpha: 0.28),
+              width: on ? 1.5 : 1,
             ),
           ),
           child: Text(
@@ -79,7 +79,7 @@ class WeeklyHoursEditor extends StatelessWidget {
               fontFamily: 'PlusJakartaSans',
               fontSize: 13,
               fontWeight: on ? FontWeight.w700 : FontWeight.w600,
-              color: on ? Colors.white : context.textSecondary,
+              color: on ? AppColors.primaryGreen : context.textSecondary,
             ),
           ),
         ),
