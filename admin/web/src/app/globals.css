@@ -1,83 +1,94 @@
 :root {
-  --green: #0b4632;
-  --green-600: #14634a;
-  --green-50: #e8f1ec;
+  /* The mobile app's palette (lib/theme/app_theme.dart). */
+  --green: #1f4d2e;           /* buttons and fills */
+  --green-600: #2d5f38;
+  --green-50: #e3f0d0;        /* soft green panels, icon wells */
   --gold: #c9a24b;
   --gold-50: #faf3e0;
-  --bg: #f4f6f2;
-  --card: #ffffff;
-  --text: #17231d;
-  --muted: #66746c;
-  --line: #e2e8e3;
+  --bg: #ebffd4;              /* page: pale green, as at the foot of the app */
+  --bg-top: #e4f5d0;
+  --card: #f6fcec;
+  --text: #1f2a1e;
+  --muted: #627059;
+  --line: #d8e7c4;
   --danger: #b3261e;
   --danger-50: #fbeae9;
-  --warn: #9a6a07;
+  --warn: #8a5d00;
   --warn-50: #fdf1d6;
   --info: #1d5f8a;
   --info-50: #e6f1f8;
-  --radius: 14px;
-  --shadow: 0 1px 2px rgba(11, 70, 50, 0.06), 0 4px 14px rgba(11, 70, 50, 0.05);
+  --radius: 18px;
+  --shadow: 0 1px 2px rgba(31, 77, 46, 0.05), 0 6px 18px rgba(31, 77, 46, 0.06);
   /* Colours that differ between themes and were once written inline. */
-  --accent: #0b4632;          /* green used as text or icon colour */
-  --sidebar: #0b4632;
-  --surface: #ffffff;         /* inputs, ghost buttons, dialogs */
-  --input-line: #cdd7d0;
-  --hover: #f4f7f4;
-  --row-hover: #f8faf7;
-  --subtle: #f1f4f1;          /* read-only fields, code blocks */
-  --group-bg: #fbfcfb;
-  --grey-50: #eceeed;
+  --accent: #1f4d2e;          /* green used as text or icon colour */
+  --sidebar: #3d4b3f;         /* moss, as at the top of the app */
+  --sidebar-end: #273129;
+  --sidebar-ink: #e7f0e3;
+  --selected-bg: #f6fcec;     /* selected item: pale tint, green text */
+  --selected-ink: #1f4d2e;
+  --surface: #fbfef6;         /* inputs, ghost buttons, dialogs */
+  --input-line: #c2d3ac;
+  --hover: #eef7e2;
+  --row-hover: #eff8e4;
+  --subtle: #eaf3dd;          /* read-only fields, code blocks */
+  --group-bg: #f1f9e4;
+  --grey-50: #e7ede0;
   --danger-line: #e7b9b6;
-  --toast: #17231d;
-  --login-glow: #d9eadf;
-  --skel-a: #eef2ee;
-  --skel-b: #f7f9f7;
+  --toast: #1f2a1e;
+  --login-glow: #d3e8bd;
+  --skel-a: #e6f0d8;
+  --skel-b: #f1f8e7;
   color-scheme: light;
 }
 
 /* Dark theme: set on <html> by the toggle (and by the script in layout.tsx
    before first paint, so a saved choice never flashes the light theme). */
 :root[data-theme='dark'] {
-  --green: #237a5a;
-  --green-600: #2b8a68;
-  --green-50: #1b3a2d;
+  --green: #2f6a3a;
+  --green-600: #3e7a45;
+  --green-50: #243026;
   --gold: #d4ae57;
   --gold-50: #3a2f12;
-  --bg: #0e1511;
-  --card: #16201a;
-  --text: #e5eee8;
-  --muted: #94a59b;
-  --line: #26332b;
+  --bg: #151916;
+  --bg-top: #232b24;
+  --card: #1e241f;
+  --text: #eaf0e6;
+  --muted: #a7b4a2;
+  --line: #2b342c;
   --danger: #ff8f85;
   --danger-50: #3b1f1d;
   --warn: #e9c46a;
   --warn-50: #3a2f12;
   --info: #7cc0ea;
   --info-50: #172f3e;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.25);
-  --accent: #7fd1a8;
-  --sidebar: #0a2419;
-  --surface: #1c2922;
-  --input-line: #35453b;
-  --hover: #1f2d25;
-  --row-hover: #1b2820;
-  --subtle: #1c2922;
-  --group-bg: #121b16;
-  --grey-50: #25322a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --accent: #9bcf8e;
+  --sidebar: #232b24;
+  --sidebar-end: #101410;
+  --sidebar-ink: #e7f0e3;
+  --selected-bg: #f6fcec;
+  --selected-ink: #1f4d2e;
+  --surface: #191e1a;
+  --input-line: #38443a;
+  --hover: #242b25;
+  --row-hover: #222923;
+  --subtle: #191e1a;
+  --group-bg: #1a201b;
+  --grey-50: #2b342c;
   --danger-line: #6b3834;
-  --toast: #2b3a31;
-  --login-glow: #143426;
-  --skel-a: #1c2922;
-  --skel-b: #26332b;
+  --toast: #2b342c;
+  --login-glow: #243026;
+  --skel-a: #222923;
+  --skel-b: #2b342c;
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
-  background: var(--bg);
+  background: linear-gradient(180deg, var(--bg-top) 0, var(--bg) 360px) var(--bg) no-repeat;
   color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--font-jakarta), system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   font-size: 14.5px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -93,8 +104,8 @@ h2 { font-size: 16px; }
 /* ------------------------------------------------------------------ layout */
 .shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
 .sidebar {
-  background: var(--sidebar);
-  color: #e7f0eb;
+  background: linear-gradient(180deg, var(--sidebar), var(--sidebar-end));
+  color: var(--sidebar-ink);
   padding: 20px 14px;
   position: sticky;
   top: 0;
@@ -107,7 +118,7 @@ h2 { font-size: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px; }
 .brand-mark {
   width: 36px; height: 36px; border-radius: 11px;
-  background: var(--gold); color: #0b4632;
+  background: var(--gold); color: #1f4d2e;
   display: grid; place-items: center; font-weight: 800;
 }
 .brand b { display: block; font-size: 15px; color: #fff; }
@@ -116,11 +127,11 @@ h2 { font-size: 16px; }
 .nav-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; padding: 10px 12px 4px; }
 .nav a {
   display: flex; align-items: center; gap: 11px;
-  padding: 10px 12px; border-radius: 10px; color: #d3e3da;
+  padding: 10px 12px; border-radius: 12px; color: var(--sidebar-ink);
   transition: background 0.15s, color 0.15s;
 }
 .nav a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
-.nav a[aria-current='page'] { background: rgba(255, 255, 255, 0.14); color: #fff; font-weight: 600; }
+.nav a[aria-current='page'] { background: var(--selected-bg); color: var(--selected-ink); font-weight: 700; }
 .sidebar-foot { margin-top: auto; font-size: 12.5px; padding: 10px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .sidebar-foot .who { opacity: 0.8; word-break: break-all; margin-bottom: 8px; }
 
@@ -176,10 +187,10 @@ tbody tr.click:hover { background: var(--row-hover); }
 /* ------------------------------------------------------------------- forms */
 input, select, textarea {
   font: inherit; color: var(--text); background: var(--surface);
-  border: 1px solid var(--input-line); border-radius: 10px; padding: 9px 12px; width: 100%;
+  border: 1px solid var(--input-line); border-radius: 12px; padding: 9px 12px; width: 100%;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green-600); box-shadow: 0 0 0 3px rgba(20, 99, 74, 0.15); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31, 77, 46, 0.15); }
 input[readonly], input:disabled, select:disabled, textarea:disabled { background: var(--subtle); color: var(--muted); }
 textarea { min-height: 88px; resize: vertical; }
 input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--green); padding: 0; }
@@ -208,7 +219,7 @@ input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--green); 
 /* ----------------------------------------------------------------- buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  border: 1px solid transparent; border-radius: 10px; padding: 9px 16px; font-weight: 600;
+  border: 1px solid transparent; border-radius: 999px; padding: 9px 18px; font-weight: 600;
   background: var(--green); color: #fff; min-height: 40px; transition: background 0.15s, transform 0.05s;
 }
 .btn:hover { background: var(--green-600); }
@@ -224,7 +235,7 @@ input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--green); 
 .btn.signout:hover { background: #b3261e; border-color: #b3261e; }
 .btn.icon { padding: 0; width: 34px; min-height: 34px; }
 /* Buttons that sit on the green sidebar. */
-.btn.on-dark { background: transparent; color: #e7f0eb; border-color: rgba(255, 255, 255, 0.3); }
+.btn.on-dark { background: transparent; color: var(--sidebar-ink); border-color: rgba(255, 255, 255, 0.3); }
 .btn.on-dark:hover { background: rgba(255, 255, 255, 0.1); }
 .foot-actions { display: flex; gap: 8px; align-items: center; }
 .theme-corner { position: fixed; top: 16px; right: 16px; z-index: 5; }
@@ -251,13 +262,13 @@ input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--green); 
 .toast.error { background: var(--danger); }
 @keyframes rise { from { transform: translateY(8px); opacity: 0; } }
 
-.modal-back { position: fixed; inset: 0; background: rgba(10, 25, 18, 0.5); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.modal-back { position: fixed; inset: 0; background: rgba(21, 25, 22, 0.5); display: grid; place-items: center; z-index: 50; padding: 16px; }
 .modal { background: var(--surface); border-radius: var(--radius); padding: 22px; width: min(440px, 100%); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); animation: rise 0.18s ease; }
 .modal p { color: var(--muted); margin: 8px 0 18px; }
 .modal .actions { justify-content: flex-end; }
 
 /* ------------------------------------------------------------------- login */
-.login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(900px 500px at 10% -10%, var(--login-glow), transparent), var(--bg); }
+.login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(900px 500px at 10% -10%, var(--login-glow), transparent), linear-gradient(180deg, var(--bg-top), var(--bg)); }
 .login-card { width: min(400px, 100%); padding: 30px; }
 .login-card .brand { padding: 0; margin-bottom: 22px; }
 .login-card .brand b { color: var(--text); }
