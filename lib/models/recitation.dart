@@ -9,6 +9,10 @@ class Ayah {
   final String? customAudioUrl;
   final String? reference;
 
+  /// Where the words shown begin in the recording, when it opens with
+  /// something else (a title, the narrator). The player starts here.
+  final Duration audioStart;
+
   const Ayah({
     required this.surah,
     required this.number,
@@ -18,6 +22,7 @@ class Ayah {
     required this.meaning,
     this.customAudioUrl,
     this.reference,
+    this.audioStart = Duration.zero,
   });
 
   /// True if this item is a Prophetic Dua (from Sunnah) rather than a Quranic ayah.
@@ -66,6 +71,7 @@ class Ayah {
       meaning: json['meaning'] as String? ?? '',
       customAudioUrl: json['customAudioUrl'] as String?,
       reference: json['reference'] as String?,
+      audioStart: Duration(milliseconds: json['audioStartMs'] as int? ?? 0),
     );
   }
 
@@ -78,6 +84,7 @@ class Ayah {
     'meaning': meaning,
     if (customAudioUrl != null) 'customAudioUrl': customAudioUrl,
     if (reference != null) 'reference': reference,
+    if (audioStart > Duration.zero) 'audioStartMs': audioStart.inMilliseconds,
   };
 }
 

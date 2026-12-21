@@ -847,6 +847,9 @@ class RuqyahApiService {
         meaning: 'In the name of Allah (3 times). I seek refuge in Allah and His omnipotence from the evil of what I feel and fear (7 times).',
         reference: 'Sahih Muslim 2202',
         customAudioUrl: '$_hisn/243.mp3',
+        // Skips the title. The spoken steps (hand on the pain, three times,
+        // seven times) stay: they fall between the two parts of the dua.
+        audioStart: Duration(milliseconds: 4400),
       ),
       const Ayah(
         surah: 0,
@@ -859,6 +862,9 @@ class RuqyahApiService {
         meaning: 'I place you both under the protection of Allah\'s perfect words, from every devil and poisonous creature, and from every harmful eye. (The Prophet ﷺ said this over Hasan and Husayn.)',
         reference: 'Sahih Al-Bukhari 3371',
         customAudioUrl: '$_hisn/146.mp3',
+        // Skips the chapter title and "The Messenger of Allah used to seek
+        // protection for Hasan and Husayn"; the pause is at 12.4 to 13.0 s.
+        audioStart: Duration(milliseconds: 12700),
       ),
       const Ayah(
         surah: 0,
@@ -879,6 +885,8 @@ class RuqyahApiService {
         meaning: 'I seek refuge in the perfect words of Allah from the evil of that which He has created.',
         reference: 'Sahih Muslim 2708',
         customAudioUrl: '$_hisn/216.mp3',
+        // Skips the title ("when stopping at a place... he says").
+        audioStart: Duration(milliseconds: 7100),
       ),
       const Ayah(
         surah: 0,
@@ -917,6 +925,8 @@ class RuqyahApiService {
         meaning: 'There is no deity except Allah, the Magnificent, the Forbearing. There is no deity except Allah, Lord of the Magnificent Throne. There is no deity except Allah, Lord of the heavens and Lord of the earth, and Lord of the Noble Throne.',
         reference: 'Sahih Al-Bukhari 6345',
         customAudioUrl: '$_hisn/122.mp3',
+        // Skips the title ("dua for distress, he says").
+        audioStart: Duration(milliseconds: 5500),
       ),
     ];
 

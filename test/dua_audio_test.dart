@@ -125,7 +125,7 @@ void main() {
       final content = RecitationContent(
         id: 'mixed',
         title: 'Mixed',
-        ayahs: [_dua('Sahih Muslim 2202'), jibril],
+        ayahs: [_dua('Sunan Abi Dawood 5088'), jibril],
       );
       final c = RecitationPlayerController(content, player: AudioPlayer());
       await c.init(autoplay: false);
@@ -137,7 +137,7 @@ void main() {
       expect(children[0], isA<UriAudioSourceMessage>());
       expect(
         (children[0] as UriAudioSourceMessage).uri,
-        'https://www.hisnmuslim.com/audio/ar/243.mp3',
+        'https://www.hisnmuslim.com/audio/ar/86.mp3',
       );
       // A quiet stretch clipped from a bundled silent file: unlike
       // SilenceAudioSource, a clip keeps its MediaItem on the way to the
@@ -149,6 +149,74 @@ void main() {
       expect(clip.tag, isA<MediaItem>());
       c.dispose();
       await _settle();
+    });
+
+    // Recording 146 opens with the narrator ("The Messenger of Allah used to
+    // seek protection for Hasan and Husayn"), which the reader doesn't show.
+    for (final saved in [false, true]) {
+      test('the evil-eye recording starts at the dua '
+          '(${saved ? 'saved copy' : 'streamed'})', () async {
+        final fake = FakeJustAudio();
+        JustAudioPlatform.instance = fake;
+        final evilEye = _dua('Sahih Al-Bukhari 3371');
+        final file = File('${tempDir.path}/146.mp3')..writeAsBytesSync([0]);
+        final c = RecitationPlayerController(
+          RecitationContent(
+            id: 'eye',
+            title: 'Eye',
+            ayahs: [evilEye, _dua('Sunan Abi Dawood 5088')],
+          ),
+          player: AudioPlayer(),
+          localPath: (_) async => saved ? file.path : null,
+        );
+        await c.init(autoplay: false);
+        await _settle();
+
+        final children = (fake.players.last.lastLoad!.audioSourceMessage
+                as ConcatenatingAudioSourceMessage)
+            .children;
+        expect(children[0], isA<ClippingAudioSourceMessage>());
+        final clip = children[0] as ClippingAudioSourceMessage;
+        expect(clip.start, evilEye.audioStart);
+        expect(clip.start, greaterThan(const Duration(seconds: 12)));
+        expect(clip.end, isNull, reason: 'plays to the end of the file');
+        expect(clip.tag, isA<MediaItem>());
+        expect(
+          clip.child.uri,
+          saved ? startsWith('file:') : evilEye.audioUrl,
+        );
+        expect(
+          children[1],
+          isA<UriAudioSourceMessage>(),
+          reason: 'other recordings play whole',
+        );
+        c.dispose();
+        await _settle();
+      });
+    }
+
+    test('recordings that open with a title start after it', () {
+      // Milliseconds, each inside the pause before the words shown.
+      const starts = {
+        'Sahih Al-Bukhari 3371': 12700,
+        'Sahih Muslim 2708': 7100,
+        'Sahih Al-Bukhari 6345': 5500,
+        'Sahih Muslim 2202': 4400,
+      };
+      for (final d in RuqyahApiService.getAllDuas()) {
+        expect(
+          d.audioStart.inMilliseconds,
+          starts[d.ref] ?? 0,
+          reason: d.ref,
+        );
+      }
+    });
+
+    test('the start point survives being saved and read back', () {
+      final d = _dua('Sahih Al-Bukhari 3371');
+      expect(Ayah.fromJson(d.toJson()).audioStart, d.audioStart);
+      final plain = _dua('Sunan Abi Dawood 5088');
+      expect(Ayah.fromJson(plain.toJson()).audioStart, Duration.zero);
     });
 
     test('every dua reaches the player with a MediaItem tag', () async {

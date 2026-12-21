@@ -177,10 +177,17 @@ class RecitationPlayerController extends ChangeNotifier {
         }
         // A saved copy plays with no connection.
         final path = saved[i];
+        final source = path != null
+            ? AudioSource.file(path, tag: tag)
+            : AudioSource.uri(Uri.parse(a.playbackUrl), tag: tag);
         sources.add(
-          path != null
-              ? AudioSource.file(path, tag: tag)
-              : AudioSource.uri(Uri.parse(a.playbackUrl), tag: tag),
+          a.audioStart > Duration.zero
+              ? ClippingAudioSource(
+                  child: source,
+                  start: a.audioStart,
+                  tag: tag,
+                )
+              : source,
         );
       }
       await _player.setAudioSources(sources);
