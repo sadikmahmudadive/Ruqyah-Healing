@@ -26,7 +26,22 @@ class RecitationPlayerController extends ChangeNotifier {
     this.localPath,
   }) : _player = player ?? AudioPlayer(),
        _ownsPlayer = player == null,
-       _durations = List<Duration?>.filled(content.ayahs.length, null);
+       _durations = List<Duration?>.filled(content.ayahs.length, null) {
+    for (var i = 0; i < content.ayahs.length; i++) {
+      final parts = content.ayahs[i].audioParts;
+      _firstSource.add(_sources.length);
+      if (parts.isEmpty) {
+        _sources.add((ayah: i, offset: Duration.zero));
+        continue;
+      }
+      var offset = Duration.zero;
+      for (final p in parts) {
+        _sources.add((ayah: i, offset: offset));
+        offset += p.length;
+      }
+      _durations[i] = offset;
+    }
+  }
 
   final RecitationContent content;
   final Future<String?> Function(String url)? localPath;
@@ -36,6 +51,23 @@ class RecitationPlayerController extends ChangeNotifier {
   static const _silenceAsset = 'assets/audio/silence_45s.mp3';
   final AudioPlayer _player;
   final bool _ownsPlayer;
+
+  /// What the engine plays, in order: one source per ayah, or one per part
+  /// for an ayah cut into [Ayah.audioParts]. [offset] is where the source
+  /// begins inside its ayah. Everything public counts ayahs, not sources.
+  final List<({int ayah, Duration offset})> _sources = [];
+
+  /// The first source of each ayah.
+  final List<int> _firstSource = [];
+
+  /// The source the engine is on.
+  int _source = 0;
+
+  /// The source a seek of ours is moving to (see [_skippedFromOutside]).
+  int? _seekSource;
+
+  /// The engine's latest event, to work out how far into a source it was.
+  PlaybackEvent? _lastEvent;
 
   /// Length of each ayah, filled in as the player learns them.
   final List<Duration?> _durations;
@@ -75,6 +107,10 @@ class RecitationPlayerController extends ChangeNotifier {
 
   int get repeatEach => _repeatEach;
   int get repeatsDone => _repeatsDone;
+
+  /// Whether the current ayah is to be recited again before moving on.
+  bool get _repeatsLeft =>
+      !currentAyah.hasOwnRepeats && _repeatsDone + 1 < _repeatEach;
 
   void setRepeatEach(int times) {
     _repeatEach = times < 1 ? 1 : times;
@@ -180,6 +216,22 @@ class RecitationPlayerController extends ChangeNotifier {
         final source = path != null
             ? AudioSource.file(path, tag: tag)
             : AudioSource.uri(Uri.parse(a.playbackUrl), tag: tag);
+        if (a.audioParts.isNotEmpty) {
+          for (final (n, part) in a.audioParts.indexed) {
+            final partTag = n == 0 ? tag : tag.copyWith(id: '${tag.id}#$n');
+            sources.add(
+              ClippingAudioSource(
+                child: path != null
+                    ? AudioSource.file(path, tag: partTag)
+                    : AudioSource.uri(Uri.parse(a.playbackUrl), tag: partTag),
+                start: part.start,
+                end: part.end,
+                tag: partTag,
+              ),
+            );
+          }
+          continue;
+        }
         sources.add(
           a.audioStart > Duration.zero
               ? ClippingAudioSource(
@@ -232,8 +284,23 @@ class RecitationPlayerController extends ChangeNotifier {
     _subs.add(
       _player.playbackEventStream.listen(
         (e) {
-          final i = e.currentIndex;
-          if (i == null || i < 0 || i >= _durations.length) return;
+          final source = e.currentIndex;
+          if (source == null || source < 0 || source >= _sources.length) {
+            return;
+          }
+          final i = _sources[source].ayah;
+          final skipTo = _skippedFromOutside(source);
+          _lastEvent = e;
+          if (skipTo != null) {
+            _source = source;
+            // Not from inside the player's own event (as for repeats below).
+            scheduleMicrotask(
+              () => unawaited(
+                _jump(Duration.zero, skipTo).catchError((Object _) {}),
+              ),
+            );
+            return;
+          }
           var changed = false;
           if (i != _index && _returning) return;
           if (i != _index) {
@@ -241,7 +308,7 @@ class RecitationPlayerController extends ChangeNotifier {
             _jumpTarget = null;
             // The engine moved on by itself, but this ayah still has
             // repeats to go: send it back to the ayah's start.
-            if (!jumped && i == _index + 1 && _repeatsDone + 1 < _repeatEach) {
+            if (!jumped && i == _index + 1 && _repeatsLeft) {
               _repeatsDone++;
               final back = _index;
               _returning = true;
@@ -249,8 +316,7 @@ class RecitationPlayerController extends ChangeNotifier {
               // another event while this one is still being delivered.
               scheduleMicrotask(
                 () => unawaited(
-                  _player
-                      .seek(Duration.zero, index: back)
+                  _seek(Duration.zero, back)
                       .catchError((Object _) {})
                       .whenComplete(() => _returning = false),
                 ),
@@ -263,8 +329,16 @@ class RecitationPlayerController extends ChangeNotifier {
             position.value = Duration.zero;
             changed = true;
           }
+          if (source != _source) {
+            _source = source;
+            // The position stream stays quiet when both parts read zero.
+            position.value = _sources[source].offset + e.updatePosition;
+          }
           final d = e.duration;
-          if (d != null && _durations[i] != d) {
+          // The parts of a cut ayah have set lengths, already added up.
+          if (d != null &&
+              content.ayahs[i].audioParts.isEmpty &&
+              _durations[i] != d) {
             _durations[i] = d;
             changed = true;
           }
@@ -278,7 +352,11 @@ class RecitationPlayerController extends ChangeNotifier {
       ),
     );
 
-    _subs.add(_player.positionStream.listen((p) => position.value = p));
+    _subs.add(
+      _player.positionStream.listen(
+        (p) => position.value = _sources[_source].offset + p,
+      ),
+    );
 
     _listenTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_player.playing && _player.processingState == ProcessingState.ready) {
@@ -291,9 +369,9 @@ class RecitationPlayerController extends ChangeNotifier {
     if (_completing) return;
     _completing = true;
     try {
-      if (_repeatsDone + 1 < _repeatEach) {
+      if (_repeatsLeft) {
         _repeatsDone++;
-        await _player.seek(Duration.zero, index: _index);
+        await _seek(Duration.zero, _index);
         unawaited(_player.play());
         _notify();
         return;
@@ -326,7 +404,46 @@ class RecitationPlayerController extends ChangeNotifier {
   Future<void> _jump(Duration position, int i) async {
     _repeatsDone = 0;
     if (i != _index) _jumpTarget = i;
-    await _player.seek(position, index: i);
+    await _seek(position, i);
+  }
+
+  /// The lock screen's next and previous move the engine one source at a
+  /// time, which would step through the parts of a cut ayah. Returns the ayah
+  /// to go to instead, or null when [source] is where the engine should be.
+  int? _skippedFromOutside(int source) {
+    if (source == _source) return null;
+    final ours = source == _seekSource;
+    _seekSource = null;
+    if (ours) return null;
+    final to = _sources[source].ayah;
+    // The engine never goes back by itself: this is "previous".
+    if (source < _source) return source == _firstSource[to] ? null : to;
+    final from = _sources[_source];
+    final last = _lastEvent;
+    if (to != from.ayah || to + 1 >= content.ayahs.length || last == null) {
+      return null;
+    }
+    // On to the next part: by itself at the end of this one, or "next" when
+    // well short of it.
+    final ran = _player.playing
+        ? DateTime.now().difference(last.updateTime) * _speed
+        : Duration.zero;
+    final part =
+        content.ayahs[to].audioParts[_source - _firstSource[to]];
+    final left = part.length - last.updatePosition - ran;
+    return left > const Duration(milliseconds: 1500) ? to + 1 : null;
+  }
+
+  /// Seeks to [position] inside ayah [i], in whichever of its parts holds it.
+  Future<void> _seek(Duration position, int i) {
+    var s = _firstSource[i];
+    while (s + 1 < _sources.length &&
+        _sources[s + 1].ayah == i &&
+        _sources[s + 1].offset <= position) {
+      s++;
+    }
+    if (s != _source) _seekSource = s;
+    return _player.seek(position - _sources[s].offset, index: s);
   }
 
   Future<void> playAyah(int i) async {

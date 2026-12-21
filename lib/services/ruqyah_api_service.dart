@@ -32,6 +32,33 @@ class RuqyahApiService {
   /// content to developers), streamed from there, one file per dua, matched
   /// to the app's duas by their Arabic text.
   static const String _hisn = 'https://www.hisnmuslim.com/audio/ar';
+
+  /// Recording 243, the pain dua: its two halves, and a quiet moment to
+  /// leave between repeats of the first (the second ends with its own).
+  static const _bismillah = AudioPart(
+    Duration(milliseconds: 8860),
+    Duration(milliseconds: 9850),
+  );
+  static const _pause = AudioPart(
+    Duration(milliseconds: 11000),
+    Duration(milliseconds: 11550),
+  );
+  static const _audhu = AudioPart(
+    Duration(milliseconds: 13750),
+    Duration(milliseconds: 19800),
+  );
+
+  /// Recording 86, the no-harm dua, with the quiet after it.
+  static const _noHarm = AudioPart(
+    Duration(milliseconds: 300),
+    Duration(milliseconds: 9100),
+  );
+
+  /// Recording 148, the dua for the sick, with the quiet after it.
+  static const _sickDua = AudioPart(
+    Duration(milliseconds: 700),
+    Duration(milliseconds: 6100),
+  );
   static final Map<String, Ayah> _cachedAyahs = {};
   static final Map<String, RecitationContent> _playlistRegistry = {};
   static bool _initialized = false;
@@ -847,9 +874,24 @@ class RuqyahApiService {
         meaning: 'In the name of Allah (3 times). I seek refuge in Allah and His omnipotence from the evil of what I feel and fear (7 times).',
         reference: 'Sahih Muslim 2202',
         customAudioUrl: '$_hisn/243.mp3',
-        // Skips the title. The spoken steps (hand on the pain, three times,
-        // seven times) stay: they fall between the two parts of the dua.
-        audioStart: Duration(milliseconds: 4400),
+        // Only the words shown, as often as the hadith says: "Bismillah" 3
+        // times, then "A'udhu billahi..." 7 times. The title and the spoken
+        // steps around them (hand on the pain, how many times) are left out.
+        audioParts: [
+          _bismillah,
+          _pause,
+          _bismillah,
+          _pause,
+          _bismillah,
+          _pause,
+          _audhu,
+          _audhu,
+          _audhu,
+          _audhu,
+          _audhu,
+          _audhu,
+          _audhu,
+        ],
       ),
       const Ayah(
         surah: 0,
@@ -869,12 +911,15 @@ class RuqyahApiService {
       const Ayah(
         surah: 0,
         number: 5,
-        surahName: 'Dua for Protection from All Harm',
+        surahName: 'Dua for Protection from All Harm (3 Times)',
         arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
         transliteration: 'Bismillahil-ladhee la yadurru ma\'asmihi shay\'un fil-ardi wa la fis-samaa\'i wa Huwas-Samee\'ul-\'Aleem.',
         meaning: 'In the Name of Allah with whose Name nothing can cause harm on earth nor in the heavens, and He is the All-Hearing, the All-Knowing.',
         reference: 'Sunan Abi Dawood 5088',
         customAudioUrl: '$_hisn/86.mp3',
+        // Said 3 times, as the hadith says, in place of the spoken "three
+        // times" at the end.
+        audioParts: [_noHarm, _noHarm, _noHarm],
       ),
       const Ayah(
         surah: 0,
@@ -897,6 +942,17 @@ class RuqyahApiService {
         meaning: 'I ask Allah the Almighty, Lord of the Magnificent Throne, to cure you.',
         reference: 'Jami\' at-Tirmidhi 2083',
         customAudioUrl: '$_hisn/148.mp3',
+        // Said 7 times, as the hadith says, in place of the spoken "seven
+        // times" at the end.
+        audioParts: [
+          _sickDua,
+          _sickDua,
+          _sickDua,
+          _sickDua,
+          _sickDua,
+          _sickDua,
+          _sickDua,
+        ],
       ),
       const Ayah(
         surah: 21,

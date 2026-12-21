@@ -1,3 +1,13 @@
+/// A stretch of a recording, from [start] to [end].
+class AudioPart {
+  final Duration start;
+  final Duration end;
+
+  const AudioPart(this.start, this.end);
+
+  Duration get length => end - start;
+}
+
 /// One ayah or prophetic dua with its subtitle text and the audio that recites it.
 class Ayah {
   final int surah;
@@ -13,6 +23,10 @@ class Ayah {
   /// something else (a title, the narrator). The player starts here.
   final Duration audioStart;
 
+  /// The only stretches of the recording to play, in order, when other speech
+  /// falls between the words shown. Empty plays it all from [audioStart].
+  final List<AudioPart> audioParts;
+
   const Ayah({
     required this.surah,
     required this.number,
@@ -23,6 +37,7 @@ class Ayah {
     this.customAudioUrl,
     this.reference,
     this.audioStart = Duration.zero,
+    this.audioParts = const [],
   });
 
   /// True if this item is a Prophetic Dua (from Sunnah) rather than a Quranic ayah.
@@ -52,6 +67,11 @@ class Ayah {
   /// (never another recording in its place).
   String get playbackUrl => audioUrl;
 
+  /// Whether the recording is already played with its repeats (a part is
+  /// listed more than once), so "repeat each verse" leaves it alone.
+  bool get hasOwnRepeats =>
+      {for (final p in audioParts) p.start}.length < audioParts.length;
+
   /// How long the player pauses on an item with no recording, so it stays
   /// highlighted while it is recited: about 0.7s a word, 5 to 40 seconds.
   Duration get readAlongTime {
@@ -72,6 +92,13 @@ class Ayah {
       customAudioUrl: json['customAudioUrl'] as String?,
       reference: json['reference'] as String?,
       audioStart: Duration(milliseconds: json['audioStartMs'] as int? ?? 0),
+      audioParts: [
+        for (final p in json['audioPartsMs'] as List? ?? const [])
+          AudioPart(
+            Duration(milliseconds: (p as List)[0] as int),
+            Duration(milliseconds: p[1] as int),
+          ),
+      ],
     );
   }
 
@@ -85,6 +112,11 @@ class Ayah {
     if (customAudioUrl != null) 'customAudioUrl': customAudioUrl,
     if (reference != null) 'reference': reference,
     if (audioStart > Duration.zero) 'audioStartMs': audioStart.inMilliseconds,
+    if (audioParts.isNotEmpty)
+      'audioPartsMs': [
+        for (final p in audioParts)
+          [p.start.inMilliseconds, p.end.inMilliseconds],
+      ],
   };
 }
 

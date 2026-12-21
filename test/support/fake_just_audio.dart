@@ -54,6 +54,8 @@ class FakePlayer extends AudioPlayerPlatform {
 
   /// The current ayah plays to its end and the engine moves on by itself.
   void finishAyah() {
+    position = const Duration(seconds: 10);
+    _emit(ProcessingStateMessage.ready);
     index++;
     position = Duration.zero;
     _emit(ProcessingStateMessage.ready);
